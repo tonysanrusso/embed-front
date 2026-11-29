@@ -1,0 +1,2782 @@
+{
+  "@@locale": "es",
+  "appTitle": "Embed",
+  "rotateDevice": "Gira la tablet para usarla en horizontal.",
+  "updateTitle": "Actualiza la app",
+  "updateBody": "Esta versión ya no es compatible con el servidor. Instala la última versión para continuar.",
+  "linkTitle": "{device, select, computer{Vincula este ordenador} other{Vincula esta tablet}}",
+  "@linkTitle": {"placeholders": {"device": {"type": "String"}}},
+  "linkBody": "{device, select, computer{Solo hace falta una vez. Ponle un nombre para reconocerlo y entra con tu cuenta de administración.} other{Solo hace falta una vez. Ponle un nombre para reconocerla y entra con tu cuenta de administración.}}",
+  "@linkBody": {"placeholders": {"device": {"type": "String"}}},
+  "linkDeviceNameLabel": "{device, select, computer{Nombre del ordenador} other{Nombre de la tablet}}",
+  "@linkDeviceNameLabel": {"placeholders": {"device": {"type": "String"}}},
+  "linkDeviceNameHint": "{device, select, computer{Ordenador de recepción} other{Tablet de recepción}}",
+  "@linkDeviceNameHint": {"placeholders": {"device": {"type": "String"}}},
+  "linkDeviceNameRequired": "Escribe un nombre de hasta 80 caracteres.",
+  "linkAction": "Entrar con mi cuenta",
+  "pinWhoAreYou": "¿QUIÉN ERES?",
+  "pinEnter": "Introduce tu PIN",
+  "pinChooseName": "Toca tu nombre para entrar",
+  "pinWithoutPin": "Sin PIN. Pídeselo a administración.",
+  "pinSubmit": "Entrar",
+  "pinDelete": "Borrar el último dígito",
+  "pinForgotten": "Si has olvidado tu PIN, pídeselo a administración.",
+  "pinAdministratorAccess": "Soy de administración y no tengo PIN",
+  "pinEmployeesError": "No se ha podido cargar el equipo.",
+  "retry": "Reintentar",
+  "noticeDeviceUnlinked": "{device, select, computer{Este ordenador se ha desvinculado del centro. Administración tiene que vincularlo de nuevo.} other{Esta tablet se ha desvinculado del centro. Administración tiene que vincularla de nuevo.}}",
+  "@noticeDeviceUnlinked": {"placeholders": {"device": {"type": "String"}}},
+  "noticeEmployeeChanged": "Tu sesión se ha cerrado porque tus permisos han cambiado. Vuelve a entrar.",
+  "noticeSessionExpired": "La sesión ha caducado. Vuelve a entrar.",
+  "errorWrongPin": "PIN incorrecto.",
+  "errorPinLocked": "Demasiados intentos. Vuelve a probar dentro de 5 minutos o pide a administración que te cambie el PIN.",
+  "errorNotAdministrator": "Esa cuenta no administra ningún centro activo.",
+  "errorIdentityFailed": "No se ha podido completar la identificación. Inténtalo de nuevo.",
+  "errorCurrentPinWrong": "El PIN actual no es correcto.",
+  "errorPinInUse": "Ese PIN ya lo usa otra persona del centro. Elige otro.",
+  "errorCenterSuspended": "El centro está suspendido: no se pueden hacer cambios.",
+  "errorUnreachable": "No hay conexión con el servidor. Comprueba el wifi e inténtalo de nuevo.",
+  "errorUnexpected": "Algo ha fallado. Inténtalo de nuevo.",
+  "blockedTitle": "Centro bloqueado",
+  "blockedBody": "Este centro no puede usar la app en este momento. Contacta con soporte.",
+  "suspendedBanner": "Cuenta suspendida, regulariza tu pago. Mientras tanto la app es solo de consulta.",
+  "sectionAgenda": "Agenda",
+  "sectionMyDay": "Mi día",
+  "sectionCash": "Caja",
+  "cashOpenSince": "desde las {time}",
+  "@cashOpenSince": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "cashLoadError": "No se ha podido cargar la caja.",
+  "cashClosedTitle": "La caja está cerrada.",
+  "cashClosedBody": "Para cobrar hay que abrirla. Cuenta el efectivo que hay de fondo y apúntalo.",
+  "cashOpeningFloat": "Efectivo de fondo",
+  "cashOpen": "Abrir la caja",
+  "cashOpenError": "No se ha podido abrir la caja. Inténtalo de nuevo.",
+  "cashPending": "POR COBRAR",
+  "cashNothingPending": "Nada por cobrar ahora.",
+  "cashDepositsUndecided": "ADELANTOS POR DECIDIR",
+  "cashDepositOf": "Cita del {day}, que no se hizo · adelanto de {amount}",
+  "@cashDepositOf": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "cashDepositDecide": "Decidir",
+  "cashDepositPending": "Por decidir",
+  "cashPendingError": "No se ha podido cargar lo que hay por cobrar.",
+  "cashAllFinished": "Finalizada",
+  "cashStillOpen": "En curso",
+  "cashDepositPaid": "adelanto de {amount} ya pagado",
+  "@cashDepositPaid": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "cashCharge": "Cobrar",
+  "cashInDrawer": "EN CAJA",
+  "cashExpectedWithFloat": "en efectivo, con el fondo de {amount}",
+  "@cashExpectedWithFloat": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "cashMovementAction": "Entrada o salida de efectivo",
+  "cashCloseAction": "Cerrar la caja",
+  "cashBack": "Volver a la caja",
+  "cashMovementTitle": "Entrada o salida de efectivo",
+  "cashMovementOut": "Sale de la caja",
+  "cashMovementIn": "Entra en la caja",
+  "cashAmount": "Importe",
+  "cashMovementReason": "Motivo",
+  "cashMovementSave": "Anotar",
+  "cashSaveError": "No se ha podido guardar. Inténtalo de nuevo.",
+  "cashCloseTitle": "Cerrar la caja",
+  "cashCloseBody": "Cuenta el efectivo del cajón y apunta lo que hay. Si no cuadra con lo esperado, la diferencia queda anotada: no se ajusta nada.",
+  "cashExpected": "Debería haber",
+  "cashCounted": "Efectivo contado",
+  "cashCloseConfirm": "Cerrar la caja",
+  "cashClosedDone": "Caja cerrada",
+  "cashBalanced": "Cuadra: no sobra ni falta nada.",
+  "cashOver": "Sobran {amount}.",
+  "@cashOver": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "cashShort": "Faltan {amount}.",
+  "@cashShort": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "cashDone": "Listo",
+  "cashFailureClosed": "La caja está cerrada. Ábrela para seguir.",
+  "cashFailureAlreadyOpen": "La caja ya estaba abierta desde otra tablet.",
+  "cashFailureAmount": "Ese importe no vale: no puede salir más efectivo del que hay.",
+  "cashFailurePayment": "El pago no cuadra con lo que se debe. Revisa el importe.",
+  "cashFailureOutdated": "La venta ha cambiado desde otra tablet. Aquí la ves como está ahora.",
+  "cashFailureDiscount": "Ese descuento no vale: no puede pasar del importe de la venta.",
+  "cashFailureApproval": "Ese PIN no es de administración.",
+  "cashFailureBuyer": "Los datos de quien compra no valen para ese comprobante. Revisa el número de su documento.",
+  "saleTitle": "Cobrar",
+  "saleViewTitle": "Venta",
+  "saleLoadError": "No se ha podido preparar la venta.",
+  "saleLines": "LO QUE SE COBRA",
+  "saleTaxBase": "Base",
+  "saleTax": "Impuesto",
+  "saleTotal": "Total",
+  "saleDeposit": "Adelanto ya pagado",
+  "saleCredit": "Saldo a favor",
+  "saleDue": "A cobrar",
+  "salePayWith": "CÓMO PAGA",
+  "saleCashReceived": "Entrega en efectivo",
+  "saleCashExactHint": "Déjalo vacío si entrega justo.",
+  "saleCashShort": "No alcanza para lo que se debe.",
+  "saleSeveral": "Pagar con varios métodos",
+  "saleSingle": "Pagar con uno solo",
+  "saleSplitHint": "Marca los métodos con los que paga. Escribe lo de cada uno y el último se lleva el resto.",
+  "salePartAmount": "Importe",
+  "saleRest": "el resto",
+  "saleSplitOver": "Los importes pasan de lo que se debe.",
+  "saleOperationNumberOf": "Número de operación de {method} (opcional)",
+  "@saleOperationNumberOf": {
+    "placeholders": {
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "saleCreditAvailable": "Tiene {amount} de saldo a favor",
+  "@saleCreditAvailable": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "saleCreditUsing": "Usando {amount} de su saldo a favor",
+  "@saleCreditUsing": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "saleCreditUse": "Usarlo todo",
+  "saleCreditDrop": "No usarlo",
+  "saleCreditPart": "Usar una parte",
+  "saleCreditChange": "Cambiar",
+  "saleCreditAmount": "Cuánto se usa",
+  "saleCreditUsePart": "Usar",
+  "saleCreditUseAmount": "Usar {amount}",
+  "@saleCreditUseAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "saleCreditFits": "En esta venta caben hasta {amount}.",
+  "@saleCreditFits": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "saleCreditTooMuch": "No puede pasar de {amount}.",
+  "@saleCreditTooMuch": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "saleCreditError": "No se ha podido cambiar el saldo a favor. Inténtalo de nuevo.",
+  "cashDocuments": "{count, plural, =1{1 comprobante sin número} other{{count} comprobantes sin número}}",
+  "@cashDocuments": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "documentsTitle": "Comprobantes sin número",
+  "documentsCount": "{count, plural, =1{1 POR ANOTAR} other{{count} POR ANOTAR}}",
+  "@documentsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "documentsNone": "No queda ninguno por anotar.",
+  "documentsLoadError": "No se han podido cargar los comprobantes.",
+  "documentUnnumbered": "Sin número",
+  "documentChargedAt": "Cobrado el {when}",
+  "@documentChargedAt": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "documentBuyerName": "A nombre de",
+  "documentBuyerNobody": "Sin datos",
+  "documentBuyerAddress": "Dirección",
+  "documentSeries": "Serie",
+  "documentNumber": "Número",
+  "documentRegister": "Anotar el número",
+  "documentRegistering": "Anotando…",
+  "documentRegisterError": "No se ha podido anotar. Inténtalo de nuevo.",
+  "cashFailureNumberTaken": "Ese número ya está anotado en otro comprobante de la misma serie.",
+  "depositTitle": "Su adelanto",
+  "depositBack": "Volver",
+  "depositLoadError": "No se ha podido consultar su adelanto.",
+  "depositNone": "No hay ningún adelanto que resolver.",
+  "depositHeld": "Tenía pagado un adelanto de {amount}",
+  "@depositHeld": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "depositAsk": "La cita se ha cancelado a tiempo. ¿Qué hacemos con él?",
+  "depositToCredit": "Dejarlo como saldo a favor",
+  "depositRefundWith": "O DEVOLVÉRSELO CON",
+  "depositRefund": "Devolver {amount}",
+  "@depositRefund": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "depositRefundAdminOnly": "Devolverlo en dinero es cosa de administración.",
+  "depositCredited": "Su adelanto de {amount} queda como saldo a favor.",
+  "@depositCredited": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "depositRefunded": "Su adelanto de {amount} se ha devuelto.",
+  "@depositRefunded": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "depositRetained": "Su adelanto de {amount} se ha retenido, según las reglas del centro.",
+  "@depositRetained": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "depositResolveError": "No se ha podido resolver. Inténtalo de nuevo.",
+  "cashOpenSinceDay": "desde el {day} a las {time}",
+  "@cashOpenSinceDay": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "cashHistory": "Cajas anteriores",
+  "historyPeriod": "ÚLTIMOS 30 DÍAS",
+  "historyNone": "No hay cajas en los últimos 30 días.",
+  "historyLoadError": "No se han podido cargar las cajas.",
+  "historySince": "Desde las {time}",
+  "@historySince": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "historyFromTo": "De {from} a {to}",
+  "@historyFromTo": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "historyBalanced": "Cuadró",
+  "historyOver": "Sobraron {amount}",
+  "@historyOver": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "historyShort": "Faltaron {amount}",
+  "@historyShort": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "historyFloat": "Fondo",
+  "historyExpected": "Debía haber",
+  "historyCounted": "Se contó",
+  "historyDifference": "Diferencia",
+  "historyByMethod": "POR MÉTODO",
+  "historyMovements": "ENTRADAS Y SALIDAS",
+  "historySales": "{count, plural, =0{Sin ventas} =1{Ver su venta} other{Ver sus {count} ventas}}",
+  "@historySales": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cashSales": "Ventas de la caja",
+  "salesCount": "{count, plural, =1{1 VENTA} other{{count} VENTAS}}",
+  "@salesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "salesNone": "Aún no se ha cobrado nada en esta caja.",
+  "salesLoadError": "No se han podido cargar las ventas.",
+  "salesVoided": "Anulada",
+  "salesTicket": "Ticket {number}",
+  "@salesTicket": {"placeholders": {"number": {"type": "String"}}},
+  "salesSoldBy": "cobró {name}",
+  "@salesSoldBy": {"placeholders": {"name": {"type": "String"}}},
+  "salesMoreItems": "{items} y {count} más",
+  "@salesMoreItems": {"placeholders": {"items": {"type": "String"}, "count": {"type": "int"}}},
+  "salesForAppointmentAt": "cita de las {time}",
+  "@salesForAppointmentAt": {"placeholders": {"time": {"type": "String"}}},
+  "salesForAppointmentDay": "cita del {day} a las {time}",
+  "@salesForAppointmentDay": {"placeholders": {"day": {"type": "String"}, "time": {"type": "String"}}},
+  "salesForWalkIn": "atención sin cita de las {time}",
+  "@salesForWalkIn": {"placeholders": {"time": {"type": "String"}}},
+  "salesForDepositAt": "Adelanto de la cita de las {time}",
+  "@salesForDepositAt": {"placeholders": {"time": {"type": "String"}}},
+  "salesForDepositDay": "Adelanto de la cita del {day} a las {time}",
+  "@salesForDepositDay": {"placeholders": {"day": {"type": "String"}, "time": {"type": "String"}}},
+  "saleVoidWhich": "Ticket {number} · {items} · {amount}",
+  "@saleVoidWhich": {"placeholders": {"number": {"type": "String"}, "items": {"type": "String"}, "amount": {"type": "String"}}},
+  "saleRefunded": "Devuelto",
+  "saleRefundAction": "Devolver una parte",
+  "saleRefundWhat": "QUÉ SE DEVUELVE",
+  "saleRefundNotAll": "Para devolverlo todo, la venta se anula.",
+  "saleRefundWay": "CÓMO VUELVE EL DINERO",
+  "saleRefundConfirm": "Devolver",
+  "saleRefunding": "Devolviendo…",
+  "saleRefundCancel": "No devolver nada",
+  "saleRefundError": "No se ha podido devolver. Inténtalo de nuevo.",
+  "saleRefundDone": "Devuelto.",
+  "saleRefundMoney": "{amount} vuelven en dinero.",
+  "@saleRefundMoney": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "saleRefundCredit": "{amount} pasan a su saldo a favor.",
+  "@saleRefundCredit": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "saleVoided": "Esta venta está anulada.",
+  "saleVoidAction": "Anular la venta",
+  "saleVoidReason": "Motivo",
+  "saleVoidRefund": "CÓMO VUELVEN LOS {amount}",
+  "@saleVoidRefund": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "saleVoidToCredit": "Saldo a favor",
+  "saleVoiding": "Anulando…",
+  "saleVoidCancel": "No anular",
+  "saleVoidError": "No se ha podido anular. Inténtalo de nuevo.",
+  "cashQuickSale": "Venta rápida",
+  "cashQuickSaleError": "No se ha podido abrir la venta. Inténtalo de nuevo.",
+  "saleEmpty": "Aún no lleva nada.",
+  "saleEmptyHint": "Añade lo que se lleva para poder cobrar.",
+  "saleProductAdd": "Añadir producto",
+  "saleProducts": "PRODUCTOS",
+  "saleProductsClose": "Cerrar",
+  "saleProductSearch": "Buscar producto",
+  "saleProductSearchNone": "Ningún producto se llama así.",
+  "saleProductLess": "Uno menos",
+  "saleProductMore": "Uno más",
+  "saleProductError": "No se ha podido cambiar el producto. Inténtalo de nuevo.",
+  "saleDiscount": "Descuento",
+  "saleDiscountRowPercent": "Descuento ({percent} %)",
+  "@saleDiscountRowPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "saleDiscountAdd": "Añadir descuento",
+  "saleLineDiscountAdd": "Descuento",
+  "saleDiscountPercent": "Porcentaje",
+  "saleDiscountAmount": "Importe",
+  "saleDiscountValue": "Cuánto",
+  "saleDiscountApply": "Aplicar",
+  "saleDiscountRemove": "Quitar",
+  "saleDiscountOfPercent": "Descuento del {percent} %",
+  "@saleDiscountOfPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "saleDiscountOfAmount": "Descuento de {amount}",
+  "@saleDiscountOfAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "saleDiscountError": "No se ha podido cambiar el descuento. Inténtalo de nuevo.",
+  "saleApprovalNeeded": "Este descuento pasa del límite del centro. Lo aprueba administración con su PIN.",
+  "saleApprovalPin": "PIN de administración",
+  "saleApprove": "Aprobar el descuento",
+  "saleApprovalError": "No se ha podido aprobar. Inténtalo de nuevo.",
+  "saleDocument": "COMPROBANTE",
+  "saleBuyerNone": "Sin datos de quien compra.",
+  "saleBuyerAdd": "Poner sus datos",
+  "saleBuyerRemove": "Quitar sus datos",
+  "saleBuyerTaxpayerHint": "{document}: hace falta el documento de contribuyente y la razón social de quien compra.",
+  "@saleBuyerTaxpayerHint": {
+    "placeholders": {
+      "document": {
+        "type": "String"
+      }
+    }
+  },
+  "saleBuyerIdentityHint": "{document} de más de {amount}: hace falta el documento de quien compra.",
+  "@saleBuyerIdentityHint": {
+    "placeholders": {
+      "document": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "saleBuyerNumber": "Número de {type}",
+  "@saleBuyerNumber": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "saleBuyerName": "Nombre",
+  "saleBuyerLegalName": "Razón social",
+  "saleBuyerAddress": "Dirección (opcional)",
+  "saleChange": "Vuelto",
+  "saleOperationNumber": "Número de operación (opcional)",
+  "salePay": "Cobrar {amount}",
+  "@salePay": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "salePaying": "Cobrando…",
+  "salePayError": "No se ha podido cobrar. Inténtalo de nuevo.",
+  "saleNothingDue": "Lo ya pagado y el saldo a favor lo cubren todo: no hay nada que cobrar.",
+  "saleCloseSettled": "Dar por cobrada",
+  "salePaid": "Cobrado.",
+  "saleTicketView": "Ver el ticket",
+  "saleTicketTitle": "Ticket",
+  "saleTicketBack": "Volver al cobro",
+  "saleTicketLoadError": "No se ha podido abrir el ticket.",
+  "saleTicketEmail": "Email para enviar el ticket",
+  "saleTicketSend": "Enviar el ticket",
+  "saleTicketSending": "Enviando…",
+  "saleTicketSent": "Enviado a {email}.",
+  "@saleTicketSent": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "saleTicketNotSent": "El correo a {email} no ha salido. Puedes reintentarlo.",
+  "@saleTicketNotSent": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "saleTicketError": "No se ha podido enviar. Inténtalo de nuevo.",
+  "cashFailureEmail": "Falta un email válido al que enviarlo.",
+  "clientsSearchHint": "Nombre, teléfono o documento",
+  "clientsCount": "{count, plural, =1{1 {singular}} other{{count} {plural}}}",
+  "@clientsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "singular": {
+        "type": "String"
+      },
+      "plural": {
+        "type": "String"
+      }
+    }
+  },
+  "clientsNone": "Aún no hay {clients}.",
+  "@clientsNone": {
+    "placeholders": {
+      "clients": {
+        "type": "String"
+      }
+    }
+  },
+  "clientsNotFound": "{none} con ese nombre, teléfono o documento.",
+  "@clientsNotFound": {
+    "placeholders": {
+      "none": {
+        "type": "String"
+      }
+    }
+  },
+  "clientsMissingData": "Faltan datos",
+  "clientsLoadMore": "Ver más",
+  "clientsLoadError": "No se han podido cargar {theClients}.",
+  "@clientsLoadError": {
+    "placeholders": {
+      "theClients": {
+        "type": "String"
+      }
+    }
+  },
+  "clientBack": "Volver a {clients}",
+  "@clientBack": {
+    "placeholders": {
+      "clients": {
+        "type": "String"
+      }
+    }
+  },
+  "clientTabSummary": "Resumen",
+  "clientTabClinical": "Ficha clínica",
+  "clientTabPhotos": "Fotos",
+  "clientTabDocuments": "Documentos",
+  "clinicalAlerts": "ALERTAS",
+  "alertKindAllergy": "Alergia",
+  "alertKindContraindication": "Contraindicación",
+  "alertKindQuestionnaire": "De su cuestionario de salud",
+  "alertAdd": "Anotar una alerta",
+  "alertDescription": "Qué hay que tener en cuenta",
+  "alertRemove": "Retirar",
+  "alertRemoveAsk": "¿Retirarla? Deja de avisar, pero no se borra.",
+  "clinicalSave": "Guardar",
+  "clinicalSaveError": "No se ha podido guardar. Inténtalo de nuevo.",
+  "allergyAdd": "Anotar una prueba",
+  "allergyDate": "Fecha",
+  "allergySubstance": "Producto o sustancia",
+  "allergyResult": "Resultado",
+  "clinicalQuestionnaire": "CUESTIONARIO DE SALUD",
+  "questionnaireValid": "Vigente",
+  "questionnaireValidUntil": "Vigente hasta el {date}",
+  "@questionnaireValidUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "questionnaireExpired": "Caducado",
+  "questionnaireMissing": "Sin rellenar",
+  "clinicalNoAnswers": "Sin respuestas todavía.",
+  "clinicalNotes": "NOTAS DE SESIÓN",
+  "clinicalNoNotes": "Ninguna todavía.",
+  "noteUnfinished": "Sin terminar",
+  "clinicalDocuments": "DOCUMENTOS FIRMADOS",
+  "clinicalNoDocuments": "Ninguno todavía.",
+  "documentOpen": "Ver",
+  "documentClose": "Cerrar el documento",
+  "documentLoadError": "No se ha podido cargar el documento.",
+  "documentConsent": "Consentimiento",
+  "documentQuestionnaire": "Cuestionario de salud",
+  "documentOnTablet": "en la tablet",
+  "documentOnPaper": "en papel",
+  "documentWithGuardian": "firma también {name}",
+  "@documentWithGuardian": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clinicalAllergies": "PRUEBAS DE ALERGIA",
+  "clinicalNoAllergies": "Ninguna anotada.",
+  "clientPhotosNone": "Aún no tiene fotos de sus sesiones.",
+  "clientPhotosNoneThen": "No se hicieron.",
+  "clientPhotoClose": "Cerrar la foto",
+  "clientPhotoLoadError": "No se ha podido cargar la foto.",
+  "completeDataAction": "Completar sus datos",
+  "completeDataStillMissing": "Guardado. A su ficha le sigue faltando el documento o la fecha de nacimiento.",
+  "completeDataError": "Sus datos están guardados, pero el paso de la cita no se ha podido cerrar. Ábrela de nuevo.",
+  "clientEdit": "Editar sus datos",
+  "clientFormEditTitle": "Editar sus datos",
+  "clientFormClose": "Salir sin guardar",
+  "clientFormEssential": "LO IMPRESCINDIBLE",
+  "clientFormName": "Nombre y apellidos",
+  "clientFormNameMissing": "Escribe su nombre.",
+  "clientFormPhone": "Teléfono",
+  "clientFormPhoneHint": "987 654 321",
+  "clientFormPhoneInvalid": "No parece un teléfono. Si es de otro país, escríbelo con su prefijo: +34 600 000 000.",
+  "clientFormForServices": "PARA LOS SERVICIOS QUE LO PIDEN",
+  "clientFormNumber": "Número de documento",
+  "clientFormDocumentInvalid": "Ese número no vale para ese tipo de documento.",
+  "clientFormBirth": "Fecha de nacimiento",
+  "clientFormBirthHint": "14/05/1994",
+  "clientFormBirthInvalid": "Escríbela así: 14/05/1994.",
+  "dayNotReal": "Esa fecha no existe.",
+  "dayFuture": "Esa fecha todavía no ha llegado.",
+  "clientFormOptional": "SI QUIERES",
+  "clientFormEmail": "Correo",
+  "clientFormEmailInvalid": "Ese correo no parece válido.",
+  "clientFormNotes": "Nota interna (no es clínica)",
+  "clientFormTags": "ETIQUETAS",
+  "clientCreditTitle": "SALDO A FAVOR",
+  "clientNoCredit": "No tiene saldo a favor.",
+  "clientCreditInvalid": "Ese importe no vale: no puede pasar del saldo que tiene.",
+  "creditFromDeposit": "De un adelanto",
+  "creditFromUnperformed": "De un servicio que no se realizó",
+  "creditFromVoid": "De una venta anulada o devuelta",
+  "creditUsed": "Usado en una venta",
+  "creditRefunded": "Devuelto en dinero",
+  "creditExpired": "Caducado",
+  "creditRefundAction": "Devolver en dinero",
+  "creditRefundAmount": "Importe",
+  "creditRefundTooMuch": "Más de lo que tiene",
+  "creditRefundConfirm": "Devolver",
+  "creditRefundError": "No se ha podido devolver. Inténtalo de nuevo.",
+  "clientFormSave": "Guardar {client}",
+  "@clientFormSave": {
+    "placeholders": {
+      "client": {
+        "type": "String"
+      }
+    }
+  },
+  "clientFormSaveChanges": "Guardar los cambios",
+  "clientFormSaving": "Guardando…",
+  "clientFormEnough": "Con el nombre y el teléfono basta.",
+  "clientFormSaveError": "No se ha podido guardar. Inténtalo de nuevo.",
+  "clientFormDuplicatesTitle": "¿YA TIENE FICHA?",
+  "clientFormDuplicatesBody": "Ya hay alguien con ese teléfono. Si es la misma persona, abre su ficha en vez de crear otra.",
+  "clientFormDuplicateOpen": "Es la misma persona: abrir su ficha",
+  "clientFormDuplicatesNote": "Dos personas pueden compartir teléfono: es un aviso, no impide guardar.",
+  "clientSince": "{client} desde {month}",
+  "@clientSince": {
+    "placeholders": {
+      "client": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "clientPhone": "TELÉFONO",
+  "clientEmail": "CORREO",
+  "clientDocument": "DOCUMENTO",
+  "clientBirth": "NACIMIENTO",
+  "clientNotes": "NOTA INTERNA",
+  "clientMissingData": "A su ficha le falta el documento o la fecha de nacimiento. Se piden cuando un servicio los necesita.",
+  "clientGone": "Esta ficha ya no está disponible.",
+  "clientLoadError": "No se ha podido preparar la tablet.",
+  "clientBlockError": "No se ha podido cargar.",
+  "clientAlertsTitle": "ALERTAS DE SU FICHA",
+  "clientNoAlerts": "Sin alertas.",
+  "clientAlertsHidden": "Tiene alertas en su ficha. Lo que dicen lo lee quien tiene permiso clínico.",
+  "clientAttendanceTitle": "FALTAS",
+  "clientFaults": "{count, plural, =0{Ninguna: nunca ha faltado ni cancelado tarde.} =1{1 vez no se presentó o canceló tarde.} other{{count} veces no se presentó o canceló tarde.}}",
+  "@clientFaults": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clientDepositRequired": "Por sus faltas, su próxima cita pide adelanto.",
+  "clientAuthTitle": "LO QUE HA AUTORIZADO",
+  "authPrivacy": "Política de privacidad",
+  "authPhotos": "Fotos de sus sesiones",
+  "authMarketing": "Recibir novedades y ofertas",
+  "authPublicity": "Publicar su imagen",
+  "authPrivacyInTablet": "Se le pide en la tablet cuando llega a una cita: la lee y la acepta ella.",
+  "authPhotosInTablet": "Se le pregunta en la tablet cuando llega a una cita con un servicio que pide fotos. Después, se puede cambiar aquí.",
+  "authYes": "Sí",
+  "authNo": "No",
+  "authUnanswered": "Sin responder",
+  "myDayList": "TU DÍA",
+  "myDayToWrite": "POR ESCRIBIR",
+  "myDayNothingToWrite": "Todo al día.",
+  "myDayEarlier": "DE DÍAS ANTERIORES",
+  "myDayYesterday": "Ayer",
+  "myDayEmpty": "Hoy no tienes citas.",
+  "myDayOpen": "Abrir la cita",
+  "myDayLoadError": "No se ha podido cargar tu día.",
+  "myMomentExpected": "Aún no ha llegado",
+  "myMomentInReception": "Falta algo en recepción",
+  "myMomentReady": "Puede pasar",
+  "myMomentInProgress": "En curso",
+  "myMomentNotesPending": "Faltan las notas",
+  "myMomentPhotosPending": "Faltan las fotos de después",
+  "myMomentDone": "Finalizada",
+  "myMomentDropped": "No realizada",
+  "sectionSettings": "Ajustes",
+  "settingsGroupYou": "TÚ",
+  "settingsGroupCenter": "EL CENTRO",
+  "settingsGroupRules": "REGLAS",
+  "settingsBusiness": "Datos del negocio",
+  "settingsSchedule": "Horario",
+  "scheduleWeek": "LA SEMANA",
+  "scheduleDistinct": "DÍAS DISTINTOS",
+  "scheduleDistinctNone": "Ninguno por delante: el centro sigue su semana.",
+  "scheduleDistinctOpens": "Abre {hours}",
+  "@scheduleDistinctOpens": {"placeholders": {"hours": {"type": "String"}}},
+  "scheduleDistinctShadowed": "Ese día hay un cierre, y manda el cierre.",
+  "scheduleDistinctRemove": "Quitar",
+  "scheduleDistinctAdd": "Añadir un día distinto",
+  "scheduleDistinctKindClosed": "Cierra",
+  "scheduleDistinctKindHours": "Abre con otro horario",
+  "scheduleDistinctConfirm": "Añadir",
+  "scheduleFrom": "Desde",
+  "scheduleTo": "Hasta",
+  "scheduleDay": "Día",
+  "scheduleReason": "Motivo (opcional)",
+  "scheduleHolidays": "FERIADOS",
+  "scheduleHolidaysNone": "Aún no hay feriados cargados para {year}.",
+  "@scheduleHolidaysNone": {"placeholders": {"year": {"type": "int"}}},
+  "scheduleHolidayOpen": "Abre como un {weekday}",
+  "@scheduleHolidayOpen": {"placeholders": {"weekday": {"type": "String"}}},
+  "scheduleHolidayByClosure": "Cerrado por un cierre",
+  "scheduleClosed": "Cerrado",
+  "scheduleOpensAt": "Hora de apertura",
+  "scheduleClosesAt": "Hora de cierre",
+  "scheduleAddSlot": "Añadir tramo",
+  "scheduleRemoveSlot": "Quitar el tramo",
+  "scheduleSlotInvalid": "Cada tramo cierra después de abrir, y dos tramos no pueden pisarse.",
+  "scheduleCopy": "Copiar el {day} a los demás días abiertos",
+  "@scheduleCopy": {"placeholders": {"day": {"type": "String"}}},
+  "scheduleAffectedInDays": "{count, plural, =1{1 cita ya reservada de esos días queda fuera del horario.} other{{count} citas ya reservadas de esos días quedan fuera del horario.}} No se cancelan solas: revísalas en la agenda.",
+  "@scheduleAffectedInDays": {"placeholders": {"count": {"type": "int"}}},
+  "scheduleAffected": "{count, plural, =1{1 cita de las próximas dos semanas queda fuera del horario.} other{{count} citas de las próximas dos semanas quedan fuera del horario.}} No se cancelan solas: revísalas en la agenda.",
+  "@scheduleAffected": {"placeholders": {"count": {"type": "int"}}},
+  "settingsTeam": "Equipo",
+  "teamCard": "QUIÉN TRABAJA AQUÍ",
+  "teamAdd": "Añadir a alguien",
+  "teamNoPin": "Sin PIN",
+  "teamFormer": "Ya no trabaja aquí",
+  "teamShowFormer": "Ver también a quien ya no trabaja aquí ({count})",
+  "@teamShowFormer": {"placeholders": {"count": {"type": "int"}}},
+  "teamHideFormer": "Ocultar a quien ya no trabaja aquí",
+  "teamNew": "NUEVA PERSONA",
+  "teamName": "Nombre y apellidos",
+  "teamNameRequired": "Escribe su nombre.",
+  "teamRoles": "Qué hace en el centro",
+  "teamRolesRequired": "Tiene que atender o llevar algo del centro.",
+  "teamAttendsHint": "Hace servicios: se le pueden reservar y tiene su «Mi día».",
+  "teamDesk": "Qué lleva del centro",
+  "teamDeskNone": "Nada",
+  "teamDeskReceptionHint": "La agenda de todo el equipo, Preparar, las fichas y la caja.",
+  "teamDeskAdminHint": "Todo lo de recepción y caja y, además, la configuración del centro, anular y devolver, y aprobar descuentos.",
+  "teamRoleProfessional": "Atiende",
+  "teamRoleReception": "Recepción y caja",
+  "teamRoleAdmin": "Administra",
+  "teamAsProfessional": "Como profesional",
+  "teamColor": "Color en la agenda",
+  "teamLevel": "Nivel",
+  "teamNoLevel": "Sin nivel",
+  "teamLicense": "Número de colegiatura (opcional)",
+  "teamPermissions": "Permisos",
+  "teamClinical": "Ve la ficha clínica",
+  "teamClinicalHint": "Alergias, cuestionarios, notas de sesión, fotos y lo que firma la clienta.",
+  "teamDocuments": "Ve los documentos firmados",
+  "teamDocumentsHint": "Los consentimientos que firma la clienta antes de un servicio.",
+  "teamScheduling": "Puede reservar y mover citas",
+  "teamSchedulingHint": "Sin esto, solo ve su agenda y atiende.",
+  "teamData": "Sus datos",
+  "teamPhone": "Teléfono",
+  "teamEmail": "Correo",
+  "teamEmailAdminHint": "Con él entra a administrar: ahí le llega la invitación.",
+  "teamEmailRequired": "Quien administra necesita un correo.",
+  "teamEmailInvalid": "Ese correo no parece válido.",
+  "teamDocumentNumber": "Número de documento",
+  "teamDocumentTypeMissing": "Marca qué documento es.",
+  "teamLeave": "Ya no trabaja aquí",
+  "teamLeaveAsk": "Dejará de salir en la agenda y no podrá entrar. Su historial se queda, y se la puede volver a dar de alta.",
+  "teamLeaveConfirm": "Sí, ya no trabaja aquí",
+  "teamRejoin": "Vuelve a trabajar aquí",
+  "teamPinCard": "PIN",
+  "teamPinMissing": "No puede entrar en la tablet.",
+  "teamPinHas": "Tiene PIN",
+  "teamPinSet": "Si lo ha olvidado, ponle uno nuevo.",
+  "teamPinSaved": "PIN guardado.",
+  "teamPinNew": "PIN nuevo",
+  "teamPinHint": "De 4 a 6 cifras.",
+  "teamPinSave": "Guardar PIN",
+  "teamEmailTaken": "Ese correo ya lo usa otra persona para administrar un centro.",
+  "teamLastAdmin": "El centro no puede quedarse sin nadie que lo administre.",
+  "teamDocumentInvalid": "Ese número no vale para ese tipo de documento.",
+  "teamHasAppointments": "Tiene citas por delante. Muévelas a otra persona o cancélalas antes.",
+  "teamPinTaken": "Ese PIN ya lo tiene otra persona. Elige otro.",
+  "teamLevelsCard": "NIVELES",
+  "teamLevelsHint": "Si el precio de un servicio depende de quién lo hace (junior, senior…), define aquí los niveles y dile a cada profesional el suyo. Si no, déjalo vacío.",
+  "teamLevelPeople": "{count, plural, =0{Nadie lo tiene} =1{Lo tiene 1 persona} other{Lo tienen {count} personas}}",
+  "@teamLevelPeople": {"placeholders": {"count": {"type": "int"}}},
+  "teamLevelRename": "Cambiar nombre",
+  "teamLevelRemove": "Quitar",
+  "teamLevelNew": "Nivel nuevo",
+  "teamLevelAdd": "Añadir",
+  "teamLevelNameTaken": "Ya hay un nivel con ese nombre.",
+  "teamLevelInUse": "Lo tiene alguien del equipo: cámbiale el nivel antes.",
+  "teamShiftsCard": "TURNOS",
+  "teamShiftsHint": "Si no todo el mundo trabaja todas las horas que abre el centro, define aquí los turnos («Mañana», «Tarde», «Partido»…) y arma con ellos el horario de cada profesional, en su ficha.",
+  "teamShiftChange": "Cambiar",
+  "teamShiftRemove": "Quitar",
+  "teamShiftAdd": "Añadir un turno",
+  "teamShiftName": "Nombre del turno",
+  "teamShiftNameTaken": "Ya hay un turno con ese nombre.",
+  "teamShiftInUse": "Está en el horario de alguien del equipo: cámbiaselo antes.",
+  "teamScheduleCard": "SU HORARIO",
+  "teamServicesCard": "QUÉ SERVICIOS HACE",
+  "teamServicesHint": "Marca todos los suyos. Es lo mismo que elegirla en cada servicio del catálogo.",
+  "teamServicesNone": "Aún no hay servicios en el catálogo.",
+  "teamScheduleNowCenter": "Ahora trabaja cuando abre el centro.",
+  "teamScheduleNowOwn": "Ahora tiene un horario propio.",
+  "teamScheduleNowNone": "Todavía no ha empezado.",
+  "teamScheduleNextCenter": "Desde el {day} trabajará cuando abra el centro.",
+  "@teamScheduleNextCenter": {"placeholders": {"day": {"type": "String"}}},
+  "teamScheduleNextOwn": "Desde el {day} tendrá un horario propio.",
+  "@teamScheduleNextOwn": {"placeholders": {"day": {"type": "String"}}},
+  "teamScheduleCenter": "El del centro",
+  "teamScheduleOwn": "Uno propio",
+  "teamScheduleNoShifts": "Para un horario propio hacen falta turnos: defínelos en «Equipo», debajo de los niveles.",
+  "teamScheduleRepeats": "Se repite cada",
+  "teamScheduleWeeks": "{count, plural, =1{1 semana} other{{count} semanas}}",
+  "@teamScheduleWeeks": {"placeholders": {"count": {"type": "int"}}},
+  "teamScheduleWeek": "Semana {number}",
+  "@teamScheduleWeek": {"placeholders": {"number": {"type": "int"}}},
+  "teamScheduleFirstWeek": "Semana 1 · la del día en que empieza",
+  "teamScheduleFree": "Libre",
+  "teamScheduleNoDays": "Ponle un turno al menos a un día.",
+  "teamExceptionsCard": "AUSENCIAS Y CAMBIOS",
+  "teamExceptionsNone": "Nada por delante: sigue su horario.",
+  "teamExceptionAdd": "Añadir una ausencia o un cambio",
+  "teamExceptionAway": "No viene",
+  "teamExceptionOtherShift": "Hace otro turno",
+  "teamExceptionExtra": "Hace horas de más",
+  "teamExceptionVacation": "Vacaciones",
+  "teamExceptionLeave": "Permiso",
+  "teamExceptionDayOff": "Día libre",
+  "teamExceptionShift": "Hace el turno {shift}",
+  "@teamExceptionShift": {"placeholders": {"shift": {"type": "String"}}},
+  "teamExceptionExtraHours": "Horas de más: {hours}",
+  "@teamExceptionExtraHours": {"placeholders": {"hours": {"type": "String"}}},
+  "teamExceptionExtraFrom": "De",
+  "teamExceptionExtraTo": "A",
+  "teamExceptionExtraInvalid": "Tiene que acabar después de empezar.",
+  "settingsResources": "Espacios y máquinas",
+  "resourcesRoomsCard": "ESPACIOS",
+  "resourcesRoomsHint": "Donde se atiende: cabinas, sillones, consultorios. Un servicio que pide espacio solo se reserva si hay uno libre.",
+  "resourcesRoomNew": "Espacio nuevo",
+  "resourcesEquipmentCard": "MÁQUINAS",
+  "resourcesEquipmentHint": "Lo que se comparte entre cabinas: el láser, el HIFU. Dos citas no pueden usar la misma a la vez.",
+  "resourcesEquipmentNew": "Máquina nueva",
+  "settingsDocuments": "Documentos",
+  "documentsEveryClientCard": "LO QUE ACEPTA CADA CLIENTA",
+  "documentsEveryClientHint": "Un texto de cada. Se le pregunta en la tablet la primera vez: la privacidad hay que aceptarla; a lo demás puede decir que no.",
+  "documentsConsentsCard": "CONSENTIMIENTOS",
+  "documentsConsentsHint": "Lo que firma antes de un tratamiento. Cada servicio dice cuál pide.",
+  "documentsAddConsent": "Añadir un consentimiento",
+  "documentsNewConsent": "Consentimiento nuevo",
+  "documentsOpen": "Abrir",
+  "documentsAdd": "Añadir",
+  "documentsMissing": "No tienes. Sin él no se le pregunta.",
+  "documentsInUseVersion": "En uso · versión {number}",
+  "@documentsInUseVersion": {"placeholders": {"number": {"type": "int"}}},
+  "documentsPublishedOn": "Publicada el {date}",
+  "@documentsPublishedOn": {"placeholders": {"date": {"type": "String"}}},
+  "documentsUnpublishedSingle": "Aún no se le enseña a nadie",
+  "documentsUnpublishedConsent": "Aún no se puede pedir en un servicio",
+  "documentsTreatmentCard": "PREGUNTAS DE CADA TRATAMIENTO",
+  "documentsTreatmentHint": "Lo que se le pregunta antes de ese tratamiento. Cada servicio dice cuáles pide.",
+  "documentsHealthCard": "CUESTIONARIO DE SALUD",
+  "documentsHealthHint": "Su historia de salud. Lo rellena una vez y vale para todos los servicios que lo piden, hasta que toca renovarlo.",
+  "documentsAddTreatmentQuestions": "Añadir preguntas de un tratamiento",
+  "documentsNewTreatmentQuestions": "Preguntas de un tratamiento",
+  "templateHealthQuestionnaire": "Cuestionario de salud",
+  "templateTreatmentQuestions": "Preguntas de un tratamiento",
+  "documentDraftHintQuestions": "Cambia las preguntas con calma: la clienta no las ve hasta que lo publiques.",
+  "documentIntro": "Introducción (opcional)",
+  "questionLabel": "Pregunta {number}",
+  "@questionLabel": {"placeholders": {"number": {"type": "int"}}},
+  "questionUnwritten": "Pregunta sin escribir",
+  "questionOption": "Opción {number}",
+  "@questionOption": {"placeholders": {"number": {"type": "int"}}},
+  "questionAddOption": "Añadir opción",
+  "questionRequired": "Hay que responderla para seguir",
+  "questionRequiredShort": "Obligatoria",
+  "questionAlertHint": "Avisa en su ficha si responde:",
+  "questionAlertSummary": "Avisa si responde: {answers}",
+  "@questionAlertSummary": {"placeholders": {"answers": {"type": "String"}}},
+  "questionChange": "Cambiar",
+  "questionDone": "Listo",
+  "questionAdd": "Añadir una pregunta",
+  "questionMoveUp": "Subir",
+  "questionMoveDown": "Bajar",
+  "questionFlawText": "Le falta el texto.",
+  "questionFlawOptions": "Necesita al menos dos opciones, escritas y distintas.",
+  "answerYesNo": "Sí o no",
+  "answerChoice": "Elegir una opción",
+  "answerText": "Texto libre",
+  "answerChoiceOf": "Elegir una opción: {options}",
+  "@answerChoiceOf": {"placeholders": {"options": {"type": "String"}}},
+  "answerYes": "Sí",
+  "answerNo": "No",
+  "documentsRetired": "Retirado",
+  "documentsRetiredCount": "{count, plural, =1{1 que ya no se usa} other{{count} que ya no se usan}}",
+  "@documentsRetiredCount": {"placeholders": {"count": {"type": "int"}}},
+  "documentsFlagLibrary": "Texto nuevo de la plataforma",
+  "documentsFlagPending": "Cambios sin publicar",
+  "documentsChooseCard": "DE QUÉ PARTIR",
+  "documentsChooseHint": "Parte de un texto ya escrito y adáptalo, o empieza en blanco.",
+  "documentsUseThis": "Usar este",
+  "documentsStartBlank": "Empezar en blanco",
+  "documentsNameTaken": "Ya hay otro documento de esa clase con ese nombre.",
+  "documentsInUseError": "Hay servicios que lo piden. Quítaselo en el catálogo, en «Qué pide» de cada servicio, antes de dejar de usarlo.",
+  "templatePrivacyPolicy": "Política de privacidad",
+  "templatePhotoAuthorization": "Fotos clínicas",
+  "templateMarketingConsent": "Comunicaciones comerciales",
+  "templatePhotoPublicity": "Fotos en publicidad",
+  "templateConsent": "Consentimiento",
+  "templateFieldClientName": "Nombre de la clienta",
+  "templateFieldClientDocument": "Documento de la clienta",
+  "templateFieldServiceName": "Servicio",
+  "templateFieldDate": "Fecha",
+  "templateFieldProfessionalName": "Profesional",
+  "templateFieldProfessionalLicense": "N.º de colegiatura",
+  "templateFieldCenterName": "Nombre del centro",
+  "documentLibraryUpdate": "La plataforma ha mejorado el texto del que partió este documento. Tráelo como borrador para revisarlo; el que está en uso no cambia hasta que publiques.",
+  "documentAdopt": "Traer el texto nuevo",
+  "documentAdopted": "Texto traído como borrador. Revísalo y publícalo cuando quieras.",
+  "documentCurrentCard": "EN USO",
+  "documentCurrentHint": "Versión {number}, publicada el {date}. Es la que ve la clienta.",
+  "@documentCurrentHint": {"placeholders": {"number": {"type": "int"}, "date": {"type": "String"}}},
+  "documentCurrentVersion": "Versión {number}. Es la que ve la clienta.",
+  "@documentCurrentVersion": {"placeholders": {"number": {"type": "int"}}},
+  "documentDraftCard": "BORRADOR",
+  "documentDraftHint": "Cambia el texto con calma: la clienta no lo ve hasta que lo publiques.",
+  "documentName": "Nombre del documento",
+  "documentBody": "Texto",
+  "documentFieldsHint": "Se rellenan solos al enseñarlo. Toca uno para ponerlo donde está el cursor:",
+  "documentUndo": "Deshacer cambios",
+  "documentSaveDraft": "Guardar borrador",
+  "documentDraftSaved": "Borrador guardado",
+  "documentValidated": "Lo ha validado el responsable sanitario o legal del centro.",
+  "documentPublishHint": "Al publicar pasa a ser la versión {number}. Lo que ya se firmó o se respondió no cambia: guarda su versión. Queda apuntado quién lo confirmó.",
+  "@documentPublishHint": {"placeholders": {"number": {"type": "int"}}},
+  "documentPublish": "Publicar",
+  "documentPublished": "Publicado: es el que se enseña desde ahora.",
+  "documentUseCard": "USO",
+  "documentNameAndUseCard": "NOMBRE Y USO",
+  "documentRetireHintSingle": "Si dejas de usarlo, ya no se le enseña a nadie. No borra nada: lo que ya se aceptó o se respondió se conserva.",
+  "documentRetireHintConsent": "Dejar de usarlo no borra nada: lo firmado se conserva. No se puede mientras un servicio lo pida.",
+  "documentRetiredNote": "Lo que se aceptó o se firmó con él se conserva.",
+  "documentRetire": "Dejar de usarlo",
+  "documentRestore": "Volver a usarlo",
+  "documentDiscardHint": "Nunca se ha publicado: nadie lo ha visto. Si no te sirve, descártalo y desaparece.",
+  "documentDiscard": "Descartar",
+  "documentDiscardAsk": "Se borra del todo y no se puede deshacer.",
+  "documentDiscardConfirm": "Sí, descartar",
+  "documentPublishedError": "Ya se ha publicado, así que no se puede descartar: lo firmado con él se conserva. Puedes dejar de usarlo.",
+  "notesCard": "NOTAS DE SESIÓN",
+  "notesHint": "Lo que la profesional apunta al terminar un servicio. Sin plantilla, la nota es un texto libre.",
+  "notesAdd": "Añadir una plantilla de notas",
+  "notesNew": "Plantilla de notas nueva",
+  "notesFieldsCard": "QUÉ SE APUNTA",
+  "notesName": "Nombre de la plantilla",
+  "notesRepeatedLabels": "Dos campos se llaman igual.",
+  "notesRetireHint": "Dejar de usarla no cambia las notas ya escritas. No se puede mientras un servicio la tenga.",
+  "notesRetiredNote": "Ya no se usa. Las notas que se escribieron con ella se conservan.",
+  "notesRetire": "Dejar de usarla",
+  "notesRestore": "Volver a usarla",
+  "noteFieldLabel": "Campo {number}",
+  "@noteFieldLabel": {"placeholders": {"number": {"type": "int"}}},
+  "noteFieldUnnamed": "Campo sin nombre",
+  "noteFieldAdd": "Añadir un campo",
+  "noteFieldText": "Texto",
+  "noteFieldNumber": "Número",
+  "noteFieldSelect": "Elegir de una lista",
+  "noteFieldSelectOf": "Elegir de una lista: {options}",
+  "@noteFieldSelectOf": {"placeholders": {"options": {"type": "String"}}},
+  "noteFieldProductLot": "Producto y lote",
+  "noteFieldRequired": "Hay que rellenarlo para terminar el servicio",
+  "noteFieldRequiredShort": "Obligatorio",
+  "noteFieldFlawLabel": "Le falta el nombre.",
+  "noteFieldFlawOptions": "Necesita sus opciones, escritas y distintas.",
+  "skipReasonsCard": "CUANDO UN PASO DE LA CITA NO SE HACE",
+  "skipReasonsHint": "Si en una cita algo no se hace —no quiere fotos, no da tiempo a las notas—, quien atiende elige el motivo con un toque, sin escribir. Después lo ves en Informes, en «Cumplimiento».",
+  "skipReasonsAnyHint": "Salen siempre, sea cual sea el paso. Si ninguno encaja, se puede escribir otro.",
+  "skipReasonsStepHint": "Salen solo al saltarse «{step}», junto a los de cualquier paso.",
+  "@skipReasonsStepHint": {"placeholders": {"step": {"type": "String"}}},
+  "skipReasonNew": "Motivo nuevo",
+  "skipReasonTaken": "Ese paso ya tiene un motivo con ese nombre.",
+  "skipStepAny": "Para cualquier paso",
+  "skipStepRegistration": "Datos de registro",
+  "skipStepPhotosBefore": "Fotos de antes",
+  "skipStepSessionNotes": "Notas de sesión",
+  "skipStepPhotosAfter": "Fotos de después",
+  "skipStepCount": "{step} · {count}",
+  "@skipStepCount": {"placeholders": {"step": {"type": "String"}, "count": {"type": "int"}}},
+  "skipReasonsSuggested": "Habituales:",
+  "skipSuggestDeclined": "Prefirió no hacerlo",
+  "skipSuggestNoTime": "No dio tiempo",
+  "skipSuggestOnPaper": "Se hizo en papel",
+  "skipSuggestNotNeeded": "No hacía falta esta vez",
+  "skipReasonsByStep": "Solo para un paso concreto",
+  "skipReasonsByStepHint": "Los que solo tienen sentido al saltarse un paso en particular.",
+  "skipReasonsByStepCount": "{count, plural, =1{1 motivo propio de un paso} other{{count} motivos propios de algún paso}}",
+  "@skipReasonsByStepCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "listSuggestionAdd": "Añadir «{name}»",
+  "@listSuggestionAdd": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "catalogRequiresCard": "QUÉ PIDE",
+  "catalogRequiresHint": "Lo que hace falta de la clienta antes de empezar, y lo que se apunta al terminar.",
+  "catalogRequiresRegistration": "Registro de la clienta",
+  "catalogRequiresRegistrationHint": "Qué hay que saber de ella para reservárselo.",
+  "catalogRegistrationNone": "Sin registro",
+  "catalogRegistrationBasic": "Nombre y teléfono",
+  "catalogRegistrationFull": "Registro completo",
+  "catalogRegistrationForced": "Con consentimiento hace falta el registro completo: documento y fecha de nacimiento.",
+  "catalogRequiresConsentHint": "Lo firma en cada cita antes de empezar.",
+  "catalogConsentNone": "Sin consentimiento",
+  "catalogRequiresNoConsents": "No tienes ningún consentimiento publicado. Se añaden en Documentos.",
+  "catalogRequiresHealthHint": "Responde el del centro y, si las tiene, las preguntas de este tratamiento.",
+  "catalogHealthNone": "No lo pide",
+  "catalogHealthOnly": "Solo el del centro",
+  "catalogHealthWith": "Con «{name}»",
+  "@catalogHealthWith": {"placeholders": {"name": {"type": "String"}}},
+  "catalogRequiresNoHealth": "El centro no tiene un cuestionario de salud publicado: el paso saldría vacío. Se añade en Documentos.",
+  "catalogRequiresPhotos": "Fotos de la sesión",
+  "catalogRequiresPhotosHint": "De antes y de después.",
+  "catalogPhotosNone": "No",
+  "catalogPhotosRecommended": "Recomendadas",
+  "catalogPhotosRequired": "Obligatorias",
+  "catalogRequiresNotesHint": "Lo que la profesional apunta al terminar.",
+  "catalogNotesFree": "Texto libre",
+  "settingsBookingRules": "Citas y reservas",
+  "bookingRulesCard": "RESERVAS Y FALTAS",
+  "bookingRulesSlot": "Cada cuánto puede empezar una cita",
+  "bookingRulesSlotHint": "Los huecos que se proponen al reservar van de tanto en tanto. Las citas ya reservadas no se mueven.",
+  "bookingRulesMinutes": "{minutes} min",
+  "@bookingRulesMinutes": {"placeholders": {"minutes": {"type": "int"}}},
+  "bookingRulesLate": "Cancelar a tiempo",
+  "bookingRulesLateHint": "Cancelar o cambiar la cita con menos antelación cuenta como cancelación tardía. Con 0, nunca cuenta.",
+  "bookingRulesLateHours": "Horas de antelación",
+  "bookingRulesHold": "Citas que esperan su adelanto",
+  "bookingRulesHoldHint": "Cuánto se le guarda el hueco a una cita mientras no se paga su adelanto.",
+  "bookingRulesHoldHours": "Horas que se guarda",
+  "bookingRulesNoShow": "Pedir adelanto a quien falta",
+  "bookingRulesNoShowHint": "A la clienta que acumula faltas o cancelaciones tardías sin justificar se le pide adelanto aunque el servicio no lo pida.",
+  "bookingRulesNoShowCount": "Con cuántas",
+  "bookingRulesNoShowMonths": "En los últimos meses",
+  "bookingRulesDepositFixed": "Un importe",
+  "bookingRulesDepositPercent": "Un porcentaje",
+  "bookingRulesDepositAmount": "Importe",
+  "bookingRulesDepositShare": "Porcentaje de la cita",
+  "bookingRulesNoShowIncomplete": "Para encenderla hace falta decir con cuántas, en cuántos meses (hasta 60) y qué adelanto se pide.",
+  "bookingRulesReminders": "Recordar las citas",
+  "bookingRulesRemindersHint": "El día antes de la cita, a esa hora, sale el recordatorio por correo.",
+  "questionnaireRulesCard": "CUESTIONARIO DE SALUD",
+  "questionnaireRulesHint": "Durante ese tiempo, en cada visita la clienta solo confirma si algo ha cambiado. Pasado el plazo lo rellena entero de nuevo.",
+  "questionnaireRulesMonths": "Meses que vale",
+  "resourceBlocksCard": "BLOQUEOS",
+  "resourceBlocksHint": "Para unos días o unas horas: una cabina en obras, una máquina en revisión. Mientras dura, no se reserva nada que lo necesite.",
+  "resourceBlockAdd": "Bloquear un espacio o una máquina",
+  "resourceBlockAt": "A las",
+  "resourceBlockInvalid": "Tiene que acabar después de empezar.",
+  "resourceBlockConfirm": "Bloquear",
+  "resourceBlockRoomGone": "Un espacio que ya no está",
+  "resourceBlockEquipmentGone": "Una máquina que ya no está",
+  "resourceBlockAffected": "{count, plural, =1{1 cita ya reservada de esos días queda sobre un bloqueo o fuera de horario.} other{{count} citas ya reservadas de esos días quedan sobre un bloqueo o fuera de horario.}} No se cancelan solas: revísalas en la agenda.",
+  "@resourceBlockAffected": {"placeholders": {"count": {"type": "int"}}},
+  "resourcesNameTaken": "Ya hay otro con ese nombre.",
+  "resourcesInUse": "Lo necesita algún servicio que se ofrece: cámbialo antes en su ficha.",
+  "settingsCatalog": "Catálogo",
+  "catalogServices": "Servicios",
+  "catalogProducts": "Productos",
+  "catalogServicesCard": "LO QUE HACE EL CENTRO",
+  "catalogProductsCard": "LO QUE VENDE EL CENTRO",
+  "catalogServiceCard": "SERVICIO",
+  "catalogProductCard": "PRODUCTO",
+  "catalogNoCategories": "Todavía no hay categorías: crea la primera aquí abajo.",
+  "catalogAddService": "Añadir un servicio",
+  "catalogAddProduct": "Añadir un producto",
+  "catalogShowRetired": "Ver también lo que ya no se ofrece ({count})",
+  "@catalogShowRetired": {"placeholders": {"count": {"type": "int"}}},
+  "catalogHideRetired": "Ocultar lo que ya no se ofrece",
+  "catalogRetired": "Retirado",
+  "catalogNoCategory": "Sin categoría",
+  "catalogCategoryNew": "Categoría nueva",
+  "catalogRowMinutes": "{minutes} min",
+  "@catalogRowMinutes": {"placeholders": {"minutes": {"type": "int"}}},
+  "catalogRowPhased": "Por fases",
+  "catalogRowVariants": "Con variantes",
+  "catalogName": "Nombre",
+  "catalogNameRequired": "Ponle un nombre.",
+  "catalogCategory": "Categoría",
+  "catalogPrice": "Precio ({symbol})",
+  "@catalogPrice": {"placeholders": {"symbol": {"type": "String"}}},
+  "catalogPriceInvalid": "Escribe el precio: 120 o 120,50.",
+  "catalogDuration": "Duración (minutos)",
+  "catalogDurationInvalid": "Di cuánto dura, en minutos.",
+  "catalogPhased": "Va por fases: {minutes} minutos en total.",
+  "@catalogPhased": {"placeholders": {"minutes": {"type": "int"}}},
+  "catalogVariants": "Tiene variantes: {names}.",
+  "@catalogVariants": {"placeholders": {"names": {"type": "String"}}},
+  "catalogWho": "Quién lo hace",
+  "catalogWhoHint": "Solo con quien marques se puede reservar.",
+  "catalogWhoNone": "Sin nadie marcado, este servicio no se puede reservar.",
+  "catalogNote": "Nota interna (opcional)",
+  "catalogRetire": "Ya no se ofrece",
+  "catalogOfferAgain": "Vuelve a ofrecerse",
+  "catalogVariantsCard": "VARIANTES",
+  "catalogVariantsHint": "Si el mismo servicio se hace en zonas o tamaños distintos (axilas, piernas completas; corto, largo), cada variante lleva su duración y su precio. Al reservar se elige una.",
+  "catalogVariantAdd": "Añadir una variante",
+  "catalogVariantName": "Nombre de la variante",
+  "catalogVariantSameDuration": "Vacía: la del servicio.",
+  "catalogVariantSamePrice": "Vacío: el del servicio.",
+  "catalogVariantInherits": "Como el servicio",
+  "catalogPricesCard": "PRECIO SEGÚN QUIÉN LO HACE",
+  "catalogPricesHint": "El precio del servicio vale para todo el mundo. Aquí se le pone otro a un nivel o a una persona concreta; el de la persona manda sobre el de su nivel.",
+  "catalogPricesByLevel": "Por nivel",
+  "catalogPricesByPerson": "Por persona",
+  "catalogPricesNoOne": "Marca arriba quién lo hace y guarda: saldrán aquí.",
+  "catalogPricesBase": "{price} · el del servicio",
+  "@catalogPricesBase": {"placeholders": {"price": {"type": "String"}}},
+  "catalogTimingCard": "TIEMPOS",
+  "catalogTimingFlow": "Cómo transcurre",
+  "catalogTimingStraight": "De un tirón",
+  "catalogTimingPhased": "Por fases",
+  "catalogTimingPhasedHint": "Mientras algo actúa (un tinte, una mascarilla), quien atiende queda libre para otra cita. Se empieza y se acaba trabajando.",
+  "catalogPhaseWork": "Trabajo",
+  "catalogPhaseWait": "Espera",
+  "catalogPhaseMinutes": "Minutos",
+  "catalogPhaseAdd": "Añadir fase",
+  "catalogPhasesTotal": "En total: {minutes} minutos",
+  "@catalogPhasesTotal": {"placeholders": {"minutes": {"type": "int"}}},
+  "catalogPhasesInvalid": "Cada fase necesita sus minutos, y la primera y la última son de trabajo.",
+  "catalogCleanup": "Limpieza después (minutos)",
+  "catalogCleanupHint": "Deja ocupados el espacio y la máquina. 0 si no hace falta.",
+  "catalogCleanupInvalid": "De 0 a 240 minutos.",
+  "catalogCleanupBusy": "También ocupa a quien atiende",
+  "catalogCleanupBusyHint": "Si no, mientras se limpia puede empezar otra cita.",
+  "catalogMinDays": "Días entre sesiones (opcional)",
+  "catalogMinDaysHint": "Reservar antes avisa, no lo impide.",
+  "catalogMinDaysInvalid": "De 1 día en adelante, o vacío.",
+  "catalogDepositCard": "ADELANTO",
+  "catalogDepositHint": "Lo que se pide al reservar este servicio para guardar la hora.",
+  "catalogDepositNone": "Sin adelanto",
+  "catalogDepositFixed": "Un importe",
+  "catalogDepositPercent": "Un porcentaje",
+  "catalogDepositAmount": "Importe ({symbol})",
+  "@catalogDepositAmount": {"placeholders": {"symbol": {"type": "String"}}},
+  "catalogDepositShare": "Porcentaje (%)",
+  "catalogDepositAmountInvalid": "Un importe mayor que cero.",
+  "catalogDepositShareInvalid": "Más de 0 y hasta 100.",
+  "catalogResourcesCard": "DÓNDE Y CON QUÉ",
+  "catalogRooms": "Dónde se hace",
+  "catalogRoomsHint": "En cualquiera de los marcados que esté libre. Sin ninguno, no ocupa espacio.",
+  "catalogRoomsNone": "El centro no tiene espacios dados de alta: este servicio no ocupa ninguno.",
+  "catalogEquipment": "Qué necesita",
+  "catalogEquipmentHint": "Todas las marcadas a la vez: dos citas no pueden compartirlas.",
+  "catalogEquipmentNone": "El centro no tiene máquinas dadas de alta.",
+  "catalogNameTaken": "Ya hay otro con ese nombre en esa categoría.",
+  "catalogCategoryInUse": "Tiene servicios o productos dentro: quítalos o cámbialos de categoría antes.",
+  "businessCard": "EL NEGOCIO",
+  "businessContactCard": "DÓNDE ESTÁ Y CÓMO LLAMAR",
+  "businessAddress": "Dirección",
+  "businessAddressHint": "Sale en los recordatorios de cita.",
+  "businessPhone": "Teléfono",
+  "businessWhatsapp": "WhatsApp",
+  "businessWhatsappHint": "Con el prefijo del país, empezando por +.",
+  "businessWhatsappInvalid": "Le falta el prefijo del país, con su +.",
+  "businessTradeName": "Nombre comercial",
+  "businessTradeNameRequired": "Hace falta un nombre",
+  "businessLegalName": "Razón social",
+  "businessTaxIdGeneric": "Documento del contribuyente",
+  "businessRegime": "Régimen tributario",
+  "businessRegimeHint": "Decide qué comprobantes puede dar la caja.",
+  "businessType": "A qué se dedica",
+  "businessTypeHint": "Puede ser más de una cosa: marca todas las que haga el centro.",
+  "businessTaxIdInvalid": "Revisa el número: no tiene el formato de un {name}.",
+  "@businessTaxIdInvalid": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "businessTaxIdTaken": "Ese {name} ya lo tiene registrado otro centro.",
+  "@businessTaxIdTaken": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsAccount": "Tu cuenta",
+  "settingsCash": "Caja y métodos de pago",
+  "settingsSave": "Guardar",
+  "settingsSaved": "Guardado",
+  "unsavedTitle": "Hay cambios sin guardar",
+  "unsavedBody": "Si sales ahora, se pierde lo que has cambiado.",
+  "unsavedStay": "Seguir aquí",
+  "unsavedLeave": "Salir sin guardar",
+  "settingsSaveError": "No se ha podido guardar. Inténtalo de nuevo.",
+  "settingsLoadError": "No se ha podido cargar.",
+  "settingsInvalid": "Esos valores no valen. Revísalos.",
+  "cashSettingsMethods": "CON QUÉ SE PUEDE PAGAR",
+  "cashSettingsMethodsHint": "Tiene que quedar al menos uno: el centro ha de poder cobrar.",
+  "cashSettingsMethodsOrder": "La caja los ofrece en este orden.",
+  "listMoveUp": "Subir {name}",
+  "@listMoveUp": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "listMoveDown": "Bajar {name}",
+  "@listMoveDown": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "cashSettingsDiscount": "Descuento que recepción aplica sola",
+  "cashSettingsDiscountHint": "Por encima lo aprueba administración con su PIN.",
+  "cashSettingsDiscountLabel": "Hasta",
+  "cashSettingsPercentInvalid": "De 0 a 100",
+  "cashSettingsLate": "El adelanto, si cancela tarde o no viene",
+  "cashSettingsLateRetain": "Se lo queda el centro",
+  "cashSettingsLateCredit": "Pasa a saldo a favor",
+  "cashSettingsCredit": "El saldo a favor",
+  "cashSettingsCreditForever": "No caduca",
+  "cashSettingsCreditExpires": "Caduca",
+  "cashSettingsMonths": "Meses",
+  "cashSettingsMonthsRange": "De 1 a {max}",
+  "@cashSettingsMonthsRange": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "agendaPreviousDay": "Día anterior",
+  "agendaNextDay": "Día siguiente",
+  "agendaToday": "Hoy",
+  "agendaEmpty": "No hay profesionales en turno este día.",
+  "nowWaiting": "ESPERAN",
+  "nowToCharge": "POR COBRAR",
+  "agendaClosed": "El centro no abre este día.",
+  "agendaClosure": "El centro cierra este día.",
+  "agendaClosureBecause": "El centro cierra este día: {reason}.",
+  "@agendaClosureBecause": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "agendaHolidayClosed": "Feriado: {name}. El centro no abre.",
+  "@agendaHolidayClosed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "agendaHolidayOpen": "Feriado: {name}. El centro abre.",
+  "@agendaHolidayOpen": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "agendaOwnHours": "Horario especial, {hours}.",
+  "@agendaOwnHours": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "agendaOwnHoursBecause": "Horario especial, {hours}: {reason}.",
+  "@agendaOwnHoursBecause": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "agendaHoursSpan": "de {from} a {to}",
+  "@agendaHoursSpan": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "agendaHoursAnd": "{first} y {last}",
+  "@agendaHoursAnd": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "agendaLoadError": "No se ha podido cargar la agenda.",
+  "agendaWalkIn": "{client} de paso",
+  "@agendaWalkIn": {
+    "placeholders": {
+      "client": {
+        "type": "String"
+      }
+    }
+  },
+  "agendaWait": "Espera",
+  "agendaServices": "{count, plural, =0{Sin servicios} =1{1 servicio} other{{count} servicios}}",
+  "@agendaServices": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statePendingDeposit": "Falta el adelanto",
+  "stateBooked": "Reservada",
+  "stateConfirmed": "Confirmada",
+  "stateArrived": "Llegó",
+  "stateToSign": "Falta firma",
+  "stateInProgress": "En curso",
+  "stateToCharge": "Por cobrar",
+  "stateDone": "Finalizada",
+  "stateServicePending": "Pendiente",
+  "stateServiceDone": "Finalizado",
+  "statusWithAccess": "Con acceso",
+  "statusWithoutAccess": "Sin acceso",
+  "statusDisabled": "Desactivado",
+  "statusUnpublished": "Sin publicar",
+  "statusOpen": "Abierta",
+  "stateVisitNotPerformed": "No realizada",
+  "stateNotPerformed": "No realizado",
+  "detailClose": "Cerrar el detalle",
+  "detailArrived": "Ha llegado",
+  "detailCharge": "Cobrar",
+  "detailChargeDeposit": "Cobrar el adelanto",
+  "detailConfirm": "Confirmar",
+  "unconfirmAction": "Quitar confirmación",
+  "detailNoShow": "No se ha presentado",
+  "detailBack": "Volver",
+  "detailCancelTitle": "¿Cancelar esta cita?",
+  "detailCancelWarning": "Su hueco queda libre. Si se cancela con menos antelación de la que pide el centro, cuenta como falta.",
+  "detailCancelReason": "Motivo, si lo ha dicho",
+  "detailCancelConfirm": "Sí, cancelar la cita",
+  "walkInCancelAction": "Cancelar la atención",
+  "walkInCancelTitle": "¿Cancelar esta atención?",
+  "walkInCancelWarning": "Sale de la agenda y queda en su historial, con el motivo. No cuenta como falta: no tenía reserva.",
+  "walkInCancelConfirm": "Sí, cancelar la atención",
+  "undoArrivalAction": "Deshacer la llegada",
+  "detailNoShowTitle": "¿No se ha presentado?",
+  "detailNoShowWarning": "Su hueco queda libre y se le apunta una falta.",
+  "detailNoShowConfirm": "Sí, no se ha presentado",
+  "detailCancelled": "Cita cancelada.",
+  "detailCancelledLate": "Cita cancelada fuera de plazo: cuenta como falta.",
+  "detailNoShowDone": "Apuntado: no se ha presentado.",
+  "detailOutdated": "Esta cita ha cambiado desde otra tablet. Así está ahora.",
+  "detailDepositPending": "Falta el adelanto de {amount}. Se cobra antes de marcar la llegada.",
+  "@detailDepositPending": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "detailServiceAt": "{time} · {professional}",
+  "@detailServiceAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "professional": {
+        "type": "String"
+      }
+    }
+  },
+  "serviceStart": "Iniciar · {service}",
+  "@serviceStart": {
+    "placeholders": {
+      "service": {
+        "type": "String"
+      }
+    }
+  },
+  "serviceFinish": "Finalizar · {service}",
+  "@serviceFinish": {
+    "placeholders": {
+      "service": {
+        "type": "String"
+      }
+    }
+  },
+  "serviceStartShort": "Iniciar",
+  "serviceFinishShort": "Finalizar",
+  "serviceDrop": "No se realiza",
+  "serviceDropTitle": "¿No se realiza {service}?",
+  "@serviceDropTitle": {
+    "placeholders": {
+      "service": {
+        "type": "String"
+      }
+    }
+  },
+  "serviceDropWarning": "Sale del importe de la cita y su hueco queda libre.",
+  "serviceDropReason": "Motivo",
+  "serviceDropConfirm": "Sí, no se realiza",
+  "serviceNotes": "Escribir las notas",
+  "finishBack": "Volver a la cita",
+  "notesTitle": "Notas · {service}",
+  "@notesTitle": {
+    "placeholders": {
+      "service": {
+        "type": "String"
+      }
+    }
+  },
+  "notesLabel": "NOTAS DE LA SESIÓN",
+  "notesObservations": "Observaciones",
+  "notesNumberInvalid": "Escribe un número",
+  "notesMissing": "Para darlas por terminadas faltan los campos con *.",
+  "notesEmpty": "Escribe algo para darlas por terminadas.",
+  "notesLoadError": "No se han podido cargar las notas de la sesión.",
+  "finishConfirm": "Finalizar servicio",
+  "finishLater": "Finalizar y dejar las notas para después",
+  "notesComplete": "Dar las notas por terminadas",
+  "notesSaveDraft": "Guardar sin terminar",
+  "finishDone": "Servicio finalizado, con sus notas.",
+  "finishDoneLater": "Servicio finalizado. Sus notas quedan pendientes.",
+  "notesDone": "Notas terminadas.",
+  "notesSaved": "Notas guardadas. Siguen pendientes de terminar.",
+  "servicePhotosBefore": "Fotos de antes",
+  "servicePhotosAfter": "Fotos de después",
+  "photosBefore": "FOTOS DE ANTES",
+  "photosAfter": "FOTOS DE DESPUÉS",
+  "photosBeforeTitle": "Fotos de antes · {service}",
+  "@photosBeforeTitle": {
+    "placeholders": {
+      "service": {
+        "type": "String"
+      }
+    }
+  },
+  "photosTake": "Hacer foto",
+  "photosTakeAnother": "Hacer otra foto",
+  "photoNumber": "Foto {number}",
+  "@photoNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "photosNote": "Las fotos se guardan en su ficha clínica, no en la galería de la tablet.",
+  "photosSkip": "Omitir las fotos, con motivo",
+  "photosSkipped": "Se han omitido.",
+  "photosNotAuthorized": "No ha autorizado fotos de sus sesiones.",
+  "photosAwaitAnswer": "Falta su respuesta a la autorización de fotos. Hasta entonces no se le hacen.",
+  "photosSaveError": "No se ha podido guardar la foto. Inténtalo de nuevo.",
+  "photosDone": "Listo",
+  "finishPlain": "Este servicio no lleva notas de sesión.",
+  "finishDonePlain": "Servicio finalizado.",
+  "cameraShoot": "Hacer la foto",
+  "cameraClose": "Salir sin hacer la foto",
+  "cameraUse": "Usar esta foto",
+  "cameraRetake": "Repetir",
+  "cameraPrivacy": "La foto va directa a su ficha. No se guarda en la galería ni en la tablet.",
+  "cameraDenied": "La app no tiene permiso para usar la cámara. Dáselo en los ajustes de la tablet.",
+  "cameraMissing": "Esta tablet no tiene cámara.",
+  "cameraFailed": "No se ha podido usar la cámara. Sal y vuelve a intentarlo.",
+  "paperAction": "Firmado en papel",
+  "paperChoose": "¿De qué servicio es el papel?",
+  "paperTitle": "Consentimiento en papel · {service}",
+  "@paperTitle": {
+    "placeholders": {
+      "service": {
+        "type": "String"
+      }
+    }
+  },
+  "paperIntro": "Haz una foto del consentimiento firmado.",
+  "paperTaken": "Comprueba que se lee bien.",
+  "paperBody": "La foto queda en la cita como su consentimiento, registrada como firma en papel. El documento se queda en el centro.",
+  "paperEmpty": "Aquí verás la foto del documento.",
+  "paperShoot": "Hacer la foto",
+  "paperRetake": "Repetir la foto",
+  "paperSave": "Guardar el consentimiento",
+  "paperSaving": "Guardando…",
+  "paperGuardian": "Es menor de edad: apunta quién ha firmado también en el papel.",
+  "paperError": "No se ha podido guardar. Repite la foto o inténtalo de nuevo.",
+  "paperDone": "Consentimiento en papel guardado.",
+  "serviceConsentMissing": "Falta firma",
+  "flowBeforeStart": "ANTES DE EMPEZAR",
+  "flowLoadError": "No se han podido cargar los pasos de la cita.",
+  "stepPhotosBefore": "Fotos de antes",
+  "stepSessionNotes": "Notas de la sesión",
+  "stepPhotosAfter": "Fotos de después",
+  "stepRegistrationData": "Datos personales",
+  "stepPrivacyPolicy": "Política de privacidad",
+  "stepPhotoAuthorization": "Autorización de fotos",
+  "stepHealthQuestionnaire": "Cuestionario de salud",
+  "stepConsent": "Consentimiento · {service}",
+  "@stepConsent": {
+    "placeholders": {
+      "service": {
+        "type": "String"
+      }
+    }
+  },
+  "stepDone": "Hecho",
+  "stepSkipped": "Omitido",
+  "stepByFrontDesk": "Recepción",
+  "handOver": "Entregar la tablet a {name}",
+  "@handOver": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "handOverWalkIn": "Entregar la tablet",
+  "skipAction": "Omitir un paso",
+  "skipTitle": "¿Qué paso se omite?",
+  "skipWarning": "Queda apuntado quién lo omitió y por qué.",
+  "skipReasonOther": "Otro motivo",
+  "skipConfirm": "Omitir el paso",
+  "serviceConsentOwner": "Solo {professional} puede iniciar {service}, con su PIN.",
+  "@serviceConsentOwner": {
+    "placeholders": {
+      "professional": {
+        "type": "String"
+      },
+      "service": {
+        "type": "String"
+      }
+    }
+  },
+  "consentStartLabel": "INICIAR SERVICIO",
+  "consentSigned": "Consentimiento firmado en esta cita",
+  "consentPinTitle": "{name}, tu PIN",
+  "@consentPinTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "consentPinBody": "Equivale a tu firma en el consentimiento. Solo tú puedes iniciar este servicio.",
+  "clientStepOf": "Paso {step} de {total}",
+  "@clientStepOf": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "clientReturn": "Devolver la tablet al personal",
+  "clientHello": "Hola, {name}",
+  "@clientHello": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clientPermissionsLead": "{which, select, several{Antes de empezar, unas preguntas sobre tus datos.} privacy{Antes de empezar, lee cómo cuidamos tus datos.} photos{Antes de empezar, una pregunta sobre tus fotos.} other{Antes de empezar, una pregunta rápida.}}",
+  "@clientPermissionsLead": {
+    "placeholders": {
+      "which": {
+        "type": "String"
+      }
+    }
+  },
+  "clientPermissionsMissing": "{count, plural, =1{Elige una respuesta para continuar.} other{Elige una respuesta en cada una para continuar.}}",
+  "@clientPermissionsMissing": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clientPrivacyRead": "He leído y acepto la política de privacidad.",
+  "clientReadWhole": "Leer entera",
+  "clientReadBack": "Volver",
+  "clientAccept": "Acepto",
+  "clientReject": "No acepto",
+  "clientPrivacyRejectHint": "Si no la aceptas, coméntalo en recepción antes de seguir.",
+  "clientPhotosTitle": "¿Nos dejas hacer fotos de tus sesiones?",
+  "clientPhotosBody": "Sirven para seguir cómo va tu tratamiento. Se guardan en tu ficha, solo las ve el personal que te atiende y no se publican en ningún sitio.",
+  "clientPhotosHint": "Las dos respuestas valen igual: tu tratamiento es el mismo. Puedes cambiarla cuando quieras en recepción.",
+  "clientOptionalLead": "Esto es opcional: tu cita es la misma respondas lo que respondas, y puedes cambiarlo cuando quieras en recepción.",
+  "clientMarketingTitle": "¿Quieres recibir nuestras novedades y promociones?",
+  "clientPublicityTitle": "¿Nos dejas publicar tu imagen en redes y publicidad?",
+  "clientConfirmTitle": "¿Ha cambiado algo en tu salud desde tu última visita?",
+  "clientConfirmBody": "Esto es lo que nos contaste. Si todo sigue igual, no hace falta repetirlo.",
+  "clientConfirmSame": "No, todo sigue igual",
+  "clientConfirmChange": "Sí, quiero cambiar algo",
+  "clientTreatmentLabel": "PARA TU SESIÓN DE HOY · {service}",
+  "@clientTreatmentLabel": {
+    "placeholders": {
+      "service": {
+        "type": "String"
+      }
+    }
+  },
+  "clientQuestionnaireLead": "Cuéntanos sobre tu salud.",
+  "clientQuestionnaireHint": "Las preguntas con * hay que responderlas.",
+  "clientQuestionnairePrefilled": "Hemos dejado lo que nos contaste la última vez. Cambia solo lo que ya no sea así. Las preguntas con * hay que responderlas.",
+  "clientMissingAnswers": "Te falta responder alguna pregunta con *.",
+  "clientYes": "Sí",
+  "clientNo": "No",
+  "clientSignatureLabel": "TU FIRMA",
+  "clientSignatureHint": "Firma con el lápiz o con el dedo dentro del recuadro",
+  "clientSignatureTruth": "Con tu firma confirmas que lo que has respondido es cierto.",
+  "clientSignatureTruthBoth": "Con sus firmas confirman que lo respondido es cierto.",
+  "clientSignatureClear": "Borrar y firmar otra vez",
+  "clientSignFinish": "Firmar y terminar",
+  "clientSignTitle": "Revisa y firma.",
+  "clientSignLead": "Con una sola firma confirmas todo lo de esta lista. Toca cualquiera para leerlo entero.",
+  "clientSignLeadBoth": "Con sus firmas confirman todo lo de esta lista. Toca cualquiera para leerlo entero.",
+  "clientSignQuestionnaire": "Tu cuestionario de salud",
+  "clientSignAnswers": "{count, plural, =1{1 respuesta} other{{count} respuestas}}",
+  "@clientSignAnswers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clientSignView": "Ver",
+  "clientSignRead": "Leer",
+  "clientSignRevise": "Cambiar respuestas",
+  "clientDoneTitle": "Gracias, {name}",
+  "@clientDoneTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clientDoneBody": "Ya está todo. Devuelve la tablet a quien te está atendiendo.",
+  "clientDoneDeclinedBody": "Devuelve la tablet a quien te está atendiendo y coméntale lo que necesites.",
+  "clientDoneLocked": "La tablet queda bloqueada: para seguir usándola, el personal entra con su PIN.",
+  "clientStaff": "Soy del personal",
+  "clientSaveError": "No se ha podido guardar. Inténtalo de nuevo.",
+  "clientBackToAgenda": "Volver a la agenda",
+  "clientGuardianTitle": "{name} es menor de edad",
+  "@clientGuardianTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clientGuardianLead": "Su madre, su padre o su tutor también firma. ¿Quién viene hoy de acompañante?",
+  "clientGuardianCard": "Quien firma con {name}",
+  "@clientGuardianCard": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clientGuardianName": "Nombre y apellidos",
+  "clientGuardianDocument": "Documento de identidad",
+  "clientGuardianNote": "Estos datos quedan junto a su firma en cada documento de {name}. Se piden una sola vez.",
+  "@clientGuardianNote": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clientGuardianAlone": "Si no viene nadie de acompañante, devuelve la tablet: sin esa firma no se puede seguir.",
+  "clientGuardianRole": "Como madre, padre o tutor de {name}.",
+  "@clientGuardianRole": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clientContinue": "Continuar",
+  "clientSignatureOf": "FIRMA DE {name}",
+  "@clientSignatureOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "alertsTitle": "Antes de empezar",
+  "alertsHidden": "Su ficha tiene alertas. Avisa a {professional} antes de empezar.",
+  "@alertsHidden": {
+    "placeholders": {
+      "professional": {
+        "type": "String"
+      }
+    }
+  },
+  "alertsHiddenOwn": "Su ficha tiene alertas y no tienes permiso para leerlas. Consúltalas con administración antes de empezar.",
+  "alertsReviewed": "He revisado las alertas",
+  "alertsWarned": "La he avisado",
+  "alertsConsulted": "Las he consultado",
+  "alertsStart": "Iniciar servicio",
+  "alertsPending": "Su ficha tiene alertas que hay que tener en cuenta. Pulsa Iniciar otra vez para verlas.",
+  "detailMove": "Cambiar",
+  "moveTitle": "Cambiar la cita",
+  "moveClose": "Cerrar sin cambiar nada",
+  "moveNow": "Ahora: {day}, de {from} a {to}",
+  "@moveNow": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "moveStep": "SUS SERVICIOS, EL DÍA Y LA HORA",
+  "moveNewTime": "CÓMO QUEDA",
+  "moveTotal": "Total",
+  "movePickSlot": "Elige la hora.",
+  "moveCurrentSlot": "Así es como ya está.",
+  "moveOtherDayWarning": "Llevarla a otro día con menos antelación de la que pide el centro cuenta como falta.",
+  "moveSubmit": "Guardar los cambios",
+  "moveDone": "Cita cambiada.",
+  "moveNotify": "Avisar por WhatsApp",
+  "moveNotifyError": "No se ha podido abrir WhatsApp con el aviso.",
+  "moveNotMovable": "Esta cita ya no se puede cambiar: se ha cancelado o ya se está atendiendo.",
+  "moveHere": "Ponerla aquí",
+  "moveGoneBody": "Se ha ocupado mientras la cambiabas. La cita sigue como estaba.",
+  "paymentUnpaid": "Sin pagar",
+  "paymentDepositPaid": "Adelanto pagado",
+  "paymentPaid": "Pagada",
+  "bookingTitle": "Nueva cita",
+  "bookingClose": "Cerrar sin reservar",
+  "bookingBack": "Volver a elegir {theClient}",
+  "@bookingBack": {
+    "placeholders": {
+      "theClient": {
+        "type": "String"
+      }
+    }
+  },
+  "bookingStepClient": "PASO 1 DE 2 · ¿PARA QUIÉN ES?",
+  "bookingSearchLabel": "Busca por nombre, teléfono o documento",
+  "bookingSearchHint": "Escribe al menos dos letras para buscar.",
+  "bookingSearchEmpty": "No hay {none} con «{query}». Puedes dar el alta aquí al lado.",
+  "@bookingSearchEmpty": {
+    "placeholders": {
+      "none": {
+        "type": "String"
+      },
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "bookingSearchEmptyAskFrontDesk": "No hay {none} con «{query}». Pide a recepción que dé el alta.",
+  "@bookingSearchEmptyAskFrontDesk": {
+    "placeholders": {
+      "none": {
+        "type": "String"
+      },
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "bookingRegistrationFull": "Registro completo",
+  "bookingRegistrationBasic": "Registro básico",
+  "bookingFirstTimeTitle": "¿Es su primera vez?",
+  "bookingFirstTimeBody": "Con nombre y teléfono basta para darle cita. El resto se le pide cuando llegue.",
+  "bookingNameLabel": "Nombre y apellidos",
+  "bookingPhoneLabel": "Teléfono",
+  "bookingPhoneHint": "987 654 321",
+  "bookingNameRequired": "Escribe su nombre.",
+  "bookingPhoneInvalid": "No parece un teléfono. Si es de otro país, escríbelo con su prefijo: +34 600 000 000.",
+  "bookingDuplicate": "Ya hay {aClient} con ese teléfono.",
+  "@bookingDuplicate": {
+    "placeholders": {
+      "aClient": {
+        "type": "String"
+      }
+    }
+  },
+  "bookingUseExisting": "Usar esa ficha",
+  "bookingOtherPerson": "Es otra persona",
+  "bookingRegister": "Dar de alta y continuar",
+  "bookingStepServices": "PASO 2 DE 2 · ¿QUÉ SE VA A HACER Y CUÁNDO?",
+  "bookingAddService": "Añadir servicio",
+  "bookingAddAnother": "Añadir otro servicio",
+  "bookingChange": "Cambiar",
+  "bookingRemove": "Quitar {service}",
+  "@bookingRemove": {
+    "placeholders": {
+      "service": {
+        "type": "String"
+      }
+    }
+  },
+  "bookingNoServices": "Elige el primer servicio para ver las horas libres.",
+  "bookingSlotsTitle": "HORAS LIBRES",
+  "bookingNoSlots": "Ese día la cita no cabe a ninguna hora. Prueba otro día.",
+  "bookingClosedDay": "El centro no abre ese día. Prueba otro día.",
+  "bookingClosedBecause": "El centro cierra ese día: {reason}. Prueba otro día.",
+  "@bookingClosedBecause": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "bookingClosedHoliday": "Ese día es feriado ({name}) y el centro no abre. Prueba otro día.",
+  "@bookingClosedHoliday": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "bookingSummary": "RESUMEN",
+  "timeRange": "De {from} a {to}",
+  "@timeRange": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "bookingLineAt": "{professional} · {from} a {to}",
+  "@bookingLineAt": {
+    "placeholders": {
+      "professional": {
+        "type": "String"
+      },
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "total": "Total",
+  "bookingPriceNote": "El precio queda fijado al reservar.",
+  "bookingDeposit": "Pide adelanto de {amount}. La cita se guarda {hours, plural, =1{1 hora} other{{hours} horas}} a la espera de cobrarlo.",
+  "@bookingDeposit": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "bookingNotesLabel": "Nota para la cita",
+  "bookingNotesHint": "Opcional",
+  "bookingSubmit": "Reservar cita",
+  "bookingPickSlot": "Elige una hora para reservar.",
+  "clientClash": "Ya tiene cita {when} ese día. Si es a propósito, dos servicios a la vez, sigue adelante.",
+  "@clientClash": {"placeholders": {"when": {"type": "String"}}},
+  "clientClashTime": "de {from} a {to}",
+  "@clientClashTime": {"placeholders": {"from": {"type": "String"}, "to": {"type": "String"}}},
+  "clientClashTimeWith": "de {from} a {to} con {names}",
+  "@clientClashTimeWith": {"placeholders": {"from": {"type": "String"}, "to": {"type": "String"}, "names": {"type": "String"}}},
+  "listLast": "{rest} y {last}",
+  "@listLast": {"placeholders": {"rest": {"type": "String"}, "last": {"type": "String"}}},
+  "bookingGoneTitle": "Ese hueco ya no está libre",
+  "bookingGoneBody": "Se ha ocupado mientras reservabas. La cita no se ha guardado.",
+  "bookingNearest": "LAS HORAS MÁS CERCANAS",
+  "bookingBookHere": "Reservar aquí",
+  "bookingAllSlots": "Ver todas las horas",
+  "bookingDone": "Cita reservada.",
+  "bookingOutdated": "Algo de la cita ha cambiado en el centro. Revisa los servicios y vuelve a intentarlo.",
+  "bookingPickService": "¿QUÉ SERVICIO?",
+  "bookingPickVariant": "¿CUÁL?",
+  "bookingPickProfessional": "¿CON QUIÉN?",
+  "bookingWith": "con {professional}",
+  "@bookingWith": {"placeholders": {"professional": {"type": "String"}}},
+  "bookingNobody": "Nadie del equipo tiene asignado este servicio.",
+  "bookingClosePicker": "Cerrar",
+  "durationMinutes": "{minutes} min",
+  "@durationMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "durationHours": "{hours} h",
+  "@durationHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "durationHoursMinutes": "{hours} h {minutes} min",
+  "@durationHoursMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "homeGreeting": "Hola, {name}",
+  "@homeGreeting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "roleAdmin": "Administración",
+  "roleReception": "Recepción",
+  "roleProfessional": "Profesional",
+  "permissionClinical": "Permiso clínico",
+  "permissionDocuments": "Documentos firmados",
+  "permissionScheduling": "Permiso de agenda",
+  "lockAction": "Bloquear",
+  "changePinAction": "Cambiar mi PIN",
+  "changePinCurrent": "PIN actual",
+  "changePinNew": "PIN nuevo",
+  "changePinFormat": "De 4 a 6 dígitos.",
+  "changePinSave": "Guardar",
+  "changePinDone": "PIN cambiado.",
+  "setPinAction": "Poner mi PIN",
+  "setPinNew": "Tu PIN",
+  "setPinDone": "PIN puesto. Desde ahora entras con él.",
+  "setPinHint": "Aún no tienes PIN. Con él entras en esta tablet sin tu correo y contraseña.",
+  "cancel": "Cancelar",
+  "termGenericSingular": "cliente",
+  "termGenericPlural": "clientes",
+  "termThe": "{gender, select, f{la {term}} other{el {term}}}",
+  "@termThe": {
+    "placeholders": {
+      "gender": {
+        "type": "String"
+      },
+      "term": {
+        "type": "String"
+      }
+    }
+  },
+  "termThePlural": "{gender, select, f{las {term}} other{los {term}}}",
+  "@termThePlural": {
+    "placeholders": {
+      "gender": {
+        "type": "String"
+      },
+      "term": {
+        "type": "String"
+      }
+    }
+  },
+  "termA": "{gender, select, f{una {term}} other{un {term}}}",
+  "@termA": {
+    "placeholders": {
+      "gender": {
+        "type": "String"
+      },
+      "term": {
+        "type": "String"
+      }
+    }
+  },
+  "termNew": "{gender, select, f{Nueva {term}} other{Nuevo {term}}}",
+  "@termNew": {
+    "placeholders": {
+      "gender": {
+        "type": "String"
+      },
+      "term": {
+        "type": "String"
+      }
+    }
+  },
+  "termNone": "{gender, select, f{ninguna {term}} other{ningún {term}}}",
+  "@termNone": {
+    "placeholders": {
+      "gender": {
+        "type": "String"
+      },
+      "term": {
+        "type": "String"
+      }
+    }
+  },
+  "businessTerm": "Cómo llamas a quien atiendes",
+  "businessTermHint": "Con esa palabra habla la app: en los títulos, los avisos y los informes.",
+  "settingsMessages": "Mensajes",
+  "messagesCard": "LO QUE RECIBE LA CLIENTA",
+  "messagesHint": "Cada mensaje sale con el texto que la app propone hasta que escribes el tuyo. Los correos solo llegan a quien tiene correo en su ficha.",
+  "messageKindReminder": "Recordatorio de cita",
+  "messageKindReschedule": "Cambio de cita",
+  "messageKindReceipt": "Comprobante de compra",
+  "messageKindSigned": "Documento firmado",
+  "messageChannelEmail": "Correo",
+  "messageChannelWhatsapp": "WhatsApp",
+  "messageWhenReminderEmail": "Sale solo el día antes.",
+  "messageWhenReminderEmailAt": "Sale solo el día antes, a las {time}.",
+  "@messageWhenReminderEmailAt": {"placeholders": {"time": {"type": "String"}}},
+  "messageWhenReminderOff": "Ahora no sale: los recordatorios están apagados en «Citas y reservas».",
+  "messageWhenReminderWhatsapp": "Lo envía recepción, cita a cita, con el mensaje ya escrito.",
+  "messageWhenReschedule": "Sale solo cuando una cita pasa a otro día.",
+  "messageWhenRescheduleWhatsapp": "Lo envía recepción con un toque, después de cambiar una cita.",
+  "messageWhenReceipt": "Acompaña al comprobante cuando se envía por correo.",
+  "messageWhenSigned": "Sale solo cuando la clienta firma, con su copia adjunta.",
+  "messageProposed": "Texto propuesto",
+  "messageOwn": "Texto del centro",
+  "messageTitle": "{kind} · {channel}",
+  "@messageTitle": {"placeholders": {"kind": {"type": "String"}, "channel": {"type": "String"}}},
+  "messageTextCard": "EL TEXTO",
+  "messageSubject": "Asunto",
+  "messageBody": "Mensaje",
+  "messageFieldsHint": "Datos que se rellenan solos. Toca uno para ponerlo donde está el cursor.",
+  "messageFieldFirstName": "Nombre",
+  "messageFieldFullName": "Nombre y apellidos",
+  "messageFieldDate": "Fecha",
+  "messageFieldTime": "Hora",
+  "messageFieldServices": "Servicios",
+  "messageFieldCenter": "Centro",
+  "messageFieldAddress": "Dirección",
+  "messageFieldPhone": "Teléfono",
+  "messageFieldWhatsapp": "WhatsApp",
+  "messagePreviewCard": "ASÍ LE LLEGA",
+  "messagePreviewHint": "Con datos de ejemplo y los de tu centro.",
+  "messageSampleClient": "Ana Torres",
+  "messageSampleService": "Limpieza facial",
+  "messageMissingAddress": "Tu centro no tiene puesta la dirección: ese dato sale vacío. Se pone en «Datos del negocio».",
+  "messageMissingPhone": "Tu centro no tiene puesto el teléfono: ese dato sale vacío. Se pone en «Datos del negocio».",
+  "messageMissingWhatsapp": "Tu centro no tiene puesto el WhatsApp: ese dato sale vacío. Se pone en «Datos del negocio».",
+  "messageFlawStrange": "«{what}» no es un dato de este mensaje. Quítalo o pon uno de la lista.",
+  "@messageFlawStrange": {"placeholders": {"what": {"type": "String"}}},
+  "messageFlawBraces": "Hay unas llaves sueltas, de un dato a medio escribir. Bórralas o pon el dato de la lista.",
+  "messageReset": "Volver al texto propuesto",
+  "messageResetConfirm": "Se borra el texto de tu centro y el mensaje vuelve a salir con el propuesto.",
+  "messageResetYes": "Sí, volver",
+  "messageResetDone": "El mensaje vuelve a salir con el texto propuesto.",
+  "settingsGroupSecurity": "SEGURIDAD Y DATOS",
+  "settingsDevices": "Dispositivos",
+  "screenLockCard": "BLOQUEO DE LA PANTALLA",
+  "screenLockHint": "Quien coja la tablet tiene que entrar con su PIN. Con la tablet en manos de la clienta no se bloquea.",
+  "screenLockAfter": "Tras un rato sin usarla",
+  "screenLockMinutes": "{count} min",
+  "@screenLockMinutes": {"placeholders": {"count": {"type": "int"}}},
+  "screenLockOnScreenOff": "Al apagarse la pantalla",
+  "screenLockOnScreenOffHint": "Se bloquea en el momento, sin esperar a esos minutos. Elegir una foto o un archivo no la apaga.",
+  "devicesLinkedCard": "CON ACCESO AL CENTRO",
+  "devicesLinkedHint": "Desde estos se puede entrar con un PIN. Si uno se pierde o deja de usarse, desvincúlalo: pierde el acceso al instante.",
+  "devicesAddHint": "Para añadir otro, abre la app en él y entra con tu cuenta de administración. Solo hace falta una vez.",
+  "devicesUnlinkedCard": "YA SIN ACCESO",
+  "deviceTablet": "Tablet",
+  "deviceWeb": "Ordenador",
+  "deviceCurrent": "El que estás usando",
+  "deviceSince": "Desde el {day}",
+  "@deviceSince": {"placeholders": {"day": {"type": "String"}}},
+  "deviceUnlink": "Desvincular",
+  "deviceUnlinkConfirm": "Pierde el acceso al instante. Para volver a entrar desde él habrá que vincularlo de nuevo con una cuenta de administración.",
+  "deviceUnlinkCurrentConfirm": "Es el que estás usando. Al desvincularlo se cierra la sesión y no se podrá usar hasta que alguien de administración lo vincule de nuevo.",
+  "devicesShowEarlier": "{count, plural, one{Ver el anterior} other{Ver los {count} anteriores}}",
+  "@devicesShowEarlier": {"placeholders": {"count": {"type": "int"}}},
+  "momentToday": "hoy, {time}",
+  "@momentToday": {"placeholders": {"time": {"type": "String"}}},
+  "momentYesterday": "ayer, {time}",
+  "@momentYesterday": {"placeholders": {"time": {"type": "String"}}},
+  "momentOn": "el {day}",
+  "@momentOn": {"placeholders": {"day": {"type": "String"}}},
+  "deviceLastUse": "Último uso: {when}",
+  "@deviceLastUse": {"placeholders": {"when": {"type": "String"}}},
+  "settingsData": "Copia de los datos",
+  "dataCenterCard": "TODO LO DEL CENTRO",
+  "dataCenterHint": "Un archivo con todo: fichas, citas, ventas y comprobantes en una hoja de Excel, y los documentos firmados y las fotos en sus carpetas. Son tus datos: puedes pedirlo cuando quieras.",
+  "dataSensitive": "Lleva datos personales y de salud. Guárdalo donde solo llegues tú, y bórralo de la tablet cuando lo hayas copiado.",
+  "dataPrepare": "Preparar una copia",
+  "dataPreparingHint": "Se está preparando. Con fotos puede tardar unos minutos: puedes seguir trabajando y volver luego.",
+  "dataListCard": "COPIAS PEDIDAS",
+  "dataListHint": "Una copia se puede guardar durante 7 días. Después se borra del servidor y queda apuntado quién la pidió.",
+  "dataListEmpty": "Todavía no se ha pedido ninguna.",
+  "dataWholeCenter": "El centro entero",
+  "dataClientFile": "La ficha de {name}",
+  "@dataClientFile": {"placeholders": {"name": {"type": "String"}}},
+  "dataClientFileUnnamed": "La ficha de una clienta",
+  "dataRequestedBy": "La pidió {who} · {when}",
+  "@dataRequestedBy": {"placeholders": {"who": {"type": "String"}, "when": {"type": "String"}}},
+  "dataStatePreparing": "Preparándose…",
+  "dataStateReady": "Lista",
+  "dataReadyUntil": "{size} · Se puede guardar hasta el {day}",
+  "@dataReadyUntil": {"placeholders": {"size": {"type": "String"}, "day": {"type": "String"}}},
+  "dataStateFailed": "No se pudo preparar",
+  "dataFailedHint": "Pide otra.",
+  "dataStateExpired": "Caducada",
+  "dataExpiredHint": "Ya no se puede guardar: pasaron sus 7 días.",
+  "dataSave": "Guardar",
+  "dataDownloading": "Descargando… {percent} %",
+  "@dataDownloading": {"placeholders": {"percent": {"type": "int"}}},
+  "dataDownloadingUnknown": "Descargando…",
+  "dataSaved": "Guardada",
+  "dataShowEarlier": "{count, plural, one{Ver la anterior} other{Ver las {count} anteriores}}",
+  "@dataShowEarlier": {"placeholders": {"count": {"type": "int"}}},
+  "settingsSetup": "Puesta en marcha",
+  "setupCard": "CÓMO VA TU CENTRO",
+  "setupPercent": "{percent} %",
+  "@setupPercent": {"placeholders": {"percent": {"type": "int"}}},
+  "setupReady": "Tu centro ya puede dar citas.",
+  "setupNotReady": "Para dar citas falta: {what}.",
+  "@setupNotReady": {"placeholders": {"what": {"type": "String"}}},
+  "setupHint": "Lo que se puede comprobar se da por hecho solo, según lo vas configurando. Puedes dejarlo a medias y volver.",
+  "setupDone": "Hecho",
+  "setupPending": "Falta",
+  "setupNeeded": "Falta para dar citas",
+  "setupSkipped": "No se va a hacer",
+  "setupGo": "Ir",
+  "setupMarkDone": "Ya está",
+  "setupUnmark": "Desmarcar",
+  "setupSkip": "No lo voy a hacer",
+  "setupUnskip": "Sí lo voy a hacer",
+  "setupBaseCatalog": "Catálogo base",
+  "setupBusinessData": "Datos del negocio",
+  "setupBusinessDataHint": "Razón social, documento del contribuyente y régimen tributario.",
+  "setupCenterType": "A qué se dedica el centro",
+  "setupCenterTypeHint": "Dice qué partes de la app usa y qué catálogo se le propone.",
+  "setupOpeningHours": "Horario",
+  "setupOpeningHoursHint": "Cuándo abre el centro.",
+  "setupResources": "Espacios",
+  "setupResourcesHint": "Al menos una cabina o un puesto.",
+  "setupCatalog": "Servicios",
+  "setupCatalogHint": "Al menos un servicio que haga alguien del equipo.",
+  "setupTeam": "Equipo",
+  "setupTeamHint": "Al menos una profesional con horario.",
+  "setupDocuments": "Consentimientos",
+  "setupDocumentsHint": "Un consentimiento publicado, si el centro los pide.",
+  "setupCash": "Caja y reglas",
+  "setupCashHint": "Revisa con qué se paga, los descuentos y las reglas de reserva.",
+  "setupPrivacyPolicy": "Política de privacidad",
+  "setupPrivacyPolicyHint": "El texto que se acepta al registrarse.",
+  "baseCatalogTitle": "Catálogo base",
+  "baseCatalogCard": "SERVICIOS HABITUALES",
+  "baseCatalogHint": "Servicios habituales en centros como el tuyo, con una duración orientativa. Marca los que haces y ponles tu precio; después se ajustan como cualquier otro.",
+  "baseCatalogMinutes": "{minutes} min",
+  "@baseCatalogMinutes": {"placeholders": {"minutes": {"type": "int"}}},
+  "baseCatalogOwned": "Ya lo tienes",
+  "baseCatalogPrice": "Precio",
+  "baseCatalogWho": "Quién los hace",
+  "baseCatalogNoTeam": "Aún no hay nadie que atienda. Los servicios se crean, y quién los hace se dice después en la ficha de cada uno.",
+  "baseCatalogNobody": "Sin nadie se crean, pero no se podrán reservar hasta decir quién los hace en la ficha de cada uno.",
+  "baseCatalogAdopt": "{count, plural, =0{Añadir servicios} one{Añadir 1 servicio} other{Añadir {count} servicios}}",
+  "@baseCatalogAdopt": {"placeholders": {"count": {"type": "int"}}},
+  "baseCatalogAdded": "{count, plural, =0{No se ha añadido ninguno: ya los tenías.} one{Se ha añadido 1 servicio al catálogo.} other{Se han añadido {count} servicios al catálogo.}}",
+  "@baseCatalogAdded": {"placeholders": {"count": {"type": "int"}}},
+  "logoCard": "LOGO",
+  "logoNone": "Sin logo",
+  "logoHint": "Sale arriba en el ticket que se le da o se le envía a quien compra. Vale una imagen PNG o JPG; si es grande, se reduce sola.",
+  "logoChoose": "Elegir imagen",
+  "logoChange": "Cambiar",
+  "logoRemove": "Quitar",
+  "logoRemoveConfirm": "El ticket volverá a salir sin logo.",
+  "logoUnreadable": "Eso no se ha podido leer como imagen. Elige un PNG o un JPG.",
+  "sectionReminders": "Preparar",
+  "remindersTitle": "Preparar el día",
+  "remindersToday": "Hoy",
+  "remindersTomorrow": "Mañana",
+  "remindersPreviousDay": "El día anterior",
+  "remindersNextDay": "El día siguiente",
+  "remindersNone": "No hay citas por llegar ese día.",
+  "remindersWhatsapp": "Enviar WhatsApp",
+  "remindersOpenAgain": "Volver a abrir WhatsApp",
+  "remindersSentAt": "Aviso enviado a las {time}",
+  "@remindersSentAt": {"placeholders": {"time": {"type": "String"}}},
+  "remindersConfirm": "Marcar confirmada",
+  "remindersConfirmed": "Confirmada",
+  "remindersGone": "Esa cita ya no está para recordar: se ha cancelado o ya ha llegado.",
+  "remindersCannotOpen": "No se ha podido abrir WhatsApp en este dispositivo.",
+  "remindersError": "No se ha podido hacer. Inténtalo de nuevo.",
+  "remindersLoadError": "No se han podido cargar los recordatorios.",
+  "remindersNotSent": "Sin avisar",
+  "remindersNotConfirmed": "Sin confirmar",
+  "remindersSummary": "{count, plural, one{1 cita por llegar} other{{count} citas por llegar}} · {unsent, plural, =0{todas avisadas} one{1 sin avisar} other{{unsent} sin avisar}}{settle, plural, =0{} one{ · 1 con algo que resolver} other{ · {settle} con algo que resolver}}",
+  "@remindersSummary": {"placeholders": {"count": {"type": "int"}, "unsent": {"type": "int"}, "settle": {"type": "int"}}},
+  "remindersHint": "Avisa a cada una por WhatsApp y deja listo lo que falte antes de que llegue.",
+  "remindersFirstVisit": "Primera visita",
+  "remindersIncompleteRecord": "A su ficha le faltan el documento o la fecha de nacimiento, y un servicio de la cita los pide.",
+  "remindersCompleteData": "Completar ficha",
+  "remindersUnpaidDeposit": "El adelanto de la cita está sin pagar.",
+  "remindersChargeDeposit": "Cobrar adelanto",
+  "waitlistTitle": "Lista de espera",
+  "waitlistClose": "Cerrar la lista de espera",
+  "waitlistCount": "{count, plural, =0{Nadie espera} one{1 esperando} other{{count} esperando}} · la que lleva más tiempo, primero",
+  "@waitlistCount": {"placeholders": {"count": {"type": "int"}}},
+  "waitlistEmpty": "No hay nadie esperando un hueco. Se apunta a alguien al reservar, cuando la cita no cabe ese día.",
+  "waitlistLoadError": "No se ha podido cargar la lista de espera.",
+  "waitlistWith": "con {name}",
+  "@waitlistWith": {"placeholders": {"name": {"type": "String"}}},
+  "waitlistWithAnyone": "con quien sea",
+  "waitlistServiceGone": "Un servicio que ya no se ofrece",
+  "waitlistBetween": "Le vale del {from} al {to}",
+  "@waitlistBetween": {"placeholders": {"from": {"type": "String"}, "to": {"type": "String"}}},
+  "waitlistOnDay": "Le vale el {day}",
+  "@waitlistOnDay": {"placeholders": {"day": {"type": "String"}}},
+  "waitlistNote": "Nota: {text}",
+  "@waitlistNote": {"placeholders": {"text": {"type": "String"}}},
+  "waitlistBook": "Reservar cita",
+  "waitlistRemove": "Quitar de la lista",
+  "waitlistRemoveConfirm": "Deja de esperar: ya no saldrá en la lista.",
+  "waitlistOfferTitle": "¿Le vale otro día cercano?",
+  "waitlistOfferBody": "Apúntala en la lista de espera y, cuando se libere un hueco, la llamas. Queda apuntada para {about}.",
+  "@waitlistOfferBody": {"placeholders": {"about": {"type": "String"}}},
+  "waitlistAbout": "«{service}» con {professional}",
+  "@waitlistAbout": {"placeholders": {"service": {"type": "String"}, "professional": {"type": "String"}}},
+  "waitlistAlso": "También: {services}",
+  "@waitlistAlso": {"placeholders": {"services": {"type": "String"}}},
+  "waitlistFrom": "Le vale desde",
+  "waitlistTo": "Le vale hasta",
+  "waitlistFromDay": "Desde: {day}",
+  "@waitlistFromDay": {"placeholders": {"day": {"type": "String"}}},
+  "waitlistToDay": "Hasta: {day}",
+  "@waitlistToDay": {"placeholders": {"day": {"type": "String"}}},
+  "waitlistAdd": "Apuntar en la lista de espera",
+  "waitlistAdded": "Apuntada en la lista de espera.",
+  "waitlistFreed": "Se ha liberado un hueco el {when}. {count, plural, one{1 de la lista de espera encaja} other{{count} de la lista de espera encajan}} en él.",
+  "@waitlistFreed": {"placeholders": {"count": {"type": "int"}, "when": {"type": "String"}}},
+  "waitlistFreedWhen": "{day} a las {time}",
+  "@waitlistFreedWhen": {"placeholders": {"day": {"type": "String"}, "time": {"type": "String"}}},
+  "waitlistSeeFitting": "Ver quién encaja",
+  "waitlistDismissFreed": "Cerrar el aviso",
+  "waitlistFittingOnly": "Encajan en el hueco del {when}.",
+  "@waitlistFittingOnly": {"placeholders": {"when": {"type": "String"}}},
+  "waitlistSeeAll": "Ver toda la lista",
+  "waitlistNobodyFits": "Ya no queda nadie esperando que encaje en ese hueco.",
+  "waitlistPastCount": "{count, plural, =1{1 ya pasó su fecha: llámala por si aún la quiere} other{{count} ya pasaron su fecha: llámalas por si aún la quieren}}",
+  "@waitlistPastCount": {"placeholders": {"count": {"type": "int"}}},
+  "clientMaintenanceTitle": "MANTENIMIENTO Y DERECHOS",
+  "clientExportTitle": "Exportar sus datos",
+  "clientExportAbout": "Un archivo con sus datos, citas, ventas, comprobantes, documentos firmados y fotos, por si te los pide.",
+  "clientExportAction": "Preparar el archivo",
+  "clientExportRequested": "El archivo se está preparando. Cuando esté listo se guarda desde Ajustes › Copia de los datos, y allí sigue 7 días.",
+  "clientExportSee": "Ir a Copia de los datos",
+  "clientExportError": "No se ha podido preparar el archivo.",
+  "clientMergeTitle": "Fusionar con una ficha duplicada",
+  "clientMergeAbout": "Si tiene dos fichas: quedan en una sola, con el historial de las dos.",
+  "clientMergeAction": "Buscar la otra ficha",
+  "clientSuppressTitle": "Suprimir sus datos personales",
+  "clientSuppressAbout": "Si pide que se borren. Sus citas, comprobantes e información clínica se conservan sin su nombre.",
+  "clientSuppressAction": "Suprimir sus datos",
+  "clientSuppressQuestion": "¿Suprimir los datos de {name}?",
+  "@clientSuppressQuestion": {"placeholders": {"name": {"type": "String"}}},
+  "clientSuppressWarning": "Se borran su nombre, teléfono, correo, documento, fecha de nacimiento, notas, etiquetas y datos fiscales. Sus citas, comprobantes e información clínica se conservan sin su nombre los plazos legales. No se puede deshacer.",
+  "clientSuppressConfirm": "Sí, suprimir sus datos",
+  "clientSuppressError": "No se han podido suprimir sus datos.",
+  "clientSuppressed": "Datos suprimidos.",
+  "clientHasOpenAppointments": "Tiene citas sin terminar. Cancélalas o ciérralas antes de suprimir sus datos.",
+  "clientIsWaiting": "Sigue en la lista de espera. Hay que quitar su espera antes de suprimir sus datos.",
+  "clientHasCredit": "Tiene saldo a favor. Hay que devolvérselo antes de suprimir sus datos.",
+  "clientMergeScreenTitle": "Fusionar fichas",
+  "clientMergeClose": "Cerrar sin fusionar",
+  "clientMergeSearchHint": "Busca la otra ficha por nombre o teléfono",
+  "clientMergeSamePhone": "CON SU MISMO TELÉFONO",
+  "clientMergeTypeHint": "Escribe el nombre o el teléfono de la otra ficha.",
+  "clientMergeNoResults": "No hay otra ficha con ese nombre o teléfono.",
+  "clientMergeSearchError": "No se ha podido buscar.",
+  "clientMergeKept": "SE CONSERVA",
+  "clientMergeAbsorbed": "SE ABSORBE Y DEJA DE USARSE",
+  "clientMergeNoDocument": "sin documento",
+  "clientMergeSince": "Ficha creada el {day}",
+  "@clientMergeSince": {"placeholders": {"day": {"type": "String"}}},
+  "clientMergeWarning": "Quedan el nombre, el teléfono y los demás datos de la que se conserva; de la otra solo se toman los que a esta le falten. Sus citas, ventas, saldo, documentos, fotos y notas pasan a esta. No se puede deshacer.",
+  "clientMergePhoneLost": "El teléfono {phone} de la otra no se guarda.",
+  "@clientMergePhoneLost": {"placeholders": {"phone": {"type": "String"}}},
+  "clientMergeSwap": "Conservar la otra",
+  "clientMergeChooseAnother": "Elegir otra ficha",
+  "clientMergeConfirm": "Fusionar las fichas",
+  "clientMergeError": "No se han podido fusionar las fichas.",
+  "clientMerged": "Fichas fusionadas.",
+  "tagsTitle": "Etiquetas",
+  "tagsClose": "Cerrar las etiquetas",
+  "tagsInUse": "{count, plural, =0{Ninguna en uso} one{1 en uso} other{{count} en uso}}",
+  "@tagsInUse": {"placeholders": {"count": {"type": "int"}}},
+  "tagsAbout": "Sirven para clasificar las fichas: «VIP», «Piel sensible»… Se ponen desde los datos de cada ficha.",
+  "tagsNewName": "Nombre de la etiqueta nueva",
+  "tagsAdd": "Añadir etiqueta",
+  "tagsName": "Nombre",
+  "tagsEdit": "Editar",
+  "tagsSave": "Guardar",
+  "tagsRetire": "Dejar de ofrecer",
+  "tagsRestore": "Volver a ofrecer",
+  "tagsRetiredTitle": "YA NO SE OFRECEN",
+  "tagsRetiredAbout": "No se pone a nadie más. Quien la tiene la conserva.",
+  "tagsEmpty": "Todavía no hay ninguna etiqueta.",
+  "tagsLoadError": "No se han podido cargar las etiquetas.",
+  "tagsSaveError": "No se ha podido guardar la etiqueta.",
+  "tagNameTaken": "Ya hay una etiqueta con ese nombre. Si dejó de ofrecerse, vuelve a ofrecerla desde «Etiquetas».",
+  "tagNoColor": "Sin color",
+  "tagColorOption": "Color {number}",
+  "@tagColorOption": {"placeholders": {"number": {"type": "int"}}},
+  "clientFormNewTag": "Etiqueta nueva",
+  "clientFormCreateTag": "Crear y poner",
+  "clientFormAddTag": "Nueva etiqueta",
+  "settingsImport": "Importar fichas",
+  "importFileCard": "DESDE UN ARCHIVO",
+  "importAbout": "Trae de una vez las fichas que ya tienes en un Excel o en un CSV: una fila por persona, con los títulos en la primera. Hacen falta el nombre y el teléfono; el email, el documento, la fecha de nacimiento y las notas son opcionales. Hasta 2000 filas por archivo.",
+  "importAboutPreview": "Antes de crear nada verás qué se va a importar.",
+  "importSaveTemplate": "Guardar la plantilla",
+  "importTemplateSaved": "Plantilla guardada.",
+  "importPick": "Elegir el archivo",
+  "importPickAnother": "Elegir otro archivo",
+  "importPreviewCard": "LO QUE TRAE EL ARCHIVO",
+  "importRowsRead": "{count, plural, one{1 fila leída} other{{count} filas leídas}}",
+  "@importRowsRead": {"placeholders": {"count": {"type": "int"}}},
+  "importGroupInvalid": "No valen · {count}",
+  "@importGroupInvalid": {"placeholders": {"count": {"type": "int"}}},
+  "importGroupDuplicate": "Parecen repetidas · {count}",
+  "@importGroupDuplicate": {"placeholders": {"count": {"type": "int"}}},
+  "importGroupValid": "Se importan · {count}",
+  "@importGroupValid": {"placeholders": {"count": {"type": "int"}}},
+  "importGroupEmpty": "Ninguna fila.",
+  "importRowNumber": "Fila {number}",
+  "@importRowNumber": {"placeholders": {"number": {"type": "int"}}},
+  "importStateInvalid": "Con errores",
+  "importStateDuplicate": "Repetida",
+  "importNoName": "Sin nombre",
+  "importNoPhone": "Sin teléfono",
+  "importSameAsClient": "Mismo teléfono o documento que {name}, que ya tiene ficha.",
+  "@importSameAsClient": {"placeholders": {"name": {"type": "String"}}},
+  "importSameAsRow": "Mismo teléfono o documento que la fila {number}.",
+  "@importSameAsRow": {"placeholders": {"number": {"type": "int"}}},
+  "importSameAsUnknown": "Mismo teléfono o documento que una ficha que ya existe.",
+  "importShowMore": "{count, plural, one{Ver 1 más} other{Ver {count} más}}",
+  "@importShowMore": {"placeholders": {"count": {"type": "int"}}},
+  "importWithDuplicates": "Importar también las que parecen repetidas",
+  "importWithDuplicatesHint": "Si son personas distintas que comparten teléfono, también tendrán su ficha. Si no, se las salta.",
+  "importPrivacyHint": "Quedan con la política de privacidad pendiente: se les pide en su próxima visita.",
+  "importNothing": "No hay ninguna fila que se pueda importar. Corrige el archivo y vuelve a elegirlo.",
+  "importConfirm": "{count, plural, =0{Importar} one{Importar 1 ficha} other{Importar {count} fichas}}",
+  "@importConfirm": {"placeholders": {"count": {"type": "int"}}},
+  "importDoneCard": "IMPORTACIÓN HECHA",
+  "importDone": "{count, plural, =0{No se ha creado ninguna ficha} one{Se ha creado 1 ficha} other{Se han creado {count} fichas}}",
+  "@importDone": {"placeholders": {"count": {"type": "int"}}},
+  "importLeftInvalid": "{count, plural, one{1 fila no valía.} other{{count} filas no valían.}}",
+  "@importLeftInvalid": {"placeholders": {"count": {"type": "int"}}},
+  "importLeftSkipped": "{count, plural, one{1 parecía repetida y no se ha importado.} other{{count} parecían repetidas y no se han importado.}}",
+  "@importLeftSkipped": {"placeholders": {"count": {"type": "int"}}},
+  "importFixAndRetry": "Corrige el archivo y vuelve a subirlo: las que ya están no se repiten.",
+  "importFileInvalid": "No se ha podido leer el archivo. Tiene que ser un Excel o un CSV, con alguna fila bajo los títulos y de menos de 5 MB.",
+  "importColumnsMissing": "Al archivo le faltan las columnas «Nombre» o «Teléfono». Tienen que estar, con esos títulos, en la primera fila.",
+  "importTooManyRows": "El archivo tiene más de 2000 filas. Pártelo en varios y súbelos uno a uno.",
+  "walkInTitle": "Atender ahora",
+  "walkInStepClient": "PASO 1 DE 2 · ¿A QUIÉN SE ATIENDE?",
+  "walkInStepServices": "PASO 2 DE 2 · ¿QUÉ SE LE VA A HACER?",
+  "walkInAnonymousTitle": "Alguien de paso",
+  "walkInAnonymousHint": "No deja sus datos. Solo para los servicios que no piden ficha.",
+  "walkInAnonymousGo": "Seguir sin ficha",
+  "walkInAnonymous": "De paso, sin ficha",
+  "walkInNeedsRecord": "Pide ficha",
+  "walkInToday": "HOY",
+  "walkInNow": "Ahora",
+  "walkInNowAt": "Ahora · {time}",
+  "@walkInNowAt": {"placeholders": {"time": {"type": "String"}}},
+  "walkInNotNow": "Ahora mismo no cabe. Puede esperar a una de estas horas, como mucho {minutes} minutos.",
+  "@walkInNotNow": {"placeholders": {"minutes": {"type": "int"}}},
+  "walkInNoSlots": "No cabe ni ahora ni en los próximos {minutes} minutos.",
+  "@walkInNoSlots": {"placeholders": {"minutes": {"type": "int"}}},
+  "walkInBookLater": "Darle cita para más tarde",
+  "walkInBookLaterNeedsRecord": "Para darle cita más tarde hace falta su ficha.",
+  "walkInNoLongerNow": "Ha pasado demasiado rato y esa hora ya no es «ahora». Elige otra.",
+  "walkInPickSlot": "Elige una hora de hoy.",
+  "walkInSubmitNow": "Atender ahora",
+  "walkInSubmitAt": "Atender a las {time}",
+  "@walkInSubmitAt": {"placeholders": {"time": {"type": "String"}}},
+  "walkInDone": "Atención registrada.",
+  "repeatTitle": "Repetir la cita",
+  "repeatEveryWeeks": "Cada cuántas semanas",
+  "repeatOccurrences": "Cuántas citas en total",
+  "repeatLess": "Menos: {what}",
+  "@repeatLess": {"placeholders": {"what": {"type": "String"}}},
+  "repeatMore": "Más: {what}",
+  "@repeatMore": {"placeholders": {"what": {"type": "String"}}},
+  "repeatUntil": "{weeks, plural, one{Cada semana} other{Cada {weeks} semanas}}, a la misma hora, hasta el {day}.",
+  "@repeatUntil": {"placeholders": {"weeks": {"type": "int"}, "day": {"type": "String"}}},
+  "repeatSubmit": "Reservar {count} citas",
+  "@repeatSubmit": {"placeholders": {"count": {"type": "int"}}},
+  "seriesAllBooked": "Reservadas las {count} citas",
+  "@seriesAllBooked": {"placeholders": {"count": {"type": "int"}}},
+  "seriesSomeBooked": "Reservadas {booked} de {count} citas",
+  "@seriesSomeBooked": {"placeholders": {"booked": {"type": "int"}, "count": {"type": "int"}}},
+  "seriesMissing": "{count, plural, one{Una no cabía. Resérvala aparte, otro día o a otra hora.} other{{count} no cabían. Resérvalas aparte, otro día o a otra hora.}}",
+  "@seriesMissing": {"placeholders": {"count": {"type": "int"}}},
+  "seriesWhen": "{day} · {time}",
+  "@seriesWhen": {"placeholders": {"day": {"type": "String"}, "time": {"type": "String"}}},
+  "seriesBooked": "Reservada",
+  "seriesNotBooked": "No reservada",
+  "seriesNoRoom": "Esa hora no está libre",
+  "seriesDone": "Listo",
+  "freeSlotTitle": "Libre a las {time}",
+  "@freeSlotTitle": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "freeSlotBook": "Reservar una cita aquí",
+  "freeSlotBlock": "Bloquear este rato",
+  "bookingWantedMissed": "A las {time} la cita no cabe. Elige otra hora.",
+  "@bookingWantedMissed": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "bookingPreferredCannot": "{name} no hace este servicio. Elige con quién.",
+  "@bookingPreferredCannot": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "blockNewTitle": "Bloquear la agenda",
+  "blockFrom": "Desde",
+  "blockTo": "Hasta",
+  "blockEarlier": "Antes: {what}",
+  "@blockEarlier": {"placeholders": {"what": {"type": "String"}}},
+  "blockLater": "Después: {what}",
+  "@blockLater": {"placeholders": {"what": {"type": "String"}}},
+  "blockReason": "Motivo",
+  "blockReasonHint": "Reunión, formación, descanso…",
+  "blockClashes": "{count, plural, one{Tiene 1 cita en ese rato. Sigue en pie: muévela si hace falta.} other{Tiene {count} citas en ese rato. Siguen en pie: muévelas si hace falta.}}",
+  "@blockClashes": {"placeholders": {"count": {"type": "int"}}},
+  "blockAdd": "Bloquear",
+  "blockRemove": "Quitar el bloqueo",
+  "blockClose": "Cerrar",
+  "blockGone": "Ese bloqueo ya no está: lo han quitado desde otra tablet.",
+  "detailDepositUntil": "Se le guarda el hueco hasta el {day}, a las {time}.",
+  "@detailDepositUntil": {"placeholders": {"day": {"type": "String"}, "time": {"type": "String"}}},
+  "detailDepositExpired": "El plazo venció el {day}, a las {time}. El hueco sigue guardado hasta que se cancele la cita.",
+  "@detailDepositExpired": {"placeholders": {"day": {"type": "String"}, "time": {"type": "String"}}},
+  "detailDepositExtend": "Dar un día más",
+  "detailDepositOverdue": "Plazo vencido",
+  "faultOn": "{what} · {day}",
+  "@faultOn": {"placeholders": {"what": {"type": "String"}, "day": {"type": "String"}}},
+  "faultNoShow": "No se presentó",
+  "faultLate": "Canceló tarde",
+  "faultJustified": "Justificada",
+  "faultJustify": "Justificar",
+  "faultReason": "Motivo",
+  "faultReasonHint": "Sigue en su historial, pero deja de contar para pedirle adelanto.",
+  "faultJustifySubmit": "Justificar la falta",
+  "faultJustifyError": "No se ha podido justificar la falta.",
+  "faultShowAll": "{count, plural, one{Ver 1 más antigua} other{Ver {count} más antiguas}}",
+  "@faultShowAll": {"placeholders": {"count": {"type": "int"}}},
+  "authChange": "Cambiar",
+  "authChangeAbout": "Apunta lo que dice ahora. Queda con la fecha de hoy, y lo anterior se conserva.",
+  "authSetYes": "Apuntar que sí",
+  "authSetNo": "Apuntar que no",
+  "authChangeError": "No se ha podido apuntar la respuesta.",
+  "authTextMissing": "El centro no tiene publicado el texto de esa autorización. Publícalo en Ajustes › Documentos.",
+  "authGuardianRequired": "Es menor de edad: hace falta el nombre y el documento de su madre, padre o tutor.",
+  "authGuardianLead": "Es menor de edad: apunta quién lo responde con ella.",
+  "authGuardianName": "Su madre, padre o tutor",
+  "authGuardianDocument": "Su documento",
+  "authNotAsked": "No se pide",
+  "saleExtraAdd": "Añadir un servicio que se le hizo",
+  "saleExtraTitle": "UN SERVICIO QUE SE LE HIZO",
+  "saleExtraAbout": "Algo que no estaba reservado y se hizo en la sesión. Queda también en la agenda, ya terminado.",
+  "saleExtraVariant": "¿Cuál?",
+  "saleExtraWho": "¿Quién lo hizo?",
+  "saleExtraNobody": "Nadie del equipo hace este servicio.",
+  "saleExtraLoadError": "No se han podido cargar los servicios.",
+  "saleExtraError": "No se ha podido añadir el servicio. Uno con consentimiento hay que reservarlo y firmarlo antes de hacerlo.",
+  "saleNoClient": "Esta venta no es de ninguna ficha.",
+  "saleClientAssign": "Ponerla a nombre de alguien",
+  "saleClientTitle": "¿DE QUIÉN ES?",
+  "saleClientSearch": "Nombre, teléfono o documento",
+  "saleClientNone": "Nadie con esos datos.",
+  "saleClientSearchError": "No se ha podido buscar.",
+  "saleClientError": "No se ha podido poner la venta a su nombre.",
+  "settingsGroupReports": "CÓMO VA EL CENTRO",
+  "settingsReports": "Informes",
+  "settingsAccesses": "Accesos a fichas clínicas",
+  "settingsActivity": "Registro de actividad",
+  "activityCard": "QUIÉN CAMBIÓ QUÉ",
+  "activityAbout": "Lo que se cambia en el centro queda apuntado solo: quién lo hizo y cuándo. No se puede borrar ni corregir.",
+  "activityEmpty": "Todavía no hay nada apuntado.",
+  "activityPeriodAll": "Todo",
+  "activityPeriodToday": "Hoy",
+  "activityPeriodWeek": "Últimos 7 días",
+  "activityPeriodMonth": "Últimos 30 días",
+  "activityMore": "Ver anteriores",
+  "activityByPlatform": "El equipo de la plataforma",
+  "activityBySystem": "Automático",
+  "activityByFormer": "Alguien que ya no está en el equipo",
+  "activityOther": "Otro cambio ({code})",
+  "@activityOther": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "activityAdministratorInvitationReissued": "Invitación de administración reenviada",
+  "activityAdministratorLoginEmailChanged": "Cambio del correo de acceso de administración",
+  "activityAttendanceIncidentJustified": "Falta justificada",
+  "activityBookingRulesChanged": "Cambio en las reglas de citas y reservas",
+  "activityBranchClosureAdded": "Cierre añadido al horario",
+  "activityBranchClosureRemoved": "Cierre quitado del horario",
+  "activityBranchHolidayDecided": "Decisión sobre un feriado",
+  "activityBranchOpeningHoursChanged": "Cambio del horario de apertura",
+  "activityBranchSpecialDayRemoved": "Día con horario propio quitado",
+  "activityBranchSpecialDaySaved": "Día con horario propio guardado",
+  "activityBranchUpdated": "Cambio en los datos de la sede",
+  "activityCashRulesChanged": "Cambio en las reglas de caja",
+  "activityCashSessionClosed": "Cierre de caja",
+  "activityCategoryCreated": "Categoría del catálogo creada",
+  "activityCategoryUpdated": "Categoría del catálogo cambiada",
+  "activityCenterBusinessDataChanged": "Cambio en los datos del negocio",
+  "activityCenterCreated": "Alta del centro",
+  "activityCenterModulesChanged": "Cambio en los módulos del centro",
+  "activityCenterModulesProposed": "Módulos encendidos por el tipo de centro",
+  "activityCenterStatusChanged": "Cambio del estado del centro",
+  "activityCenterUpdated": "Cambio en los datos del centro",
+  "activityClientsImported": "Importación de fichas",
+  "activityClientsMerged": "Fusión de dos fichas",
+  "activityClientAnonymized": "Ficha suprimida",
+  "activityClientAuthorizationRecorded": "Autorización de una ficha cambiada",
+  "activityClientCreditRefunded": "Saldo a favor devuelto",
+  "activityClientRectified": "Datos de una ficha rectificados",
+  "activityClientRegistered": "Alta de una ficha",
+  "activityClientTagCreated": "Etiqueta creada",
+  "activityClientTagUpdated": "Etiqueta cambiada",
+  "activityClinicalPermissionGranted": "Permiso clínico concedido",
+  "activityClinicalPermissionRevoked": "Permiso clínico retirado",
+  "activityClinicalRulesChanged": "Cambio en las reglas clínicas",
+  "activityDataExportDownloaded": "Copia de los datos descargada",
+  "activityDataExportRequested": "Copia de los datos pedida",
+  "activityDepositResolved": "Adelanto de una cita que no se hizo, decidido",
+  "activityDeviceLinked": "Dispositivo vinculado",
+  "activityDeviceUnlinked": "Dispositivo desvinculado",
+  "activityEmployeeBlocked": "Rato bloqueado en la agenda",
+  "activityEmployeeUnblocked": "Bloqueo de la agenda quitado",
+  "activityEmployeeCreated": "Alta en el equipo",
+  "activityEmployeeUpdated": "Cambio en una ficha del equipo",
+  "activityEmployeeLevelCreated": "Nivel del equipo creado",
+  "activityEmployeeLevelUpdated": "Nivel del equipo cambiado",
+  "activityMessageTemplateChanged": "Texto de un mensaje cambiado",
+  "activityMessageTemplateReset": "Texto de un mensaje devuelto al propuesto",
+  "activityPaymentMethodsOrdered": "Métodos de pago reordenados",
+  "activityPaymentMethodChanged": "Método de pago aceptado o retirado",
+  "activityPinChanged": "Cambio de PIN",
+  "activityPinLocked": "PIN bloqueado por intentos fallidos",
+  "activityPinReset": "PIN restablecido",
+  "activityProductCreated": "Producto creado",
+  "activityProductUpdated": "Producto cambiado",
+  "activityResourceBlocked": "Bloqueo puesto a un espacio o una máquina",
+  "activityResourceUnblocked": "Bloqueo quitado a un espacio o una máquina",
+  "activitySaleClientAssigned": "Venta asignada a una ficha",
+  "activitySaleDiscountApproved": "Descuento aprobado",
+  "activitySalePartiallyRefunded": "Devolución de parte de una venta",
+  "activitySaleVoided": "Venta anulada",
+  "activityScheduleExceptionAdded": "Ausencia o cambio de turno añadido",
+  "activityScheduleExceptionRemoved": "Ausencia o cambio de turno quitado",
+  "activitySchedulePatternAssigned": "Horario de trabajo asignado",
+  "activityServiceCreated": "Servicio creado",
+  "activityServiceUpdated": "Servicio cambiado",
+  "activityProfessionalServicesSet": "Servicios de alguien del equipo cambiados",
+  "activitySessionNoteTemplateCreated": "Plantilla de notas creada",
+  "activitySessionNoteTemplateUpdated": "Plantilla de notas cambiada",
+  "activityShiftTemplateCreated": "Turno creado",
+  "activityShiftTemplateUpdated": "Turno cambiado",
+  "activityStepSkipped": "Paso de una cita omitido",
+  "activityTemplateBaseAdopted": "Texto base adoptado",
+  "activityTemplateCreated": "Documento creado",
+  "activityTemplatePublished": "Versión de un documento publicada",
+  "activityTemplateUpdated": "Documento cambiado",
+  "reportSales": "Ventas",
+  "reportProfessionals": "Profesionales",
+  "reportAgenda": "Agenda",
+  "reportCompliance": "Cumplimiento",
+  "reportCash": "Caja",
+  "reportToday": "Hoy",
+  "reportWeek": "Esta semana",
+  "reportMonth": "Este mes",
+  "reportLastMonth": "El mes pasado",
+  "reportRange": "Del {from} al {to}",
+  "@reportRange": {"placeholders": {"from": {"type": "String"}, "to": {"type": "String"}}},
+  "reportCompared": "{period} · comparado con {previous}",
+  "@reportCompared": {"placeholders": {"period": {"type": "String"}, "previous": {"type": "String"}}},
+  "reportPrevious": "Antes: {value}",
+  "@reportPrevious": {"placeholders": {"value": {"type": "String"}}},
+  "reportPercent": "{value} %",
+  "@reportPercent": {"placeholders": {"value": {"type": "String"}}},
+  "reportHours": "{value} h",
+  "@reportHours": {"placeholders": {"value": {"type": "String"}}},
+  "reportTableEmpty": "Nada en este periodo.",
+  "reportShowAll": "{count, plural, one{Ver 1 fila más} other{Ver {count} filas más}}",
+  "@reportShowAll": {"placeholders": {"count": {"type": "int"}}},
+  "reportSave": "Guardar en Excel",
+  "reportSaved": "Guardado.",
+  "reportFileName": "informe-{block}-{from}-a-{to}.xlsx",
+  "@reportFileName": {"placeholders": {"block": {"type": "String"}, "from": {"type": "String"}, "to": {"type": "String"}}},
+  "reportLoadError": "No se ha podido cargar el informe.",
+  "accessesCard": "QUIÉN HA VISTO QUÉ",
+  "accessesAbout": "Cada vez que alguien abre la ficha clínica de alguien, o un documento, una nota o una foto suya, queda apuntado aquí.",
+  "accessesEmpty": "Todavía nadie ha abierto una ficha clínica.",
+  "accessesSomeone": "Alguien del equipo",
+  "accessesSaw": "Vio {what} de {who}",
+  "@accessesSaw": {"placeholders": {"what": {"type": "String"}, "who": {"type": "String"}}},
+  "accessesRecord": "la ficha clínica",
+  "accessesDocument": "un documento firmado",
+  "accessesQuestionnaire": "un cuestionario",
+  "accessesNote": "una nota de sesión",
+  "accessesPhoto": "una foto",
+  "accessesGone": "una ficha suprimida",
+  "accessesMore": "Ver más antiguos",
+  "offlineNotice": "Sin conexión. La agenda se ve como estaba. Puedes marcar llegadas, e iniciar y finalizar servicios: se envían solos al volver la conexión. Lo demás tiene que esperar.",
+  "offlineNoticePending": "{count, plural, one{Sin conexión. Hay 1 cosa apuntada en la tablet: se envía sola al volver la conexión.} other{Sin conexión. Hay {count} cosas apuntadas en la tablet: se envían solas al volver la conexión.}}",
+  "@offlineNoticePending": {"placeholders": {"count": {"type": "int"}}},
+  "offlineSending": "{count, plural, one{Queda 1 cosa apuntada sin conexión por enviar. Se envía sola.} other{Quedan {count} cosas apuntadas sin conexión por enviar. Se envían solas.}}",
+  "@offlineSending": {"placeholders": {"count": {"type": "int"}}},
+  "offlineSynced": "{count, plural, one{Ha vuelto la conexión: se ha enviado lo que se apuntó sin ella.} other{Ha vuelto la conexión: se han enviado las {count} cosas que se apuntaron sin ella.}}",
+  "@offlineSynced": {"placeholders": {"count": {"type": "int"}}},
+  "offlineSyncedSome": "Ha vuelto la conexión. {applied, plural, =0{} one{Se ha enviado 1 cosa. } other{Se han enviado {applied}. }}{rejected, plural, one{1 no se ha podido aplicar:} other{{rejected} no se han podido aplicar:}}",
+  "@offlineSyncedSome": {"placeholders": {"applied": {"type": "int"}, "rejected": {"type": "int"}}},
+  "offlineRejected": "{what} · {about}: {why}",
+  "@offlineRejected": {"placeholders": {"what": {"type": "String"}, "about": {"type": "String"}, "why": {"type": "String"}}},
+  "offlineArrived": "La llegada",
+  "offlineStarted": "El inicio",
+  "offlineFinished": "El fin",
+  "offlineNoReason": "el servidor no lo ha admitido",
+  "offlineDismiss": "Entendido",
+  "alertsUnknown": "Sin conexión no se puede saber si su ficha tiene alertas. Si las tiene, hay que tenerlas en cuenta antes de empezar.",
+  "alertsUnknownAck": "Se ha tenido en cuenta",
+  "clientVisitsTitle": "CITAS",
+  "clientVisitsNever": "Todavía no ha venido",
+  "clientVisitsCount": "{count, plural, one{Ha venido 1 vez · el {day}} other{Ha venido {count} veces · la última el {day}}}",
+  "@clientVisitsCount": {"placeholders": {"count": {"type": "int"}, "day": {"type": "String"}}},
+  "clientVisitsUpcoming": "POR DELANTE",
+  "clientVisitsNoUpcoming": "Sin citas por delante",
+  "clientVisitsHistory": "ANTERIORES",
+  "clientVisitsMore": "Ver más",
+  "clientVisitService": "{service} · {professional}",
+  "@clientVisitService": {"placeholders": {"service": {"type": "String"}, "professional": {"type": "String"}}},
+  "clientVisitNotPerformed": "{service} (no realizado)",
+  "@clientVisitNotPerformed": {"placeholders": {"service": {"type": "String"}}},
+  "clientVisitAwaitingDeposit": "Falta el adelanto",
+  "clientVisitInCenter": "Llegó",
+  "clientVisitCancelled": "Cancelada",
+  "clientVisitNoShow": "No se presentó",
+  "clientVisitNothingDone": "No realizada",
+  "clientVisitUnclosed": "Sin cerrar"
+}

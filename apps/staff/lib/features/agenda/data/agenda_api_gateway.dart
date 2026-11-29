@@ -1,0 +1,452 @@
+import '../domain/model/earlier_note.dart';
+
+import 'package:embed_api/embed_api.dart' as dto;
+
+import '../../../core/api/api_client.dart';
+
+import 'package:embed_shared/api/api_failure.dart';
+
+import '../../../core/api/branch_directory.dart';
+import '../domain/model/offline_action.dart';
+import '../domain/model/agenda_changes.dart';
+import '../domain/model/agenda_day.dart';
+import '../domain/model/agenda_failure.dart';
+import '../domain/model/branch_moment.dart';
+import '../domain/model/client_alerts.dart';
+import '../domain/model/skip_reason.dart';
+import '../domain/model/visit_flow.dart';
+import '../domain/model/visit_step.dart';
+import '../domain/model/visit_action.dart';
+import '../domain/model/visit_outcome.dart';
+import '../domain/port/agenda_gateway.dart';
+import 'agenda_day_assembler.dart';
+
+/// La agenda contra la API de la app.
+///
+/// La vista del día se compone de seis consultas: las citas y el cuadrante solo traen
+/// identificadores, y los nombres salen del directorio de profesionales y del catálogo.
+class AgendaApiGateway implements AgendaGateway {
+  const AgendaApiGateway(this._client, this._branches);
+
+  // Códigos de error del back (tabla de app-api.yaml) que la agenda distingue: la cita ya
+  // no existe, su estado ya no admite la acción, su consentimiento no está firmado como
+  // se veía o sus datos ya no están como se veían (siguen incompletos, o el paso ya no
+  // está pendiente); las alertas sin confirmar; el PIN de quien inicia, y el centro
+  // suspendido.
+  static const _reasons = {
+    'ERR-APT-404': AgendaFailureReason.outdated,
+    'ERR-APT-4043': AgendaFailureReason.outdated,
+    'ERR-APT-4223': AgendaFailureReason.outdated,
+    'ERR-APT-4229': AgendaFailureReason.outdated,
+    'ERR-APT-4233': AgendaFailureReason.outdated,
+    'ERR-APT-4234': AgendaFailureReason.outdated,
+    'ERR-CLN-4230': AgendaFailureReason.alertsPending,
+    'ERR-STF-4032': AgendaFailureReason.wrongPin,
+    'ERR-STF-4031': AgendaFailureReason.pinLocked,
+    'ERR-CTR-4031': AgendaFailureReason.centerSuspended,
+  };
+
+  final ApiClient _client;
+  final BranchDirectory _branches;
+
+  @override
+  Future<BranchMoment> now() => _guarded(() async {
+    final now = (await _branches.main()).now();
+    return BranchMoment(
+      day: DateTime.utc(now.year, now.month, now.day),
+      minuteOfDay: now.hour * 60 + now.minute,
+    );
+  });
+
+  @override
+  Future<AgendaDay> loadDay(DateTime day) => _guarded(() async {
+    final branch = await _branches.main();
+    final date = Branch.dateText(day);
+    // En paralelo; si una falla, la primera en fallar decide el error.
+    final results = await Future.wait<Object>([
+      _client.send((api) => api.getAppEmployeesApi().listProfessionals()),
+      _client.send(
+        (api) => api.getAppSchedulesApi().getWorkSchedule(from: date, to: date),
+      ),
+      _client.send((api) => api.getAppCatalogApi().listServices()),
+      _client.send(
+        (api) =>
+            api.getAppAppointmentsApi().listAppointments(from: date, to: date),
+      ),
+      _client.send(
+        (api) => api.getAppAgendaApi().listEmployeeBlocks(from: date, to: date),
+      ),
+      _client.send(
+        (api) => api.getAppBranchesApi().getBranchCalendar(
+          id: branch.id,
+          from: date,
+          to: date,
+        ),
+      ),
+      _client.send(
+        (api) => api.getAppFlowApi().listAwaitingConsent(date: date),
+      ),
+    ], eagerError: true);
+
+    return AgendaDayAssembler(day: day, location: branch.location).assemble(
+      professionals: results[0] as List<dto.ProfessionalResponse>,
+      workDays: results[1] as List<dto.WorkDayResponse>,
+      services: results[2] as List<dto.ServiceSummaryResponse>,
+      appointments: results[3] as List<dto.AppointmentResponse>,
+      blocks: results[4] as List<dto.EmployeeBlockResponse>,
+      branchDay: (results[5] as List<dto.BranchDayResponse>).single,
+      awaitingConsent: (results[6] as dto.AwaitingConsentResponse).lineIds
+          .toSet(),
+    );
+  });
+
+  @override
+  Future<AgendaChanges> changesSince(String? cursor) => _guarded(() async {
+    final changes = await _client.send(
+      (api) => api.getAppAgendaApi().getAgendaChanges(
+        since: cursor == null ? null : DateTime.parse(cursor),
+      ),
+    );
+    return AgendaChanges(
+      cursor: changes.cursor.toUtc().toIso8601String(),
+      // Sin cursor, la respuesta trae lo de las últimas horas: no es un cambio.
+      changed: cursor != null && changes.appointmentIds.isNotEmpty,
+    );
+  });
+
+  @override
+  Future<VisitOutcome> act(
+    String appointmentId,
+    VisitAction action, {
+    String? cancellationReason,
+  }) => _guarded(() async {
+    final changed = await _client.send((api) {
+      final appointments = api.getAppAppointmentsApi();
+      return switch (action) {
+        VisitAction.confirm => appointments.confirmAppointment(
+          id: appointmentId,
+        ),
+        VisitAction.unconfirm => appointments.unconfirmAppointment(
+          id: appointmentId,
+        ),
+        VisitAction.arrive => appointments.markAppointmentArrived(
+          id: appointmentId,
+        ),
+        VisitAction.undoArrival => appointments.undoAppointmentArrival(
+          id: appointmentId,
+        ),
+        VisitAction.noShow => appointments.markAppointmentNoShow(
+          id: appointmentId,
+        ),
+        VisitAction.cancel => appointments.cancelAppointment(
+          id: appointmentId,
+          appointmentCancellationRequest: dto.AppointmentCancellationRequest(
+            reason: cancellationReason,
+          ),
+        ),
+      };
+    });
+    return changed.visitStatus == dto.VisitStatus.CANCELLED_LATE
+        ? VisitOutcome.cancelledLate
+        : VisitOutcome.done;
+  });
+
+  @override
+  Future<ClientAlerts?> clientAlerts(
+    String clientId, {
+    required bool withContent,
+  }) => _guarded(() async {
+    final summary = await _client.send(
+      (api) => api.getAppClinicalApi().getClinicalSummary(id: clientId),
+    );
+    if (!summary.hasAlerts) {
+      return null;
+    }
+    if (!withContent) {
+      return const ClientAlerts(descriptions: []);
+    }
+    final record = await _client.send(
+      (api) => api.getAppClinicalApi().getClinicalRecord(id: clientId),
+    );
+    return ClientAlerts(
+      descriptions: [
+        for (final alert in record.alerts)
+          if (alert.active) alert.description,
+      ],
+    );
+  });
+
+  @override
+  Future<void> startService(
+    String appointmentId,
+    String lineId, {
+    required bool alertsAcknowledged,
+    String? pin,
+  }) => _guarded(() async {
+    await _client.send(
+      (api) => api.getAppAppointmentsApi().startAppointmentLine(
+        id: appointmentId,
+        lineId: lineId,
+        lineStartRequest: dto.LineStartRequest(
+          alertsAcknowledged: alertsAcknowledged,
+          pin: pin,
+        ),
+      ),
+    );
+  });
+
+  @override
+  Future<VisitFlow> flow(String appointmentId) => _guarded(() async {
+    final flow = await _client.send(
+      (api) => api.getAppFlowApi().getAppointmentFlow(id: appointmentId),
+    );
+    return _flow(flow);
+  });
+
+  @override
+  Future<Map<String, VisitFlow>> myFlows(DateTime day) => _guarded(() async {
+    final flows = await _client.send(
+      (api) => api.getAppFlowApi().getMyDay(date: Branch.dateText(day)),
+    );
+    return {for (final flow in flows) flow.appointment.id: _flow(flow)};
+  });
+
+  @override
+  Future<List<EarlierNote>> earlierNotes() => _guarded(() async {
+    final pending = await _client.send(
+      (api) => api.getAppFlowApi().listMyPendingNotes(),
+    );
+    if (pending.isEmpty) {
+      return const [];
+    }
+    // El servidor da el servicio por su identificador: el nombre sale del catálogo.
+    final services = await _client.send(
+      (api) => api.getAppCatalogApi().listServices(),
+    );
+    final names = {for (final service in services) service.id: service.name};
+    return [
+      for (final note in pending)
+        EarlierNote(
+          appointmentId: note.appointmentId,
+          lineId: note.lineId,
+          day: DateTime.parse('${note.date}T00:00:00Z'),
+          serviceName: names[note.serviceId] ?? '',
+          clientName: note.clientName,
+        ),
+    ];
+  });
+
+  static VisitFlow _flow(dto.AppointmentFlowResponse flow) => VisitFlow(
+    steps: [
+      for (final step in flow.steps)
+        VisitStep(
+          id: step.id,
+          lineId: step.lineId,
+          kind: _kind(step.type),
+          actor: switch (step.actor) {
+            dto.FlowStepActor.FRONT_DESK => VisitStepActor.frontDesk,
+            dto.FlowStepActor.CLIENT => VisitStepActor.client,
+            dto.FlowStepActor.PROFESSIONAL => VisitStepActor.professional,
+          },
+          status: switch (step.status) {
+            dto.FlowStepStatus.PENDING => VisitStepStatus.pending,
+            dto.FlowStepStatus.DONE => VisitStepStatus.done,
+            dto.FlowStepStatus.SKIPPED => VisitStepStatus.skipped,
+          },
+        ),
+    ],
+    consentSigned: {
+      for (final line in flow.lines)
+        if (line.consentSigned) line.lineId,
+    },
+  );
+
+  @override
+  Future<void> completeRegistration(String appointmentId) => _guarded(
+    () => _client.send(
+      (api) => api.getAppFlowApi().completeFlowRegistration(id: appointmentId),
+    ),
+  );
+
+  @override
+  Future<List<SkipReason>> skipReasons(VisitStepKind kind) =>
+      _guarded(() async {
+        final reasons = await _client.send(
+          (api) => api.getAppFlowApi().listSkipReasons(
+            stepType: _type(kind),
+            active: true,
+          ),
+        );
+        return [
+          for (final reason in reasons)
+            SkipReason(id: reason.id, description: reason.description),
+        ];
+      });
+
+  @override
+  Future<void> skipStep(
+    String appointmentId,
+    String stepId, {
+    String? reasonId,
+    String? reasonText,
+  }) => _guarded(() async {
+    await _client.send(
+      (api) => api.getAppFlowApi().skipFlowStep(
+        id: appointmentId,
+        stepId: stepId,
+        stepSkipRequest: dto.StepSkipRequest(
+          reasonId: reasonId,
+          reasonText: reasonText,
+        ),
+      ),
+    );
+  });
+
+  static VisitStepKind _kind(dto.FlowStepType type) => switch (type) {
+    dto.FlowStepType.REGISTRATION_DATA => VisitStepKind.registrationData,
+    dto.FlowStepType.PRIVACY_POLICY => VisitStepKind.privacyPolicy,
+    dto.FlowStepType.PHOTO_AUTHORIZATION => VisitStepKind.photoAuthorization,
+    dto.FlowStepType.HEALTH_QUESTIONNAIRE => VisitStepKind.healthQuestionnaire,
+    dto.FlowStepType.CONSENT => VisitStepKind.consent,
+    dto.FlowStepType.PHOTOS_BEFORE => VisitStepKind.photosBefore,
+    dto.FlowStepType.SESSION_NOTES => VisitStepKind.sessionNotes,
+    dto.FlowStepType.PHOTOS_AFTER => VisitStepKind.photosAfter,
+  };
+
+  static dto.FlowStepType _type(VisitStepKind kind) => switch (kind) {
+    VisitStepKind.registrationData => dto.FlowStepType.REGISTRATION_DATA,
+    VisitStepKind.privacyPolicy => dto.FlowStepType.PRIVACY_POLICY,
+    VisitStepKind.photoAuthorization => dto.FlowStepType.PHOTO_AUTHORIZATION,
+    VisitStepKind.healthQuestionnaire => dto.FlowStepType.HEALTH_QUESTIONNAIRE,
+    VisitStepKind.consent => dto.FlowStepType.CONSENT,
+    VisitStepKind.photosBefore => dto.FlowStepType.PHOTOS_BEFORE,
+    VisitStepKind.sessionNotes => dto.FlowStepType.SESSION_NOTES,
+    VisitStepKind.photosAfter => dto.FlowStepType.PHOTOS_AFTER,
+  };
+
+  @override
+  Future<void> finishService(String appointmentId, String lineId) =>
+      _guarded(() async {
+        await _client.send(
+          (api) => api.getAppAppointmentsApi().finishAppointmentLine(
+            id: appointmentId,
+            lineId: lineId,
+          ),
+        );
+      });
+
+  @override
+  Future<void> dropService(
+    String appointmentId,
+    String lineId,
+    String reason,
+  ) => _guarded(() async {
+    await _client.send(
+      (api) => api.getAppAppointmentsApi().markAppointmentLineNotPerformed(
+        id: appointmentId,
+        lineId: lineId,
+        lineNotPerformedRequest: dto.LineNotPerformedRequest(reason: reason),
+      ),
+    );
+  });
+
+  @override
+  Future<void> extendDeposit(String appointmentId, DateTime due) =>
+      _guarded(() async {
+        final branch = await _branches.main();
+        await _client.send(
+          (api) => api.getAppAppointmentsApi().extendDepositDeadline(
+            id: appointmentId,
+            depositDeadlineRequest: dto.DepositDeadlineRequest(
+              dueAt: branch.instantOf(due),
+            ),
+          ),
+        );
+      });
+
+  @override
+  Future<void> addBlock({
+    required String professionalId,
+    required DateTime day,
+    required int startMinute,
+    required int endMinute,
+    required String reason,
+  }) => _guarded(() async {
+    final branch = await _branches.main();
+    DateTime at(int minute) => branch.instantOf(
+      DateTime(day.year, day.month, day.day, minute ~/ 60, minute % 60),
+    );
+    await _client.send(
+      (api) => api.getAppAgendaApi().addEmployeeBlock(
+        employeeBlockRequest: dto.EmployeeBlockRequest(
+          employeeId: professionalId,
+          startsAt: at(startMinute),
+          endsAt: at(endMinute),
+          reason: reason,
+        ),
+      ),
+    );
+  });
+
+  @override
+  Future<void> removeBlock(String blockId) => _guarded(
+    () => _client.send(
+      (api) => api.getAppAgendaApi().removeEmployeeBlock(id: blockId),
+    ),
+  );
+
+  @override
+  Future<List<OfflineOutcome>> syncOffline(
+    List<OfflineAction> actions,
+  ) => _guarded(() async {
+    final synced = await _client.send(
+      (api) => api.getAppOfflineApi().syncOfflineActions(
+        offlineSyncRequest: dto.OfflineSyncRequest(
+          actions: [
+            for (final action in actions)
+              dto.OfflineActionRequest(
+                id: action.id,
+                type: switch (action.kind) {
+                  OfflineActionKind.arrived => dto.OfflineActionType.ARRIVED,
+                  OfflineActionKind.lineStarted =>
+                    dto.OfflineActionType.LINE_STARTED,
+                  OfflineActionKind.lineFinished =>
+                    dto.OfflineActionType.LINE_FINISHED,
+                },
+                appointmentId: action.appointmentId,
+                lineId: action.lineId,
+                occurredAt: action.at.toUtc(),
+                pin: action.pin,
+                alertsAcknowledged: action.alertsAcknowledged,
+              ),
+          ],
+        ),
+      ),
+    );
+    final results = {for (final result in synced.results) result.id: result};
+    return [
+      for (final action in actions)
+        OfflineOutcome(
+          action: action,
+          applied:
+              results[action.id]?.status ==
+              dto.OfflineActionResultStatusEnum.APPLIED,
+          why: results[action.id]?.errorMessage,
+        ),
+    ];
+  });
+
+  Future<T> _guarded<T>(Future<T> Function() action) async {
+    try {
+      return await action();
+    } on ApiUnreachable {
+      throw const AgendaFailure(AgendaFailureReason.unreachable);
+    } on ApiRejection catch (rejection) {
+      throw AgendaFailure(
+        _reasons[rejection.code] ?? AgendaFailureReason.unexpected,
+      );
+    } on ApiFailure {
+      throw const AgendaFailure(AgendaFailureReason.unexpected);
+    }
+  }
+}

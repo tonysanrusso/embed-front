@@ -1,0 +1,53 @@
+name: embed_backoffice
+description: "Panel de plataforma de embed"
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  material_ui: ^1.1.0
+  cupertino_ui: ^1.1.0
+  dio: ^5.11.1
+  embed_backoffice_api:
+    path: ../../packages/embed_backoffice_api
+  embed_shared:
+    path: ../../packages/embed_shared
+  flutter_riverpod: ^3.5.0
+  intl: any
+  oidc: ^5.0.2
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  generate: true
+  uses-material-design: true
+
+  # Las tipografías del diseño, las mismas de la app del personal: están en el paquete
+  # común. Licencia SIL Open Font License: packages/embed_shared/lib/fonts/*-OFL.txt.
+  fonts:
+    - family: Manrope
+      fonts:
+        - asset: packages/embed_shared/fonts/Manrope-300.ttf
+          weight: 300
+        - asset: packages/embed_shared/fonts/Manrope-400.ttf
+          weight: 400
+        - asset: packages/embed_shared/fonts/Manrope-500.ttf
+          weight: 500
+        - asset: packages/embed_shared/fonts/Manrope-600.ttf
+          weight: 600
+    - family: Inter
+      fonts:
+        - asset: packages/embed_shared/fonts/Inter-400.ttf
+          weight: 400
+        - asset: packages/embed_shared/fonts/Inter-500.ttf
+          weight: 500
+        - asset: packages/embed_shared/fonts/Inter-600.ttf
+          weight: 600

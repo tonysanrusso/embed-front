@@ -1,0 +1,259 @@
+# Operaciones del contrato de la app (embed-back, openapi/app) que el frontal usa.
+# Una por línea, por su operationId. El cliente se genera solo con estas: al añadir una
+# pantalla que llama a una operación nueva, se apunta aquí y se ejecuta
+#   python tool/generate_api.py
+# Una operación que deje de usarse se borra de esta lista.
+
+# Versión de la app
+getAppVersionPolicy
+
+# Acceso
+linkDevice
+openAdministratorSession
+getPinScreen
+loginWithPin
+changeOwnPin
+
+# Centro
+getOwnCenter
+
+# Agenda: vista del día
+listBranches
+getBranchCalendar
+listProfessionals
+getWorkSchedule
+listServices
+listAppointments
+listEmployeeBlocks
+getAgendaChanges
+
+# Agenda: llevar la visita desde el detalle de la cita
+confirmAppointment
+unconfirmAppointment
+undoAppointmentArrival
+markAppointmentArrived
+markAppointmentNoShow
+cancelAppointment
+
+# Agenda: llevar cada servicio desde el detalle de la cita
+startAppointmentLine
+finishAppointmentLine
+markAppointmentLineNotPerformed
+getClinicalSummary
+getClinicalRecord
+listSignedDocuments
+getPhotoFile
+getDocumentFile
+addClientAlert
+deactivateClientAlert
+addAllergyTest
+
+# Agenda: los pasos de la cita antes de pasar a cabina
+getAppointmentFlow
+getMyDay
+listMyPendingNotes
+listAwaitingConsent
+completeFlowRegistration
+listSkipReasons
+skipFlowStep
+
+# Modo clienta
+getClientMode
+listClientAuthorizations
+recordFlowAuthorization
+submitHealthQuestionnaire
+signConsent
+
+# Nueva cita
+searchClients
+getClient
+getClientAttendance
+listClientVisits
+updateClient
+listClientDocumentTypes
+listClientTags
+createClientTag
+updateClientTag
+getClientCredit
+findClientDuplicates
+registerClient
+# Mantenimiento y derechos de una ficha
+requestClientExport
+mergeClient
+anonymizeClient
+getService
+findAppointmentSlots
+bookAppointment
+
+# Mover una cita
+rescheduleAppointment
+getRescheduleNotice
+
+# Agenda: las notas y las fotos de la sesión de un servicio
+getSessionNote
+saveSessionNote
+addSessionPhoto
+
+# Agenda: el consentimiento firmado en papel, con foto del documento
+registerPaperConsent
+# Caja
+getCurrentCashSession
+openCashSession
+closeCashSession
+addCashMovement
+listPaymentMethods
+listPendingCharges
+prepareAppointmentSale
+paySale
+updateSale
+getSaleDocumentOptions
+openQuickSale
+getSale
+discardSale
+listProducts
+prepareDepositSale
+getSaleTicket
+sendSaleTicket
+listPendingDocuments
+registerDocumentNumber
+listCashSessionSales
+voidSale
+getAppointmentDeposit
+listUndecidedDeposits
+resolveDeposit
+listCashSessions
+getCashSession
+listSaleRefunds
+refundSaleLines
+refundClientCredit
+getCashRules
+updateCashRules
+updatePaymentMethod
+orderPaymentMethods
+getBusinessData
+updateBusinessData
+getBusinessDataOptions
+getOpeningHours
+replaceOpeningHours
+listAffectedAppointments
+listClosures
+addClosure
+removeClosure
+listSpecialDays
+saveSpecialDay
+removeSpecialDay
+listBranchHolidays
+decideBranchHoliday
+getBranch
+updateBranch
+# Ajustes: el equipo
+listEmployees
+createEmployee
+updateEmployee
+setEmployeePin
+getEmployeeServices
+setEmployeeServices
+listEmployeeLevels
+createEmployeeLevel
+updateEmployeeLevel
+# Ajustes: turnos y horario de cada profesional
+listShiftTemplates
+createShiftTemplate
+updateShiftTemplate
+listSchedulePatterns
+assignSchedulePattern
+listScheduleExceptions
+addScheduleException
+removeScheduleException
+# Ajustes: el catálogo
+listCategories
+createCategory
+updateCategory
+createService
+updateService
+createProduct
+updateProduct
+# Ajustes: espacios y equipos
+listRooms
+createRoom
+updateRoom
+listEquipment
+createEquipment
+updateEquipment
+listResourceBlocks
+createResourceBlock
+deleteResourceBlock
+# Ajustes: documentos (textos que acepta o firma la clienta)
+listTemplates
+createTemplate
+updateTemplate
+discardTemplate
+saveTemplateDraft
+publishTemplateDraft
+adoptBaseTemplateUpdate
+listBaseTemplates
+# Ajustes: plantillas de notas de sesión y motivos para saltarse un paso
+listSessionNoteTemplates
+createSessionNoteTemplate
+updateSessionNoteTemplate
+createSkipReason
+updateSkipReason
+# Ajustes: reglas de citas y reservas, y vigencia del cuestionario
+getBookingRules
+updateBookingRules
+getClinicalRules
+updateClinicalRules
+updateScreenLock
+# Ajustes: los textos de los mensajes a la clienta
+listMessageTemplates
+updateMessageTemplate
+resetMessageTemplate
+# Ajustes: los dispositivos vinculados al centro
+listDevices
+unlinkDevice
+# Ajustes: la copia de los datos del centro (el archivo se descarga aparte, a un fichero)
+listDataExports
+requestCenterExport
+# Ajustes: la puesta en marcha del centro y el catálogo base
+getOnboarding
+markOnboardingStep
+listBaseCatalog
+adoptBaseCatalog
+# Ajustes: el logo del centro
+getCenterLogo
+uploadCenterLogo
+removeCenterLogo
+# Recordatorios: la lista de WhatsApp del día siguiente
+listReminders
+markReminderSent
+# Recordatorios: lo que se puede adelantar de cada cita del día
+getDayReview
+# Lista de espera: apuntar al reservar, verla, reservar desde ella y quitar
+addWaitlistEntry
+listWaitlist
+cancelWaitlistEntry
+markWaitlistEntryBooked
+# Ajustes: importar fichas desde un archivo
+getClientImportTemplate
+uploadClientImport
+confirmClientImport
+# Atender ahora (sin cita) y una cita que se repite
+bookWalkIn
+bookRecurringAppointment
+# Agenda: bloquear un rato a una profesional, y dar más plazo a un adelanto
+addEmployeeBlock
+removeEmployeeBlock
+extendDepositDeadline
+# Ficha: justificar una falta y apuntar lo que dice de una autorización
+justifyAttendanceIncident
+recordClientAuthorization
+# Caja: un servicio que se hizo sin estar reservado, y una venta sin ficha que pasa a ser de alguien
+addSaleExtraService
+assignSaleClient
+# Ajustes: los informes y el registro de accesos a las fichas clínicas
+getReport
+exportReport
+listClinicalAccesses
+listActivity
+# Sin conexión: enviar lo que se apuntó en la tablet mientras no había red
+syncOfflineActions

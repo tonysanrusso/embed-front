@@ -1,0 +1,22 @@
+//
+// AUTO-GENERATED FILE, DO NOT MODIFY!
+//
+
+// ignore_for_file: unused_element
+import 'package:json_annotation/json_annotation.dart';
+
+enum FlowStepStatus {
+  @JsonValue(r'PENDING')
+  PENDING(r'PENDING'),
+  @JsonValue(r'DONE')
+  DONE(r'DONE'),
+  @JsonValue(r'SKIPPED')
+  SKIPPED(r'SKIPPED');
+
+  const FlowStepStatus(this.value);
+
+  final String value;
+
+  @override
+  String toString() => value;
+}

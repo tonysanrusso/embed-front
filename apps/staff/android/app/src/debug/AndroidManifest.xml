@@ -1,0 +1,5 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Solo en desarrollo: el back y Keycloak locales se sirven por http, sin TLS.
+         La versión que se publica no admite tráfico sin cifrar. -->
+    <application android:usesCleartextTraffic="true"/>
+</manifest>

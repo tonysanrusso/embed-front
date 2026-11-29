@@ -1,0 +1,38 @@
+# Operaciones del contrato del panel (embed-back, openapi/backoffice) que el panel usa.
+# Una por línea, por su operationId. El cliente se genera solo con estas:
+#   python tool/generate_api.py --target backoffice
+# Una operación que deje de usarse se borra de esta lista.
+
+# Acceso
+openSession
+
+# Centros
+listCountries
+listCenters
+createCenter
+
+# Un centro por dentro
+getCenter
+updateCenter
+changeCenterStatus
+updateCenterModules
+getCenterUsage
+listCenterTypes
+listCenterAdministrators
+reissueAdministratorInvitation
+changeAdministratorLoginEmail
+
+# Lo que se ofrece a los centros: tipos de centro, vocabulario, catálogo base y textos base
+saveCenterType
+listClientTerms
+saveClientTerm
+listBaseCatalogs
+saveBaseCatalog
+listBaseTemplates
+createBaseTemplate
+updateBaseTemplate
+publishBaseTemplateVersion
+
+# La versión mínima de la app
+listAppVersions
+setMinimumAppVersion

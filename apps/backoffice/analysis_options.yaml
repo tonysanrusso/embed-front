@@ -1,0 +1,8 @@
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  exclude:
+    # Código generado por `flutter gen-l10n` a partir de lib/l10n/*.arb.
+    - lib/l10n/app_localizations*.dart
+    - build/**
+    - web/**

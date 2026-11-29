@@ -1,0 +1,11 @@
+# Salida intermedia de la generación del cliente de la API (tool/generate_api.py).
+/build/
+
+# Lo que generan Flutter y Dart en cualquier paquete, también en los que no tienen su
+# propio .gitignore (packages/embed_shared).
+.dart_tool/
+.flutter-plugins-dependencies
+
+# Metadatos que deja OpenAPI Generator en cada cliente generado (lista de ficheros, versión
+# y suma de control). tool/generate_api.py no los usa y los vuelve a escribir cada vez.
+.openapi-generator/
