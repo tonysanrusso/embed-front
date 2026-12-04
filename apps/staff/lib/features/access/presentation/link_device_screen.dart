@@ -1,3 +1,4 @@
+import 'package:embed_shared/ui/widgets/nudge.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -91,17 +92,19 @@ class _LinkDeviceScreenState extends ConsumerState<LinkDeviceScreen> {
                       const SizedBox(height: 12),
                       Text(l10n.linkBody(device), style: text.bodyLarge),
                       const SizedBox(height: 32),
-                      TextField(
-                        controller: _name,
-                        enabled: !_busy,
-                        maxLength: _maxNameLength,
-                        textInputAction: TextInputAction.done,
-                        onSubmitted: (_) => _link(),
-                        decoration: InputDecoration(
-                          labelText: l10n.linkDeviceNameLabel(device),
-                          hintText: l10n.linkDeviceNameHint(device),
-                          errorText: _nameError,
-                          counterText: '',
+                      FieldNudge(
+                        child: TextField(
+                          controller: _name,
+                          enabled: !_busy,
+                          maxLength: _maxNameLength,
+                          textInputAction: TextInputAction.done,
+                          onSubmitted: (_) => _link(),
+                          decoration: InputDecoration(
+                            labelText: l10n.linkDeviceNameLabel(device),
+                            hintText: l10n.linkDeviceNameHint(device),
+                            errorText: _nameError,
+                            counterText: '',
+                          ),
                         ),
                       ),
                       const SizedBox(height: 24),

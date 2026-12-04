@@ -443,6 +443,10 @@ void main() {
     );
 
     /// Lleva a la vista lo que se va a tocar, y lo toca.
+    /// Lo que se ve en la venta, no en la caja que queda detrás.
+    Finder inSale(Finder finder) =>
+        find.descendant(of: find.byType(SaleFlow), matching: finder);
+
     Future<void> reach(WidgetTester tester, Finder target) async {
       await tester.ensureVisible(target);
       await tester.pumpAndSettle();
@@ -514,24 +518,65 @@ void main() {
       expect(gateway.extras, isEmpty);
     });
 
-    testWidgets('una venta sin ficha se pone a nombre de alguien', (
+    testWidgets(
+      'una venta rápida se pone a nombre de alguien, se cambia y se deja de paso',
+      (tester) async {
+        await pumpCash(tester);
+        await reach(tester, find.text('Venta rápida'));
+        await tester.pumpAndSettle();
+        // Una venta rápida no lleva servicios: no hay extra que añadir.
+        expect(find.text('Añadir un servicio que se le hizo'), findsNothing);
+        // De quién es va arriba, y empieza de paso.
+        expect(find.text('CLIENTA'), findsOneWidget);
+        expect(find.text('De paso'), findsOneWidget);
+        expect(find.text('Quitar'), findsNothing);
+
+        Future<void> pick(String search, String name) async {
+          await tester.enterText(
+            find.widgetWithText(TextField, 'Nombre, teléfono o documento'),
+            search,
+          );
+          await tester.pumpAndSettle();
+          await reach(tester, find.text(name).last);
+          await tester.pumpAndSettle();
+        }
+
+        await reach(tester, find.text('Elegir clienta'));
+        await tester.pumpAndSettle();
+        await tester.enterText(
+          find.widgetWithText(TextField, 'Nombre, teléfono o documento'),
+          'zz',
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('Nadie con esos datos.'), findsOneWidget);
+        await pick('cami', 'Camila Paredes Ríos');
+        expect(gateway.assigned, {'venta-rapida-1': 'camila'});
+        expect(inSale(find.text('Camila Paredes Ríos')), findsOneWidget);
+        expect(find.text('De paso'), findsNothing);
+
+        // Era otra persona: se cambia.
+        await reach(tester, find.text('Cambiar'));
+        await tester.pumpAndSettle();
+        await pick('luc', 'Lucía Romero');
+        expect(gateway.assigned, {'venta-rapida-1': 'lucia'});
+        expect(inSale(find.text('Lucía Romero')), findsOneWidget);
+
+        // Y si no era de nadie, se quita.
+        await reach(tester, find.text('Quitar'));
+        await tester.pumpAndSettle();
+        expect(gateway.assigned, {'venta-rapida-1': null});
+        expect(find.text('De paso'), findsOneWidget);
+      },
+    );
+
+    testWidgets('cobrada a nombre de alguien, ya no se cambia de clienta', (
       tester,
     ) async {
       await pumpCash(tester);
       await reach(tester, find.text('Venta rápida'));
       await tester.pumpAndSettle();
-      // Una venta rápida no lleva servicios: no hay extra que añadir.
-      expect(find.text('Añadir un servicio que se le hizo'), findsNothing);
-      expect(find.text('Esta venta no es de ninguna ficha.'), findsOneWidget);
-
-      await reach(tester, find.text('Ponerla a nombre de alguien'));
+      await reach(tester, find.text('Elegir clienta'));
       await tester.pumpAndSettle();
-      await tester.enterText(
-        find.widgetWithText(TextField, 'Nombre, teléfono o documento'),
-        'zz',
-      );
-      await tester.pumpAndSettle();
-      expect(find.text('Nadie con esos datos.'), findsOneWidget);
       await tester.enterText(
         find.widgetWithText(TextField, 'Nombre, teléfono o documento'),
         'cami',
@@ -539,10 +584,14 @@ void main() {
       await tester.pumpAndSettle();
       await reach(tester, find.text('Camila Paredes Ríos').last);
       await tester.pumpAndSettle();
-      expect(gateway.assigned, {'venta-rapida-1': 'camila'});
-      // Ya es suya: no se vuelve a ofrecer.
-      expect(find.text('Esta venta no es de ninguna ficha.'), findsNothing);
-      expect(find.text('Ponerla a nombre de alguien'), findsNothing);
+      await reach(tester, find.text('Sérum'));
+      await tester.pumpAndSettle();
+      await reach(tester, find.text('Cobrar S/ 140.00'));
+      await tester.pumpAndSettle();
+
+      expect(inSale(find.text('Camila Paredes Ríos')), findsOneWidget);
+      expect(find.text('Cambiar'), findsNothing);
+      expect(find.text('Quitar'), findsNothing);
     });
 
     testWidgets('con pocos productos no hay nada que buscar', (tester) async {
@@ -607,9 +656,9 @@ void main() {
         findsNothing,
       );
 
-      await tester.tap(find.text('Añadir producto'));
-      await tester.pump();
+      // No hay otra cosa que hacer en ella: la lista de productos ya está abierta.
       expect(find.text('PRODUCTOS'), findsOneWidget);
+      expect(find.text('Añadir producto'), findsNothing);
       await tester.tap(find.text('Sérum'));
       await tester.pumpAndSettle();
       expect(enabled(tester, 'Cobrar S/ 140.00'), isTrue);
@@ -646,6 +695,30 @@ void main() {
       expect(gateway.discarded, isEmpty);
       expect(paid, 1);
       expect(find.text('POR COBRAR'), findsOneWidget);
+    });
+
+    testWidgets(
+      'sin productos en el catálogo no se abre una venta rápida, y se dice dónde darlos de alta',
+      (tester) async {
+        await pumpCash(tester, setup: (gateway) => gateway.noProducts = true);
+
+        expect(enabled(tester, 'Venta rápida'), isFalse);
+        expect(
+          find.text(
+            'Para vender productos sin cita, dalos de alta en Ajustes → Catálogo → Productos.',
+          ),
+          findsOneWidget,
+        );
+      },
+    );
+
+    testWidgets('con productos no sale el aviso de darlos de alta', (
+      tester,
+    ) async {
+      await pumpCash(tester);
+
+      expect(enabled(tester, 'Venta rápida'), isTrue);
+      expect(find.textContaining('dalos de alta'), findsNothing);
     });
 
     testWidgets('salir de una venta rápida sin cobrar la descarta', (
@@ -1065,8 +1138,6 @@ void main() {
         await pumpCash(tester);
         await tester.tap(find.text('Venta rápida'));
         await tester.pumpAndSettle();
-        await tester.tap(find.text('Añadir producto'));
-        await tester.pump();
         await tester.tap(find.text('Sérum'));
         await tester.pumpAndSettle();
         await tester.tap(find.text('Cobrar S/ 140.00'));
@@ -1114,6 +1185,12 @@ void main() {
       );
       expect(find.text('Faltaron S/ 10.00'), findsOneWidget);
       expect(find.text('Cuadró'), findsOneWidget);
+      // La que se cerró otro día lo dice con sus dos fechas: solo con las horas no se
+      // entendería.
+      expect(
+        find.text('Del vie, 13 nov a las 15:33 al sáb, 14 nov a las 14:09'),
+        findsOneWidget,
+      );
       // Sale elegida la más reciente: abierta, aún sin arqueo.
       expect(find.text('Desde las 08:55'), findsNWidgets(2));
       expect(find.text('Diferencia'), findsNothing);
@@ -1613,6 +1690,18 @@ void main() {
       expect(buyer.documentNumber, '20123456789');
       expect(buyer.name, 'Estudio Paredes SAC');
       expect(buyer.address, 'Av. Larco 123');
+
+      // Al cobrar se ve qué comprobante se pidió, a nombre de quién y que falta su número.
+      expect(find.text('COMPROBANTE'), findsOneWidget);
+      expect(
+        find.text('Estudio Paredes SAC · RUC 20123456789'),
+        findsOneWidget,
+      );
+      expect(find.text('Sin número'), findsOneWidget);
+      expect(
+        find.textContaining('anota su número en «Comprobantes sin número»'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('una boleta grande pide el documento de quien compra', (

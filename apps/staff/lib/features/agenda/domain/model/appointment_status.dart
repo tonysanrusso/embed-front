@@ -1,5 +1,6 @@
-/// Estado de la visita de una cita que ocupa agenda. Las canceladas y las que no se
-/// presentaron no llegan aquí: ya no ocupan hueco.
+/// Estado de la visita de una cita que ocupa agenda. Las canceladas, las que no se
+/// presentaron y aquellas en las que no se hizo nada no llegan aquí: ya no ocupan hueco, y
+/// lo que dejan dicho está en la ficha de la clienta.
 enum VisitStatus {
   pendingDeposit,
   booked,
@@ -9,9 +10,6 @@ enum VisitStatus {
 
   /// Se hizo al menos uno de sus servicios.
   completed,
-
-  /// Vino, pero no se hizo ninguno de sus servicios: no hay nada que cobrar.
-  notPerformed,
 }
 
 /// Estado de cada servicio de la cita.

@@ -35,18 +35,21 @@ class FakeClientsGateway implements ClientsGateway {
   );
 
   final clients = <ClientListItem>[
-    const ClientListItem(
+    ClientListItem(
       id: 'ana',
       fullName: 'Ana Torres',
       phone: '+51911111111',
       fullRegistration: true,
+      lastVisit: DateTime(2025, 11, 3, 10),
+      nextAppointment: DateTime(2026, 11, 26, 10),
     ),
     camila,
-    const ClientListItem(
+    ClientListItem(
       id: 'daniela',
       fullName: 'Daniela Huamán',
       phone: '+51922222222',
       fullRegistration: true,
+      lastVisit: DateTime(2025, 10, 20, 16),
     ),
     mariana,
     const ClientListItem(
@@ -307,10 +310,12 @@ class FakeClientsGateway implements ClientsGateway {
     ClientVisit(
       appointmentId: 'cita-proxima',
       startsAt: DateTime(DateTime.now().year, 11, 26, 10),
+      ahead: true,
       state: VisitState.reserved,
       total: 120,
       services: const [
         VisitService(
+          lineId: 'linea-proxima',
           name: 'Limpieza facial profunda',
           professionalName: 'Carla Rojas',
         ),
@@ -319,10 +324,12 @@ class FakeClientsGateway implements ClientsGateway {
     ClientVisit(
       appointmentId: 'cita-adelanto',
       startsAt: DateTime(DateTime.now().year, 12, 9, 16, 30),
+      ahead: true,
       state: VisitState.awaitingDeposit,
       total: 380,
       services: const [
         VisitService(
+          lineId: 'linea-adelanto',
           name: 'Depilación láser · Piernas completas',
           professionalName: 'Lucía Fernández',
         ),
@@ -337,10 +344,12 @@ class FakeClientsGateway implements ClientsGateway {
       total: 165,
       services: const [
         VisitService(
+          lineId: 'linea-ultima-1',
           name: 'Limpieza facial profunda',
           professionalName: 'Carla Rojas',
         ),
         VisitService(
+          lineId: 'linea-ultima-2',
           name: 'Manicura',
           professionalName: 'Marta Díaz',
           performed: false,
@@ -353,7 +362,11 @@ class FakeClientsGateway implements ClientsGateway {
       state: VisitState.noShow,
       total: 45,
       services: const [
-        VisitService(name: 'Manicura', professionalName: 'Marta Díaz'),
+        VisitService(
+          lineId: 'linea-falta',
+          name: 'Manicura',
+          professionalName: 'Marta Díaz',
+        ),
       ],
     ),
     ClientVisit(
@@ -362,7 +375,11 @@ class FakeClientsGateway implements ClientsGateway {
       state: VisitState.cancelled,
       total: 90,
       services: const [
-        VisitService(name: 'Peeling suave', professionalName: 'Carla Rojas'),
+        VisitService(
+          lineId: 'linea-cancelada',
+          name: 'Peeling suave',
+          professionalName: 'Carla Rojas',
+        ),
       ],
     ),
     ClientVisit(
@@ -371,7 +388,11 @@ class FakeClientsGateway implements ClientsGateway {
       state: VisitState.reserved,
       total: 90,
       services: const [
-        VisitService(name: 'Peeling suave', professionalName: 'Carla Rojas'),
+        VisitService(
+          lineId: 'linea-sin-cerrar',
+          name: 'Peeling suave',
+          professionalName: 'Carla Rojas',
+        ),
       ],
     ),
     ClientVisit(
@@ -381,6 +402,7 @@ class FakeClientsGateway implements ClientsGateway {
       total: 0,
       services: const [
         VisitService(
+          lineId: 'linea-sin-hacer',
           name: 'Peeling suave',
           professionalName: 'Carla Rojas',
           performed: false,
@@ -393,11 +415,109 @@ class FakeClientsGateway implements ClientsGateway {
         startsAt: DateTime(2025, month, 2, 11),
         state: VisitState.attended,
         total: 50,
-        services: const [
-          VisitService(name: 'Pedicura', professionalName: 'Marta Díaz'),
+        services: [
+          VisitService(
+            lineId: 'linea-$month',
+            name: 'Pedicura',
+            professionalName: 'Marta Díaz',
+          ),
         ],
       ),
   ];
+
+  /// Las citas de Camila de las que hay algo en su ficha clínica: sus sesiones de láser.
+  /// No están entre las primeras de su historial: se llega a ellas desde sus fotos o
+  /// desde lo que firmó.
+  static final camilaSessions = [
+    ClientVisit(
+      appointmentId: 'cita-19',
+      startsAt: DateTime(2026, 11, 19, 15, 30),
+      state: VisitState.attended,
+      total: 180,
+      services: const [
+        VisitService(
+          lineId: 'linea-19',
+          name: 'Depilación láser axilas',
+          professionalName: 'Lucía Fernández',
+        ),
+        VisitService(
+          lineId: 'linea-19-cejas',
+          name: 'Diseño de cejas',
+          professionalName: 'Marta Díaz',
+        ),
+      ],
+    ),
+    ClientVisit(
+      appointmentId: 'cita-12',
+      startsAt: DateTime(2026, 11, 12, 15, 30),
+      state: VisitState.attended,
+      total: 150,
+      services: const [
+        VisitService(
+          lineId: 'linea-12',
+          name: 'Depilación láser axilas',
+          professionalName: 'Lucía Fernández',
+        ),
+      ],
+    ),
+  ];
+
+  /// Las citas de las que se ha pedido el detalle, en orden.
+  final visitsOpened = <String>[];
+
+  @override
+  Future<ClientVisit> visit(String clientId, String appointmentId) async {
+    _failIfAsked();
+    visitsOpened.add(appointmentId);
+    return [
+      ...camilaUpcoming,
+      ...camilaHistory,
+      ...camilaSessions,
+    ].firstWhere((visit) => visit.appointmentId == appointmentId);
+  }
+
+  /// Las citas de las que se ha pedido el cobro, en orden.
+  final salesAsked = <String>[];
+
+  @override
+  Future<List<VisitSale>> visitSales(String appointmentId) async {
+    salesAsked.add(appointmentId);
+    return switch (appointmentId) {
+      // Con su adelanto, y la boleta ya anotada.
+      'cita-19' => const [
+        VisitSale(
+          number: 58,
+          deposit: false,
+          voided: false,
+          total: 130,
+          paymentMethods: ['Yape', 'Efectivo'],
+          soldByName: 'Rita Paz',
+          documentName: 'Boleta de venta',
+          documentNumber: 'B001-00000031',
+        ),
+        VisitSale(
+          number: 51,
+          deposit: true,
+          voided: false,
+          total: 50,
+          paymentMethods: ['Yape'],
+          soldByName: 'Rita Paz',
+          documentName: 'Boleta de venta',
+        ),
+      ],
+      'cita-12' => const [
+        VisitSale(
+          number: 44,
+          deposit: false,
+          voided: true,
+          total: 150,
+          paymentMethods: ['Efectivo'],
+          soldByName: 'Rita Paz',
+        ),
+      ],
+      _ => const [],
+    };
+  }
 
   /// Cuántas citas del historial se han pedido cada vez.
   final visitLimits = <int>[];
@@ -630,6 +750,7 @@ class FakeClientsGateway implements ClientsGateway {
       ],
       notes: [
         SessionNoteEntry(
+          lineId: 'linea-19',
           serviceName: 'Depilación láser axilas',
           writtenAt: DateTime.utc(2026, 11, 19, 16),
           complete: true,
@@ -640,27 +761,63 @@ class FakeClientsGateway implements ClientsGateway {
           observations: 'Sin incidencias.',
         ),
         SessionNoteEntry(
+          lineId: 'linea-12',
           writtenAt: DateTime.utc(2026, 11, 12, 16),
           complete: false,
           values: const [],
+        ),
+      ],
+      // En la del 19 confirmó que nada había cambiado y respondió lo del láser; en la del
+      // 12 rellenó el cuestionario entero.
+      visitAnswers: const [
+        VisitAnswers(
+          appointmentId: 'cita-19',
+          kind: VisitAnswersKind.noChange,
+          answers: [],
+        ),
+        VisitAnswers(
+          appointmentId: 'cita-19',
+          lineId: 'linea-19',
+          kind: VisitAnswersKind.treatment,
+          answers: [
+            HealthAnswer(
+              question: '¿Ha tomado el sol esta semana?',
+              answer: 'Sí',
+              alert: true,
+            ),
+          ],
+        ),
+        VisitAnswers(
+          appointmentId: 'cita-12',
+          kind: VisitAnswersKind.full,
+          answers: [
+            HealthAnswer(
+              question: '¿Tomas algún medicamento?',
+              answer: 'Isotretinoína',
+              alert: true,
+            ),
+          ],
         ),
       ],
       photos: [
         SessionPhoto(
           id: 'foto-despues',
           appointmentId: 'cita-19',
+          lineId: 'linea-19',
           before: false,
           takenAt: DateTime.utc(2026, 11, 19, 16, 30),
         ),
         SessionPhoto(
           id: 'foto-antes',
           appointmentId: 'cita-19',
+          lineId: 'linea-19',
           before: true,
           takenAt: DateTime.utc(2026, 11, 19, 15, 30),
         ),
         SessionPhoto(
           id: 'foto-vieja',
           appointmentId: 'cita-12',
+          lineId: 'linea-12',
           before: true,
           takenAt: DateTime.utc(2026, 11, 12, 15, 30),
         ),
@@ -679,18 +836,29 @@ class FakeClientsGateway implements ClientsGateway {
     }
     return [
       SignedDocument(
-        id: 'doc-papel',
+        id: 'doc-consentimiento',
         consent: true,
         signedAt: DateTime.utc(2026, 11, 19, 15),
-        onPaper: true,
         serviceName: 'Depilación láser axilas',
         guardianName: 'Rosa Paredes',
+        appointmentId: 'cita-19',
+        lineId: 'linea-19',
+      ),
+      // Firmado, pero su servicio no llegó a iniciarse: sin cerrar.
+      SignedDocument(
+        id: 'doc-sin-cerrar',
+        consent: true,
+        signedAt: DateTime.utc(2026, 11, 15, 15),
+        serviceName: 'Peeling químico',
+        sealed: false,
+        appointmentId: 'cita-sin-hacer',
+        lineId: 'linea-sin-hacer',
       ),
       SignedDocument(
-        id: 'doc-tablet',
+        id: 'doc-cuestionario',
         consent: false,
         signedAt: DateTime.utc(2026, 11, 12, 15),
-        onPaper: false,
+        appointmentId: 'cita-12',
       ),
     ];
   }

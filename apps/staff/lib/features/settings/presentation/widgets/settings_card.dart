@@ -9,14 +9,15 @@ import '../../../../l10n/app_localizations.dart';
 /// que no se ha podido cargar, con su reintento.
 class SettingsCard<T> extends StatelessWidget {
   const SettingsCard({
-    required this.title,
     required this.value,
     required this.onRetry,
     required this.builder,
+    this.title,
     super.key,
   });
 
-  final String title;
+  /// Sin título cuando lo que lleva ya dice qué es.
+  final String? title;
   final AsyncValue<T> value;
   final VoidCallback onRetry;
   final Widget Function(T value) builder;
@@ -55,13 +56,14 @@ class SettingsCard<T> extends StatelessWidget {
 
 /// El marco de una tarjeta de Ajustes: su título y lo que lleve dentro.
 class SettingsFrame extends StatelessWidget {
-  const SettingsFrame({required this.title, required this.child, super.key});
+  const SettingsFrame({required this.child, this.title, super.key});
 
-  final String title;
+  final String? title;
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
+    final title = this.title;
     // Con su propio material: lo que lleve tinta al tocarlo se pinta sobre él.
     return Material(
       color: AppColors.white,
@@ -71,8 +73,10 @@ class SettingsFrame extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(title, style: Theme.of(context).textTheme.labelSmall),
-            const SizedBox(height: 10),
+            if (title != null) ...[
+              Text(title, style: Theme.of(context).textTheme.labelSmall),
+              const SizedBox(height: 10),
+            ],
             child,
           ],
         ),

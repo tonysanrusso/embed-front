@@ -1,3 +1,4 @@
+import 'package:embed_shared/ui/widgets/inline_error.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -272,10 +273,7 @@ class _ResourceBlocksFormState extends ConsumerState<ResourceBlocksForm> {
           if (typed != null && !typed.valid)
             Padding(
               padding: const EdgeInsets.only(top: 8),
-              child: Text(
-                l10n.resourceBlockInvalid,
-                style: text.bodyMedium?.copyWith(color: AppColors.danger),
-              ),
+              child: InlineError(l10n.resourceBlockInvalid),
             ),
           const SizedBox(height: 14),
           TextField(

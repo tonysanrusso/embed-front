@@ -1101,9 +1101,7 @@ void main() {
 
       expect(find.text('Escribir las notas'), findsNothing);
     });
-    testWidgets('las fotos, el cierre y el papel se abren desde el panel', (
-      tester,
-    ) async {
+    testWidgets('las fotos de antes se abren desde el panel', (tester) async {
       const photosBefore = VisitStep(
         id: 'paso-fotos-antes',
         lineId: 'linea-ana',
@@ -1127,8 +1125,7 @@ void main() {
       await openAna(tester);
 
       await tester.tap(find.text('Fotos de antes'));
-      await tester.tap(find.text('Firmado en papel'));
-      expect(asked, [SessionTask.photosBefore, SessionTask.paperConsent]);
+      expect(asked, [SessionTask.photosBefore]);
     });
 
     testWidgets('si a su ficha le faltan datos, recepción los completa', (
@@ -1163,6 +1160,43 @@ void main() {
       expect(gateway.registrationsCompleted, [FakeAgendaGateway.anaId]);
       expect(find.text('Completar sus datos'), findsNothing);
     });
+
+    testWidgets(
+      'sin sus datos no se le da la tablet: lo primero es completarlos',
+      (tester) async {
+        const data = VisitStep(
+          id: 'paso-datos',
+          kind: VisitStepKind.registrationData,
+          actor: VisitStepActor.frontDesk,
+          status: VisitStepStatus.pending,
+        );
+        const privacy = VisitStep(
+          id: 'paso-privacidad',
+          kind: VisitStepKind.privacyPolicy,
+          actor: VisitStepActor.client,
+          status: VisitStepStatus.pending,
+        );
+        await pumpAgenda(
+          tester,
+          anaVisit: VisitStatus.arrived,
+          setup: (gateway) => gateway.anaSteps = [data, privacy],
+        );
+        await openAna(tester);
+
+        // Le toca firmar, pero con la ficha incompleta la firma no entraría.
+        expect(find.textContaining('Entregar la tablet'), findsNothing);
+        expect(
+          find.text(
+            'Antes de que firme, completa su documento y su fecha de nacimiento.',
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.widgetWithText(FilledButton, 'Completar sus datos'),
+          findsOneWidget,
+        );
+      },
+    );
 
     testWidgets('desde que llega se le puede cobrar sin salir de la cita', (
       tester,
@@ -1292,30 +1326,27 @@ void main() {
       expect(gateway.serviceActions, isEmpty);
     });
 
-    testWidgets(
-      'quien no escribe en la ficha no ve las fotos, pero sí el papel',
-      (tester) async {
-        const photosBefore = VisitStep(
-          id: 'paso-fotos-antes',
-          lineId: 'linea-ana',
-          kind: VisitStepKind.photosBefore,
-          actor: VisitStepActor.professional,
-          status: VisitStepStatus.pending,
-        );
-        await pumpAgenda(
-          tester,
-          anaVisit: VisitStatus.arrived,
-          setup: (gateway) => gateway
-            ..anaConsent = true
-            ..anaSteps = [consent, photosBefore],
-        );
-        await openAna(tester);
+    testWidgets('quien no escribe en la ficha no ve las fotos', (tester) async {
+      const photosBefore = VisitStep(
+        id: 'paso-fotos-antes',
+        lineId: 'linea-ana',
+        kind: VisitStepKind.photosBefore,
+        actor: VisitStepActor.professional,
+        status: VisitStepStatus.pending,
+      );
+      await pumpAgenda(
+        tester,
+        anaVisit: VisitStatus.arrived,
+        setup: (gateway) => gateway
+          ..anaConsent = true
+          ..anaSteps = [consent, photosBefore],
+      );
+      await openAna(tester);
 
-        // Recepción no tiene permiso clínico: el papel lo registra cualquiera.
-        expect(find.text('Fotos de antes'), findsNothing);
-        expect(find.text('Firmado en papel'), findsOneWidget);
-      },
-    );
+      // Recepción no tiene permiso clínico: ve los pasos, pero no las fotos.
+      expect(find.text('ANTES DE EMPEZAR'), findsOneWidget);
+      expect(find.text('Fotos de antes'), findsNothing);
+    });
     testWidgets('una clienta de paso no tiene pasos ni tablet', (tester) async {
       await pumpAgenda(tester);
       await tester.tap(find.text('Clienta de paso'));

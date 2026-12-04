@@ -39,8 +39,6 @@ class StaffPattern {
   /// Un día que no está es libre.
   final Map<(int, int), String> days;
 
-  String? shiftOn(int week, int day) => days[(week, day)];
-
   /// Un horario propio tiene que trabajar algún día.
   bool get valid => followsCenter || days.isNotEmpty;
 

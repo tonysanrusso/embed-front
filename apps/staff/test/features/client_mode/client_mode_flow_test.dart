@@ -489,6 +489,29 @@ void main() {
     expect(find.text('Paso 2 de 3'), findsOneWidget);
   });
 
+  testWidgets(
+    'si a su ficha le faltan datos para firmar, se dice y no se da por firmado',
+    (tester) async {
+      await pumpClientMode(tester);
+      gateway.saveFailure = const ClientModeFailure(
+        ClientModeFailureReason.recordIncomplete,
+      );
+
+      await tapText(tester, 'Acepto');
+      await tapText(tester, 'Sí');
+      await tapText(tester, 'Continuar');
+
+      expect(
+        find.text(
+          'Antes de firmar hay que completar tus datos en recepción. '
+          'Devuelve la tablet, por favor.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Paso 1 de 3'), findsOneWidget);
+    },
+  );
+
   testWidgets('lo que ya se guardó no se deja cambiar al reintentar', (
     tester,
   ) async {

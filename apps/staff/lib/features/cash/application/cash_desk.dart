@@ -102,11 +102,12 @@ class CashDesk {
     _ref.invalidate(saleProvider(origin));
   }
 
-  /// Pone una venta sin ficha a nombre de alguien: pasa a contar en su historial.
+  /// Pone una venta rápida a nombre de alguien, para que cuente en su historial, o la
+  /// deja de paso con `null`.
   Future<void> assignClient(
     SaleOrigin origin,
     String saleId,
-    String clientId,
+    String? clientId,
   ) async {
     await _ref.read(cashGatewayProvider).assignClient(saleId, clientId);
     _ref.invalidate(saleProvider(origin));

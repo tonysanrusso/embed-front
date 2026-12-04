@@ -43,14 +43,23 @@ class _CashHistoryViewState extends ConsumerState<CashHistoryView> {
       DateFormat.MMMEd(Localizations.localeOf(context).toLanguageTag())
           .format(at);
 
-  String _hours(AppLocalizations l10n, PastSession session) =>
-      switch (session.closedAt) {
-        null => l10n.historySince(_clock(session.openedAt)),
-        final closedAt => l10n.historyFromTo(
-          _clock(session.openedAt),
-          _clock(closedAt),
-        ),
-      };
+  /// De cuándo a cuándo estuvo abierta. Si se cerró otro día, con sus dos fechas: solo
+  /// con las horas, «de 15:33 a 14:09» no se entiende.
+  String _hours(
+    BuildContext context,
+    AppLocalizations l10n,
+    PastSession session,
+  ) => switch (session.closedAt) {
+    null => l10n.historySince(_clock(session.openedAt)),
+    final closedAt when _sameDay(session.openedAt, closedAt) =>
+      l10n.historyFromTo(_clock(session.openedAt), _clock(closedAt)),
+    final closedAt => l10n.historyFromToDays(
+      _day(context, session.openedAt),
+      _clock(session.openedAt),
+      _day(context, closedAt),
+      _clock(closedAt),
+    ),
+  };
 
   /// Cómo cuadró, en pocas palabras: la etiqueta con su estado.
   StatusTag _result(AppLocalizations l10n, PastSession session) {
@@ -130,7 +139,7 @@ class _CashHistoryViewState extends ConsumerState<CashHistoryView> {
                                   padding: const EdgeInsets.only(bottom: 10),
                                   child: _SessionRow(
                                     day: _day(context, session.openedAt),
-                                    hours: _hours(l10n, session),
+                                    hours: _hours(context, l10n, session),
                                     result: _result(l10n, session),
                                     selected: session.id == chosen?.id,
                                     onTap: () =>
@@ -200,7 +209,7 @@ class _CashHistoryViewState extends ConsumerState<CashHistoryView> {
           ),
           const SizedBox(height: 6),
           Text(
-            _hours(l10n, session),
+            _hours(context, l10n, session),
             style: text.bodyMedium?.copyWith(color: AppColors.inkSoft),
           ),
           const SizedBox(height: 16),

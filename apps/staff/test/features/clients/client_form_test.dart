@@ -100,6 +100,7 @@ void main() {
                 currency: 'PEN',
               ),
               onSeeExports: () => seenExports++,
+              onBook: null,
             ),
           ),
         ),
@@ -309,7 +310,7 @@ void main() {
         await tester.tap(find.text('Mariana Paredes Luna'));
         await tester.pumpAndSettle();
 
-        await tester.tap(find.text('Editar sus datos'));
+        await tester.tap(find.text('Editar'));
         await tester.pumpAndSettle();
         expect(find.text('Guardar los cambios'), findsOneWidget);
         expect(
@@ -346,7 +347,7 @@ void main() {
         expect(saved.draft.documentNumber, 'x1234567');
         expect(saved.draft.birthDate, DateTime(1990, 7, 3));
         // De vuelta en su ficha, con lo nuevo y sin el aviso de que le faltan datos.
-        expect(find.text('3 de julio de 1990'), findsOneWidget);
+        expect(find.textContaining('3 de julio de 1990 · '), findsOneWidget);
         expect(find.textContaining('le falta el documento'), findsNothing);
       },
     );
@@ -383,7 +384,7 @@ void main() {
         await pumpClients(tester);
         await tester.tap(find.text('Camila Paredes Ríos'));
         await tester.pumpAndSettle();
-        await tester.tap(find.text('Editar sus datos'));
+        await tester.tap(find.text('Editar'));
         await tester.pumpAndSettle();
 
         // Las del centro y, además, la suya, que el centro ya no ofrece.
@@ -401,7 +402,7 @@ void main() {
         expect(gateway.saved.single.draft.tagIds, {'sensible', 'vip'});
 
         // Quitársela también se guarda.
-        await tester.tap(find.text('Editar sus datos'));
+        await tester.tap(find.text('Editar'));
         await tester.pumpAndSettle();
         await tester.ensureVisible(inForm('Piel sensible'));
         await tester.tap(inForm('Piel sensible'));
@@ -423,7 +424,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('DNI 45678912'), findsOneWidget);
-      expect(find.text('Editar sus datos'), findsNothing);
+      expect(find.text('Editar'), findsNothing);
     });
 
     testWidgets('con el teclado en pantalla el formulario no se descuadra', (
@@ -446,7 +447,7 @@ void main() {
         await pumpClients(tester);
         await tester.tap(find.text('Camila Paredes Ríos'));
         await tester.pumpAndSettle();
-        await tester.tap(find.text('Editar sus datos'));
+        await tester.tap(find.text('Editar'));
         await tester.pumpAndSettle();
       }
 

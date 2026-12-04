@@ -1,3 +1,4 @@
+import 'package:embed_shared/ui/widgets/inline_error.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -117,10 +118,7 @@ class _SessionNoteFormState extends ConsumerState<SessionNoteForm> {
               if (typed.repeatedLabels)
                 Padding(
                   padding: const EdgeInsets.only(top: 8),
-                  child: Text(
-                    l10n.notesRepeatedLabels,
-                    style: text.bodyMedium?.copyWith(color: AppColors.danger),
-                  ),
+                  child: InlineError(l10n.notesRepeatedLabels),
                 ),
               const SizedBox(height: 14),
               SaveRow(

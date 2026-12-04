@@ -29,6 +29,13 @@ class ReportsApiGateway implements ReportsGateway {
     ReportBlock.cash => dto.ReportBlock.CASH,
   };
 
+  static dto.ReportSpan _span(ReportSpan span) => switch (span) {
+    ReportSpan.day => dto.ReportSpan.DAY,
+    ReportSpan.week => dto.ReportSpan.WEEK,
+    ReportSpan.month => dto.ReportSpan.MONTH,
+    ReportSpan.range => dto.ReportSpan.RANGE,
+  };
+
   static ReportUnit _unit(dto.ReportUnit unit) => switch (unit) {
     dto.ReportUnit.MONEY => ReportUnit.money,
     dto.ReportUnit.COUNT => ReportUnit.count,
@@ -50,6 +57,7 @@ class ReportsApiGateway implements ReportsGateway {
         block: _block(query.block),
         from: Branch.dateText(query.from),
         to: Branch.dateText(query.to),
+        span: _span(query.span),
       ),
     );
     return Report(
@@ -63,6 +71,7 @@ class ReportsApiGateway implements ReportsGateway {
             unit: _unit(metric.unit),
             value: metric.value.toDouble(),
             previous: metric.previous.toDouble(),
+            headline: metric.headline,
           ),
       ],
       tables: [
@@ -86,6 +95,7 @@ class ReportsApiGateway implements ReportsGateway {
         block: _block(query.block),
         from: Branch.dateText(query.from),
         to: Branch.dateText(query.to),
+        span: _span(query.span),
       ),
     );
     final folder = await Directory.systemTemp.createTemp('embed-report-');

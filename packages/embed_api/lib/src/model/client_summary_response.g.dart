@@ -38,6 +38,14 @@ ClientSummaryResponse _$ClientSummaryResponseFromJson(
           .map((e) => ClientTagResponse.fromJson(e as Map<String, dynamic>))
           .toList(),
     ),
+    lastVisitAt: $checkedConvert(
+      'lastVisitAt',
+      (v) => v == null ? null : DateTime.parse(v as String),
+    ),
+    nextAppointmentAt: $checkedConvert(
+      'nextAppointmentAt',
+      (v) => v == null ? null : DateTime.parse(v as String),
+    ),
   );
   return val;
 });
@@ -53,6 +61,8 @@ Map<String, dynamic> _$ClientSummaryResponseToJson(
   'registrationLevel':
       _$ClientRegistrationLevelEnumMap[instance.registrationLevel]!,
   'tags': instance.tags.map((e) => e.toJson()).toList(),
+  'lastVisitAt': ?instance.lastVisitAt?.toIso8601String(),
+  'nextAppointmentAt': ?instance.nextAppointmentAt?.toIso8601String(),
 };
 
 const _$ClientRegistrationLevelEnumMap = {

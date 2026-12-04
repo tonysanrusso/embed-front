@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'cents.dart';
 import 'sale_content.dart';
+import 'sale_document.dart';
 
 /// Una línea de una venta: un servicio, un producto o un adelanto.
 class SaleLine {
@@ -50,6 +51,7 @@ class Sale {
     required this.id,
     this.number,
     required this.clientId,
+    this.clientName,
     required this.currency,
     required this.lines,
     required this.discount,
@@ -67,6 +69,7 @@ class Sale {
     this.voided = false,
     this.deposit = false,
     this.charged = 0,
+    this.documents = const [],
     this.notes,
   });
 
@@ -77,6 +80,9 @@ class Sale {
 
   /// De quién es; `null` en una venta de paso, sin ficha.
   final String? clientId;
+
+  /// Su nombre, si es de alguien.
+  final String? clientName;
   final String currency;
   final List<SaleLine> lines;
 
@@ -121,6 +127,9 @@ class Sale {
 
   /// Aún se está preparando: se le puede cambiar el contenido y cobrar.
   bool get open => !paid && !voided;
+
+  /// El comprobante que se pidió al cobrarla; vacío mientras no se cobra.
+  final List<ChargedDocument> documents;
 
   /// El vuelto que se dio, si se pagó con más efectivo del debido.
   final double changeGiven;

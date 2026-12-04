@@ -13,20 +13,17 @@ import '../domain/model/session_note.dart';
 import '../domain/model/session_note_field.dart';
 import '../domain/port/session_gateway.dart';
 
-/// Las notas y las fotos de la sesión, y el consentimiento en papel, contra la API de la app.
+/// Las notas y las fotos de la sesión contra la API de la app.
 class SessionApiGateway implements SessionGateway {
   const SessionApiGateway(this._client);
 
   // Códigos de error del back (tabla de app-api.yaml) que aquí se distinguen: la cita ya
-  // no existe, su servicio no admite eso como se veía o ya tiene su consentimiento; la
-  // clienta no autoriza fotos; es menor y falta quien firma con ella, y el centro
-  // suspendido.
+  // no existe o su servicio no admite eso como se veía; la clienta no autoriza fotos, y el
+  // centro suspendido.
   static const _reasons = {
     'ERR-APT-404': AgendaFailureReason.outdated,
     'ERR-CLN-4221': AgendaFailureReason.outdated,
-    'ERR-CLN-409': AgendaFailureReason.outdated,
     'ERR-CLN-4228': AgendaFailureReason.photosNotAuthorized,
-    'ERR-CLN-4224': AgendaFailureReason.guardianRequired,
     'ERR-CTR-4031': AgendaFailureReason.centerSuspended,
   };
 
@@ -109,32 +106,6 @@ class SessionApiGateway implements SessionGateway {
             PhotoMoment.after => dto.PhotoMoment.AFTER,
           },
           content: base64Encode(photo),
-        ),
-      ),
-    );
-  });
-
-  @override
-  Future<void> registerPaperConsent(
-    String appointmentId,
-    String lineId, {
-    required Uint8List photo,
-    String? guardianName,
-    String? guardianDocument,
-  }) => _guarded(() async {
-    await _client.send(
-      (api) => api.getAppClinicalApi().registerPaperConsent(
-        id: appointmentId,
-        lineId: lineId,
-        paperConsentRequest: dto.PaperConsentRequest(
-          photo: base64Encode(photo),
-          // En papel la firma de quien acompaña a una menor va en el propio documento.
-          guardian: guardianName == null || guardianDocument == null
-              ? null
-              : dto.GuardianSignature(
-                  name: guardianName,
-                  document: guardianDocument,
-                ),
         ),
       ),
     );

@@ -17,6 +17,7 @@ class ClientPhotosView extends ConsumerWidget {
   const ClientPhotosView({
     required this.clientId,
     required this.onOpen,
+    required this.onOpenVisit,
     super.key,
   });
 
@@ -24,6 +25,9 @@ class ClientPhotosView extends ConsumerWidget {
 
   /// Abre esa foto a pantalla completa.
   final ValueChanged<String> onOpen;
+
+  /// Abre el detalle de la cita de la que son esas fotos.
+  final ValueChanged<String> onOpenVisit;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -67,18 +71,28 @@ class ClientPhotosView extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    // Con su hora: en un mismo día puede haber más de una visita.
-                    '${DateFormat.yMMMMd(locale).format(visit.day)} · '
-                    '${clockText(visit.day.hour * 60 + visit.day.minute)}',
-                    style: text.titleMedium,
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          // Con su hora: en un mismo día puede haber más de una visita.
+                          '${DateFormat.yMMMMd(locale).format(visit.day)} · '
+                          '${clockText(visit.day.hour * 60 + visit.day.minute)}',
+                          style: text.titleMedium,
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: () => onOpenVisit(visit.appointmentId),
+                        child: Text(l10n.visitGoTo),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 4),
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Expanded(
-                        child: _Moment(
+                        child: PhotoMomentStrip(
                           label: l10n.photosBefore,
                           photos: visit.before,
                           onOpen: onOpen,
@@ -86,7 +100,7 @@ class ClientPhotosView extends ConsumerWidget {
                       ),
                       const SizedBox(width: 20),
                       Expanded(
-                        child: _Moment(
+                        child: PhotoMomentStrip(
                           label: l10n.photosAfter,
                           photos: visit.after,
                           onOpen: onOpen,
@@ -104,11 +118,12 @@ class ClientPhotosView extends ConsumerWidget {
 }
 
 /// Las fotos de un momento de la visita, o que no se hicieron.
-class _Moment extends StatelessWidget {
-  const _Moment({
+class PhotoMomentStrip extends StatelessWidget {
+  const PhotoMomentStrip({
     required this.label,
     required this.photos,
     required this.onOpen,
+    super.key,
   });
 
   final String label;

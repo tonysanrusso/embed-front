@@ -1,3 +1,4 @@
+import 'package:embed_shared/ui/widgets/inline_error.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:embed_shared/ui/app_colors.dart';
@@ -294,11 +295,7 @@ class SalePaymentSection extends StatelessWidget {
         ],
         const SizedBox(height: 14),
       ],
-      if (rest <= 0)
-        Text(
-          l10n.saleSplitOver,
-          style: text.bodyMedium?.copyWith(color: AppColors.danger),
-        ),
+      if (rest <= 0) InlineError(l10n.saleSplitOver),
     ];
   }
 

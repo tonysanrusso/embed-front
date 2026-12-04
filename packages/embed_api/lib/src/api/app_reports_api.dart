@@ -13,6 +13,7 @@ import 'dart:typed_data';
 import 'package:embed_api/src/model/problem_detail.dart';
 import 'package:embed_api/src/model/report_block.dart';
 import 'package:embed_api/src/model/report_response.dart';
+import 'package:embed_api/src/model/report_span.dart';
 
 class AppReportsApi {
 
@@ -27,6 +28,7 @@ class AppReportsApi {
   /// * [block] - Bloque de informes
   /// * [from] - Primer dia del periodo, en la hora local de la sede. Sin el, hoy.
   /// * [to] - Ultimo dia del periodo, incluido. Sin el, el mismo que `from`. Un periodo no pasa de un ano.
+  /// * [span] - Que clase de periodo es, que decide con cual se compara. Sin el, `RANGE`. Si las fechas no son las de un dia, las de una semana o las de un mes, 422. 
   /// * [inactiveDays] - Solo en `CLIENTS`. Dias sin visita a partir de los cuales una clienta sale en la lista.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
@@ -41,6 +43,7 @@ class AppReportsApi {
     required ReportBlock block,
     String? from,
     String? to,
+    ReportSpan? span,
     int? inactiveDays = 90,
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
@@ -72,6 +75,7 @@ class AppReportsApi {
     final _queryParameters = <String, dynamic>{
       if (from != null) r'from': from,
       if (to != null) r'to': to,
+      if (span != null) r'span': span,
       if (inactiveDays != null) r'inactiveDays': inactiveDays,
     };
 
@@ -113,12 +117,13 @@ _responseData = rawData == null ? null : rawData as Uint8List;
   }
 
   /// Informe de un bloque en un periodo
-  /// - &#x60;SALES&#x60;: facturacion bruta (lo cobrado en el periodo), lo devuelto en el periodo   (devoluciones parciales y anulaciones, que son las notas de credito) y facturacion   neta, con su base e impuesto netos; bruto de servicios y de productos; ticket medio;   descuentos; adelantos cobrados, devueltos y retenidos; comprobantes emitidos y ventas   pendientes de comprobante; por metodo de pago, categoria y servicio. - &#x60;PROFESSIONALS&#x60;: facturacion generada, servicios, ticket medio y ocupacion (horas   con cita respecto a horas de turno), por profesional. - &#x60;AGENDA&#x60;: citas realizadas, canceladas a tiempo, canceladas tarde y faltas, con sus   porcentajes; ocupacion de cabinas y de equipos respecto a las horas de apertura. - &#x60;CLIENTS&#x60;: nuevas y recurrentes; ventas a clientas de paso; clientas sin visita desde   hace mas de &#x60;inactiveDays&#x60; dias y sin cita por delante. - &#x60;COMPLIANCE&#x60;: pasos omitidos con su motivo, firmas en papel y notas de sesion   pendientes, por profesional; accesos a fichas clinicas por empleado. - &#x60;CASH&#x60;: historial de cierres, con diferencias y responsable. 
+  /// - &#x60;SALES&#x60;: facturacion bruta (lo cobrado en el periodo), lo devuelto en el periodo   (devoluciones parciales y anulaciones, que son las notas de credito) y facturacion   neta, con su base e impuesto netos; bruto de servicios y de productos; ticket medio;   descuentos; adelantos cobrados, devueltos y retenidos; comprobantes emitidos y ventas   pendientes de comprobante; por metodo de pago, categoria y servicio. - &#x60;PROFESSIONALS&#x60;: facturacion generada, servicios, ticket medio y ocupacion (horas   con cita respecto a horas de turno), por profesional. - &#x60;AGENDA&#x60;: citas realizadas, canceladas a tiempo, canceladas tarde y faltas, con sus   porcentajes; ocupacion de cabinas y de equipos respecto a las horas de apertura. - &#x60;CLIENTS&#x60;: nuevas y recurrentes; ventas a clientas de paso; clientas sin visita desde   hace mas de &#x60;inactiveDays&#x60; dias y sin cita por delante. - &#x60;COMPLIANCE&#x60;: pasos omitidos con su motivo y notas de sesion pendientes, por   profesional; accesos a fichas clinicas por empleado. - &#x60;CASH&#x60;: historial de cierres, con diferencias y responsable. 
   ///
   /// Parameters:
   /// * [block] - Bloque de informes
   /// * [from] - Primer dia del periodo, en la hora local de la sede. Sin el, hoy.
   /// * [to] - Ultimo dia del periodo, incluido. Sin el, el mismo que `from`. Un periodo no pasa de un ano.
+  /// * [span] - Que clase de periodo es, que decide con cual se compara. Sin el, `RANGE`. Si las fechas no son las de un dia, las de una semana o las de un mes, 422. 
   /// * [inactiveDays] - Solo en `CLIENTS`. Dias sin visita a partir de los cuales una clienta sale en la lista.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
@@ -133,6 +138,7 @@ _responseData = rawData == null ? null : rawData as Uint8List;
     required ReportBlock block,
     String? from,
     String? to,
+    ReportSpan? span,
     int? inactiveDays = 90,
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
@@ -163,6 +169,7 @@ _responseData = rawData == null ? null : rawData as Uint8List;
     final _queryParameters = <String, dynamic>{
       if (from != null) r'from': from,
       if (to != null) r'to': to,
+      if (span != null) r'span': span,
       if (inactiveDays != null) r'inactiveDays': inactiveDays,
     };
 

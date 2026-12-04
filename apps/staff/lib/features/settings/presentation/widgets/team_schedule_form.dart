@@ -1,3 +1,4 @@
+import 'package:embed_shared/ui/widgets/inline_error.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -241,10 +242,7 @@ class _TeamScheduleFormState extends ConsumerState<TeamScheduleForm> {
           ],
           if (!typed.valid) ...[
             const SizedBox(height: 8),
-            Text(
-              l10n.teamScheduleNoDays,
-              style: text.bodySmall?.copyWith(color: AppColors.danger),
-            ),
+            InlineError(l10n.teamScheduleNoDays, small: true),
           ],
         ],
         if (failure != null) ...[

@@ -1,7 +1,6 @@
 import 'package:embed_api/embed_api.dart' as dto;
 import 'package:embed_staff/features/agenda/data/agenda_day_assembler.dart';
 import 'package:embed_staff/features/agenda/domain/model/agenda_entry_state.dart';
-import 'package:embed_staff/features/agenda/domain/model/appointment_status.dart';
 import 'package:embed_staff/features/agenda/domain/model/day_opening.dart';
 import 'package:embed_staff/features/agenda/domain/model/agenda_day.dart';
 import 'package:embed_staff/features/agenda/domain/model/minute_span.dart';
@@ -422,7 +421,7 @@ void main() {
       const MinuteSpan(10 * 60 + 30, 10 * 60 + 40),
     ]);
 
-    // Vino y no se le hizo nada: la visita lo dice, y el servicio también.
+    // Vino y no se le hizo nada: ya no se pinta en la agenda; su sitio es la ficha.
     final nothing = assembler.assemble(
       professionals: [
         dto.ProfessionalResponse.fromJson({
@@ -457,12 +456,8 @@ void main() {
       }),
       awaitingConsent: const {},
     );
-    expect(nothing.appointments.single.visit, VisitStatus.notPerformed);
-    expect(nothing.appointments.single.canCharge, isFalse);
-    expect(
-      nothing.columns.single.entries.single.state,
-      AgendaEntryState.notPerformed,
-    );
+    expect(nothing.appointments, isEmpty);
+    expect(nothing.columns.expand((column) => column.entries), isEmpty);
 
     // Terminado tarde, ocupa lo previsto; terminado antes de su hora, se queda en ella
     // sin ocupar nada.

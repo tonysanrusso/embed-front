@@ -1,3 +1,4 @@
+import 'package:embed_shared/ui/widgets/nudge.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -138,15 +139,17 @@ class _BusinessFormState extends ConsumerState<_BusinessForm> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        TextField(
-          controller: _tradeName,
-          onChanged: (_) => _touch(() {}),
-          maxLength: 200,
-          textCapitalization: TextCapitalization.words,
-          decoration: InputDecoration(
-            labelText: l10n.businessTradeName,
-            counterText: '',
-            errorText: typed.valid ? null : l10n.businessTradeNameRequired,
+        FieldNudge(
+          child: TextField(
+            controller: _tradeName,
+            onChanged: (_) => _touch(() {}),
+            maxLength: 200,
+            textCapitalization: TextCapitalization.words,
+            decoration: InputDecoration(
+              labelText: l10n.businessTradeName,
+              counterText: '',
+              errorText: typed.valid ? null : l10n.businessTradeNameRequired,
+            ),
           ),
         ),
         const SizedBox(height: 14),
@@ -363,18 +366,20 @@ class _ContactFormState extends ConsumerState<_ContactForm> {
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: TextField(
-                controller: _whatsapp,
-                onChanged: (_) => _touch(),
-                maxLength: 30,
-                keyboardType: TextInputType.phone,
-                decoration: InputDecoration(
-                  labelText: l10n.businessWhatsapp,
-                  helperText: l10n.businessWhatsappHint,
-                  errorText: typed.whatsappValid
-                      ? null
-                      : l10n.businessWhatsappInvalid,
-                  counterText: '',
+              child: FieldNudge(
+                child: TextField(
+                  controller: _whatsapp,
+                  onChanged: (_) => _touch(),
+                  maxLength: 30,
+                  keyboardType: TextInputType.phone,
+                  decoration: InputDecoration(
+                    labelText: l10n.businessWhatsapp,
+                    helperText: l10n.businessWhatsappHint,
+                    errorText: typed.whatsappValid
+                        ? null
+                        : l10n.businessWhatsappInvalid,
+                    counterText: '',
+                  ),
                 ),
               ),
             ),

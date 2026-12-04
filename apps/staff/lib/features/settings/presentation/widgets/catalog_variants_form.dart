@@ -1,3 +1,4 @@
+import 'package:embed_shared/ui/widgets/nudge.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -139,36 +140,42 @@ class _CatalogVariantsFormState extends ConsumerState<CatalogVariantsForm> {
             if (!phased) ...[
               const SizedBox(width: 12),
               Expanded(
-                child: TextField(
-                  controller: _minutes,
-                  onChanged: (_) => setState(() => _failure = null),
-                  keyboardType: TextInputType.number,
-                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                  maxLength: 4,
-                  decoration: InputDecoration(
-                    labelText: l10n.catalogDuration,
-                    helperText: l10n.catalogVariantSameDuration,
-                    counterText: '',
-                    errorText:
-                        minutesBad || (minutes.isNotEmpty && !typed.valid)
-                        ? l10n.catalogDurationInvalid
-                        : null,
+                child: FieldNudge(
+                  child: TextField(
+                    controller: _minutes,
+                    onChanged: (_) => setState(() => _failure = null),
+                    keyboardType: TextInputType.number,
+                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                    maxLength: 4,
+                    decoration: InputDecoration(
+                      labelText: l10n.catalogDuration,
+                      helperText: l10n.catalogVariantSameDuration,
+                      counterText: '',
+                      errorText:
+                          minutesBad || (minutes.isNotEmpty && !typed.valid)
+                          ? l10n.catalogDurationInvalid
+                          : null,
+                    ),
                   ),
                 ),
               ),
             ],
             const SizedBox(width: 12),
             Expanded(
-              child: TextField(
-                controller: _price,
-                onChanged: (_) => setState(() => _failure = null),
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
-                decoration: InputDecoration(
-                  labelText: l10n.catalogPrice(currencySymbol(widget.currency)),
-                  helperText: l10n.catalogVariantSamePrice,
-                  errorText: priceBad ? l10n.catalogPriceInvalid : null,
+              child: FieldNudge(
+                child: TextField(
+                  controller: _price,
+                  onChanged: (_) => setState(() => _failure = null),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  decoration: InputDecoration(
+                    labelText: l10n.catalogPrice(
+                      currencySymbol(widget.currency),
+                    ),
+                    helperText: l10n.catalogVariantSamePrice,
+                    errorText: priceBad ? l10n.catalogPriceInvalid : null,
+                  ),
                 ),
               ),
             ),

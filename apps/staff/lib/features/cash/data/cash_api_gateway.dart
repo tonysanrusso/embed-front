@@ -301,12 +301,14 @@ class CashApiGateway implements CashGateway {
   });
 
   @override
-  Future<void> assignClient(String saleId, String clientId) => _guarded(
+  Future<void> assignClient(String saleId, String? clientId) => _guarded(
     () => _client.send(
-      (api) => api.getAppSaleFollowUpApi().assignSaleClient(
-        id: saleId,
-        saleClientRequest: dto.SaleClientRequest(clientId: clientId),
-      ),
+      (api) => clientId == null
+          ? api.getAppSaleFollowUpApi().removeSaleClient(id: saleId)
+          : api.getAppSaleFollowUpApi().assignSaleClient(
+              id: saleId,
+              saleClientRequest: dto.SaleClientRequest(clientId: clientId),
+            ),
     ),
   );
 
@@ -492,15 +494,7 @@ class CashApiGateway implements CashGateway {
           total: document.total.toDouble(),
           // Un comprobante guardado siempre dice cuándo nació.
           createdAt: branch.wallClock(document.createdAt ?? DateTime.now()),
-          buyer:
-              document.buyerName == null && document.buyerDocumentNumber == null
-              ? null
-              : Buyer(
-                  documentType: document.buyerDocumentType,
-                  documentNumber: document.buyerDocumentNumber ?? '',
-                  name: document.buyerName ?? '',
-                  address: document.buyerAddress ?? '',
-                ),
+          buyer: _buyerOf(document),
         ),
     ];
   });
@@ -766,10 +760,22 @@ class CashApiGateway implements CashGateway {
     );
   }
 
+  /// A nombre de quién va un comprobante; `null` si no se pusieron sus datos.
+  static Buyer? _buyerOf(dto.FiscalDocumentResponse document) =>
+      document.buyerName == null && document.buyerDocumentNumber == null
+      ? null
+      : Buyer(
+          documentType: document.buyerDocumentType,
+          documentNumber: document.buyerDocumentNumber ?? '',
+          name: document.buyerName ?? '',
+          address: document.buyerAddress ?? '',
+        );
+
   static Sale _sale(dto.SaleResponse sale) => Sale(
     id: sale.id,
     number: sale.number,
     clientId: sale.client?.id,
+    clientName: sale.client?.fullName,
     currency: sale.currency,
     lines: [
       for (final line in sale.lines)
@@ -793,6 +799,18 @@ class CashApiGateway implements CashGateway {
     },
     discountTotal: sale.discountTotal.toDouble(),
     needsApproval: sale.needsApproval,
+    // Las notas de crédito que la anulan no son lo que se pidió al cobrar.
+    documents: [
+      for (final document in sale.documents)
+        if (document.creditedDocumentId == null)
+          ChargedDocument(
+            typeName: document.typeName,
+            buyer: _buyerOf(document),
+            number: document.series == null || document.number == null
+                ? null
+                : '${document.series}-${document.number}',
+          ),
+    ],
     notes: sale.notes,
     taxBase: sale.taxBase.toDouble(),
     taxAmount: sale.taxAmount.toDouble(),

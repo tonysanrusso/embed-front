@@ -13,7 +13,7 @@ Frontal de embed, en Flutter. Son dos aplicaciones:
 - El contrato de `embed-back` es la fuente de verdad: el cliente de la API se **genera** a
   partir de él y nunca se escribe a mano.
 
-> **Estado:** hechos el acceso y la vista del día de la agenda.
+> **Estado:** hechos el acceso y las vistas del día y de la semana de la agenda.
 >
 > - **Acceso:** comprobar al abrirse que la versión de la app sigue admitida, vincular el
 >   dispositivo con la cuenta de una administradora, entrar con
@@ -226,6 +226,17 @@ sigue siendo cosa de recepción.
   elige otra por ella. En otro día esa hora ya no se busca. Las etiquetas de la clienta
   salen al buscarla.
 
+### El paso dos, cómo se ve
+
+A la izquierda, lo que se hace y cuándo: cada servicio en su fila (`LineCard`), con las
+iniciales de quien lo hace delante, lo que cuesta, y «Cambiar» y quitar discretos; debajo,
+el día y sus horas libres en una sola pieza. Sin servicios todavía, en su sitio va qué toca
+y el botón que lo hace. A la derecha, el resumen (`BookingSummary`): lo que la cita es —su
+día, su hora en grande, sus servicios con quién y el total— va junto en una pieza oscura
+que se lee como un resguardo, la única de la pantalla; lo que se le puede añadir (la nota,
+repetirla) queda debajo, y abajo del todo el botón que la reserva. Es igual en «Nueva cita»
+y en «Atender ahora».
+
 ### Con quién, también en el resumen
 
 El resumen de la derecha dice con quién es cada servicio («con Marta Díaz»), también cuando
@@ -360,6 +371,32 @@ Al reservar o cambiar una cita en un día en que el centro no abre se dice eso, 
 motivo (`BookingOffer.closed`, `noSlotsText`), en vez de «la cita no cabe a ninguna hora», y
 no se ofrece la lista de espera para ese día.
 
+### La semana
+
+En la barra de la agenda se elige **Día** o **Semana** (`Segments`, común con Informes).
+La semana es la del día que se ve, de lunes a domingo, y es **de una profesional**: con
+varias se elige cuál en una fila encima de la rejilla (de entrada, la de quien mira si
+atiende; si no, la primera), y con una sola no hay nada que elegir. Es la misma rejilla del
+día con una columna por día (`WeekGrid`): las dos comparten sus piezas
+(`grid_parts.dart`: `ScheduleColumn`, `HourGutter`) y las mismas tarjetas de cita, que
+deciden cuántas líneas enseñan por lo que miden y no por lo que duran (la rejilla de la
+semana es más apretada). La cabecera de cada día dice cuántos servicios tiene, «Sin turno»
+si esa profesional no trabaja o «Cerrado» si el centro no abre; hoy va señalado.
+
+- Tocar una **cita** abre su detalle sobre la semana: su día pasa a ser el que se ve, y al
+  cerrarlo se sigue en la semana.
+- Tocar la **cabecera** de un día lleva a verlo entero.
+- Tocar un **rato libre** hace lo mismo que en el día (reservar, o elegir entre reservar y
+  bloquear), para ese día y esa hora. Donde no tiene turno no hay rato que dar.
+- Las flechas van de semana en semana, y «Hoy» vuelve a la de hoy.
+
+La semana se trae **de una vez** (`AgendaGateway.loadWeek`): las mismas consultas que un
+día, pero de lunes a domingo, y `AgendaWeekAssembler` reparte cada cosa en su día (una
+cita, en el que empieza según el reloj de la sede; un bloqueo, en cada día que toca).
+Siete veces las de un día serían medio centenar de peticiones. Se guarda en
+`agendaWeekProvider`, que el controlador da por caducado cada vez que una cita cambia, aquí
+o en otra tablet. Modelo: `AgendaWeek`.
+
 ## Detalle de la cita
 
 A una cita de un día que aún no ha llegado no se le ofrece «Ha llegado» ni «No se ha
@@ -468,13 +505,6 @@ la cita, la app no ofrece hacerlas y el back las rechaza: que no haya dicho que 
 un sí. Si dice que no, sus pasos de fotos se omiten solos. Si el centro omite la pregunta,
 queda su motivo y quién lo hizo, y las fotos se pueden hacer.
 
-### Consentimiento en papel
-
-«Firmado en papel» está para cualquiera que atienda la cita, sin permiso clínico: se
-fotografía el documento firmado y esa foto queda como el consentimiento del servicio,
-registrado como firma en papel. Si la clienta es menor, el back lo dice al guardarlo y la
-app pregunta quién ha firmado con ella, sin repetir la foto.
-
 ### El visor de PDF
 
 Los PDF se pintan con el paquete `pdfx`, que usa el motor del propio dispositivo
@@ -513,8 +543,8 @@ admite —**la llegada, y el inicio y el fin de un servicio**— no se pierde:
   con el motivo que da el servidor.
 
 Lo demás (reservar, mover, cancelar, cobrar, firmar, abrir fichas) dice que no hay conexión.
-Quedan fuera, y están en «Pendiente»: la firma en papel sin conexión, guardar la agenda del
-día para abrir la app sin red, y entrar con el PIN sin red.
+Quedan fuera, y están en «Pendiente»: guardar la agenda del día para abrir la app sin red, y
+entrar con el PIN sin red.
 
 ## Mi día
 
@@ -522,6 +552,14 @@ Es lo primero que ve una profesional al entrar (`MyDayScreen`, en `features/agen
 sus servicios de hoy por hora, cada uno con cómo va —aún no ha llegado, en recepción porque
 le falta algo, lista para pasar, en curso, finalizada—, arriba el que le toca ahora y, a un
 lado, lo que dejó **por escribir** al finalizar (notas o fotos de después), a un toque.
+
+Lo que le toca **ahora** (en curso o lista para pasar) va en una tarjeta oscura, la única
+de la pantalla: se ve antes que nada. Si ahora no le toca nada, en su sitio va lo que viene
+**a continuación** (`MyDay.next`: quien ya espera en recepción o, si no, la primera que
+falta por llegar), más ligera porque todavía no pide nada. El día entero es una sola pieza
+con su línea: el punto de cada servicio dice lo mismo que su etiqueta (lleno si se hizo o
+está en marcha, hueco si aún no ha empezado). Arriba a la derecha, cuántos lleva hechos
+(`MyDay.performed`). Un día sin citas lo dice con calma, no con una pantalla en blanco.
 
 No hace nada por su cuenta: cada servicio abre el mismo detalle de la cita que la agenda, y
 lo pendiente abre el cierre de su sesión. Se compone de la agenda de hoy y de los pasos de
@@ -544,11 +582,29 @@ atienda— empieza por la agenda.
 - **Buscar:** por un trozo del nombre, del teléfono o del documento; se pregunta al servidor
   cuando se deja de escribir, no por cada letra. Sin texto salen todas, por nombre, en
   tramos («Ver más»). «Faltan datos» marca las fichas sin documento o fecha de nacimiento.
-- **Sus citas** (`ClientVisitsBlock`, `listClientVisits`): en el resumen de la ficha, las
-  veces que ha venido y la última, lo que tiene por delante —lo más cercano primero— y sus
+  Cada fila dice su próxima cita o, si no tiene, su última visita (o que aún no ha
+  venido), que la búsqueda trae del servidor: así se distingue a dos que se llaman igual.
+  Los teléfonos de Perú se leen en grupos de tres (`phoneText`: «+51 987 654 321»).
+- **Sus citas** (`ClientVisitsBlock`, `listClientVisits`): en el resumen de la ficha, lo
+  que tiene por delante —lo más cercano primero— y sus
   citas anteriores, con las canceladas y las faltas dichas y apagadas. Cada cita trae del
   servidor el nombre de sus servicios y de quien los hace. De entrada tres anteriores;
   «Ver más» trae más. Lo ve todo el personal y solo se lee: una cita se cambia en la agenda.
+- **El detalle de una cita** (`ClientVisitView`): tocar una cita de la ficha la abre con
+  todo lo de ese día junto, que es como se piensa una visita. De cada servicio, quién lo
+  hizo y si se realizó, el consentimiento que firmó (con «Ver»), lo que respondió a las
+  preguntas del tratamiento, la nota de la sesión y sus fotos de antes y de después; de la
+  cita, qué pasó con su cuestionario de salud (lo rellenó entero, confirmó que nada había
+  cambiado, o no se le pidió) y su cobro: cada venta y su adelanto, con su ticket, cómo
+  se pagó, quién cobró y su comprobante. Se llega desde el historial y desde lo que está
+  por delante, desde cada grupo de «Fotos» y desde cada documento firmado («Ir a la
+  cita»). Cada cual ve lo suyo: lo clínico, quien puede leer la ficha clínica; lo firmado,
+  quien tiene permiso clínico; el cobro, quien lleva la caja. La cita se pide sola
+  (`getClientVisit`) y su cobro también (`listAppointmentSales`); lo clínico sale de la
+  ficha clínica ya pedida, que trae lo respondido en cada cita (`visitAnswers`), para no
+  dejar un acceso más en el registro por cada cita que se abre. Las pestañas quedan como
+  vistas de conjunto: «Ficha clínica», el estado de hoy; «Fotos», la evolución entre
+  sesiones; «Documentos», todo lo firmado.
 - **Dar de alta y rectificar sus datos** (recepción y administradoras, que es a quien el
   back se lo permite): con el nombre y el teléfono basta; el documento, cuyo tipo se elige
   entre los del país del centro, y la fecha de nacimiento se piden cuando un servicio los
@@ -562,11 +618,16 @@ atienda— empieza por la agenda.
   se desliza hasta el primero y deja el cursor en él: con el teclado en pantalla su aviso
   puede haber quedado fuera de la vista. Por eso el formulario se monta entero
   (`SingleChildScrollView`) y no como una lista que solo monta lo visible.
-- **La ficha:** a la izquierda quién es y cómo contactarla (con
-  sus etiquetas y la nota interna); a la derecha, lo que conviene saber antes de atenderla:
-  sus alertas, sus faltas —y si por ellas su próxima cita pide adelanto— y lo que ha
-  respondido a cada autorización. Cada bloque se pide por separado: si uno falla, los demás
-  se siguen viendo.
+- **La ficha:** a la izquierda quién es (sus iniciales, su nombre, desde cuándo y sus
+  etiquetas), **«Nueva cita»**, que abre la reserva ya con ella (quien puede reservar), y
+  «Editar»; sus **alertas, a la vista en todas las pestañas**, porque es lo que hay que
+  saber antes de atenderla; cómo contactarla, con su edad junto a su nacimiento, y la nota
+  interna. A la derecha, el resumen empieza con unas cifras de un vistazo (visitas, última
+  visita, próxima cita, saldo a favor para quien lleva la caja, y faltas, en rojo si las
+  hay) y sigue con sus citas, sus faltas —y si por ellas su próxima cita pide adelanto—, su
+  saldo y lo que ha respondido a cada autorización. Las fechas se escriben igual en toda la
+  ficha («3 nov 2025»). Cada bloque se pide por separado: si uno falla, los demás se
+  siguen viendo.
 - **Las alertas** las lee quien tiene permiso clínico, y leerlas queda registrado como
   acceso a su ficha. Los demás solo saben que las hay.
 - **El saldo a favor** lo ve quien lleva la caja (recepción y administradoras), en la
@@ -586,7 +647,8 @@ atienda— empieza por la agenda.
   clientas, al buscarla para darle cita y en el detalle de su cita. `ClientTag` lleva `color` y
   `active`; `tags()` trae todas y el formulario se queda con las que se ofrecen. Un
   nombre repetido (`ERR-CLI-409`), se ofrezca o no la otra, se dice.
-- **Mantenimiento y derechos** (solo administradoras), al final del resumen de la ficha
+- **Mantenimiento y derechos** (solo administradoras), aparte: se abre con su botón al
+  pie de la columna de sus datos, porque se usa poco y no debe estorbar el día a día
   (`ClientMaintenanceBlock`). **Exportar sus datos** pide el archivo
   (`requestClientExport`) y lleva a Ajustes › Copia de los datos, donde se guarda como
   cualquier copia: no hay una segunda pantalla de descargas. **Fusionar con una ficha
@@ -600,15 +662,16 @@ atienda— empieza por la agenda.
   clínico. La ficha clínica se pide una sola vez para todas las pestañas, porque cada
   consulta queda en el registro de accesos. Enseña su cuestionario de salud (si está
   vigente y hasta cuándo, y lo que respondió, con lo que avisa destacado), las notas de sus
-  sesiones, lo que ha firmado (qué, cuándo, en la tablet o en papel, y con quién si era
-  menor) y sus pruebas de alergia. Ahí mismo se anotan alertas (una alergia o una
-  contraindicación) y pruebas de alergia; una alerta anotada a mano se puede retirar, con
-  confirmación: deja de avisar pero no se borra. Las que salen de su cuestionario no se
-  retiran, porque son sus respuestas. Cada documento firmado se abre con «Ver», a pantalla
-  completa: su PDF si se firmó en la tablet, o la foto del papel. Se descarga al abrirlo
-  (cada descarga queda registrada) y no se guarda en la tablet. Las fotos salen por visita, con las de antes y las de
-  después una al lado de la otra; tocar una la abre a pantalla completa. Se piden al verlas
-  y no se guardan en la tablet.
+  sesiones, lo que ha firmado (qué, cuándo y con quién si era menor) y sus pruebas de
+  alergia. Ahí mismo se anotan alertas (una alergia o una contraindicación) y pruebas de
+  alergia; una alerta anotada a mano se puede retirar, con confirmación: deja de avisar
+  pero no se borra. Las que salen de su cuestionario no se retiran, porque son sus
+  respuestas. Cada documento firmado se abre con «Ver», a pantalla completa: su PDF. Se
+  descarga al abrirlo (cada descarga queda registrada) y no se guarda en la tablet. Un
+  consentimiento cuyo servicio aún no ha empezado, o no llegó a hacerse, lleva «Sin
+  cerrar» y se lee igual: el PDF lo dice y no lleva la confirmación de la profesional. Las
+  fotos salen por visita, con las de antes y las de después una al lado de la otra; tocar
+  una la abre a pantalla completa. Se piden al verlas y no se guardan en la tablet.
 
 Todos los momentos de la ficha (un alta, una firma, una foto) se leen en la hora de la
 sede, no en la de la tablet.
@@ -681,9 +744,15 @@ de su descuento.
   pagar (`Sale.creditFits`); usándolo, «Cambiar» parte de lo ya puesto y «No usarlo» lo
   suelta.
 - **Venta rápida:** en la Caja, abre una venta sin cita ni ficha, que nace vacía. Con ella
-  vacía no se puede cobrar. El cobro es el mismo que el de una cita; salir sin cobrar la
-  descarta. `SaleOrigin` dice de dónde sale la venta que se cobra (de una cita o una
-  venta rápida) y es la clave de `saleProvider`.
+  vacía no se puede cobrar, así que abre ya con la lista de productos. Si el centro no
+  tiene ninguno dado de alta, el botón no se puede pulsar y dice dónde darlos de alta. El
+  cobro es el mismo que el de una cita; salir sin cobrar la descarta. Arriba dice de
+  quién es: «De paso» o una clienta, que se elige, se cambia o se quita mientras se
+  prepara; cobrada, solo se le pone a alguien si era de paso. `SaleOrigin` dice de dónde
+  sale la venta que se cobra (de una cita o una venta rápida) y es la clave de
+  `saleProvider`.
+- **Cobrado:** dice el vuelto, el comprobante que se pidió (a nombre de quién, y su
+  número o «Sin número» con dónde anotarlo) y deja ver o enviar el ticket.
 - **Adelanto:** una cita que espera su adelanto tiene «Cobrar el adelanto» en su detalle.
   Es el mismo cobro, sin productos, descuento ni saldo a favor (`SaleOrigin.deposit`).
 - **El adelanto de una cita cancelada:** al cancelar una cita que lo tenía pagado, o si la
@@ -744,7 +813,9 @@ de su descuento.
   los últimos treinta días, de la más reciente a la más antigua, cada una con cómo cuadró
   (justo, o cuánto sobró o faltó). La elegida enseña su fondo, lo que debía haber y lo que
   se contó, lo cobrado con cada método, sus entradas y salidas y el paso a sus ventas.
-  Una caja que sigue abierta desde otro día lo dice, en la Caja y en sus movimientos.
+  Una caja que sigue abierta desde otro día lo dice, en la Caja y en sus movimientos. La
+  que se cerró otro día distinto del que se abrió lo dice con sus dos fechas («Del dom, 29
+  nov a las 15:33 al lun, 30 nov a las 14:09»): solo con las horas no se entendería.
 - **Devolver una parte:** solo una administradora, desde la venta cobrada, cuando queda
   más de una línea sin devolver. Se devuelven líneas enteras (un producto que vuelve, un
   servicio que al final no se hizo), con su motivo y cómo vuelve el dinero. Cuánto vuelve
@@ -801,6 +872,34 @@ mismo tono. Las tarjetas de la agenda toman el fondo de su tono (`StatusTone.car
 lo que explica o avisa sigue siendo una frase o un `NoticeBanner`. Un estado se dice
 igual en todas partes («Falta el adelanto», «Confirmada», «No realizada», «Retirado»). El
 diseño está en el lienzo, página «Etiquetas de estado».
+
+## Lo que está mal, cómo se dice
+
+Lo que no está bien relleno o no se ha podido hacer no se dice solo poniéndolo en rojo: se
+hace notar con **un toque de atención** (`Nudge`, en `embed_shared`): lo que avisa se mueve
+un instante de lado a lado, cada vez menos, y se queda quieto. Es corto (420 ms), no
+parpadea ni rebota, y no se mueve si en el dispositivo se ha pedido menos movimiento. Hay
+tres formas de decirlo, las tres en `embed_shared/ui/widgets`, y ninguna pantalla pinta la
+suya:
+
+- **En un campo** (`FieldNudge`): envuelve al `TextField` y lo ve en su `errorText`, sin
+  que haya que decirle cuándo; avisa cuando el campo pasa a estar mal. Con `attempt` vuelve
+  a avisar aunque el error sea el mismo: es para cuando se insiste en seguir sin haberlo
+  arreglado («Dar de alta y continuar», «Guardar» en la ficha). Una prueba de arquitectura
+  comprueba que todo campo con `errorText` lo lleva.
+- **Junto a lo que afecta, cuando no es de un solo campo** (`InlineError`): «Tiene que
+  acabar después de empezar.», «Elige su categoría.».
+- **Un aviso en la pantalla** (`NoticeBanner`): entra con suavidad, con su icono, y si
+  corta el paso (`blocking`) da además el toque de atención; lo que solo avisa, no. Si
+  cambia lo que dice, vuelve a avisar.
+
+## El teclado
+
+Al tocar fuera del campo en el que se escribe, el campo suelta el foco y el teclado se va,
+en toda la app (`TapOutsideUnfocus`, en `embed_shared`, puesto una sola vez por encima de
+todas las pantallas). Pasar a otro campo no cuenta como «fuera», y lo que se toca —un
+botón, una fila— hace lo suyo igual. Sin ello, en una tablet el teclado se queda hasta que
+se cierra con su propia flecha.
 
 ## Cómo habla la app de la clientela
 
@@ -1078,8 +1177,13 @@ traducción de los fallos del servidor (`guardSettings`).
 
 - **Preparar el día** (`features/reminders`). Una sección de la barra, «Preparar», para
   quien lleva la agenda: lo que se hace antes de que la clienta llegue. Las citas por
-  llegar de un día (empieza en mañana; «Hoy» está a un toque, y con las flechas se va de
-  hoy a dos semanas), cada una con el recordatorio ya escrito con el texto de «Mensajes».
+  llegar de un día (empieza en mañana; arriba hay una tira con los quince días, de hoy a
+  dos semanas, cada uno a un toque), cada una con el recordatorio ya escrito con el texto
+  de «Mensajes». Debajo de la tira, cuatro cifras dicen cómo va el día —por llegar, sin
+  avisar, sin confirmar y por resolver— y cada una, al tocarla, deja a la vista solo sus
+  citas (`ReminderFilter`, `DayReminders.only`); al cambiar de día se vuelven a ver todas.
+  Un día sin citas lo dice con calma, y si algo falla al avisar o confirmar se dice en la
+  propia cita, que es donde se está mirando.
   Quien tiene varias citas ese día tiene una fila por cita, que cada una tiene lo suyo que
   preparar, y un solo mensaje, el mismo en todas, con la hora de cada una y los servicios
   de todas: al enviarlo desde una quedan avisadas todas (lo hace el servidor).
@@ -1095,7 +1199,7 @@ traducción de los fallos del servidor (`guardSettings`).
   «Completar ficha» si a un servicio le faltan sus datos, y «Cobrar adelanto» si la cita
   lo espera; los abre el armazón, con la ficha y el cobro de siempre. Une los
   recordatorios (`listReminders`) y la revisión del día (`getDayReview`). Modelo:
-  `Reminder`, `ReminderPending`, `DayReminders`; `RemindersGateway`, `RemindersDesk`,
+  `Reminder`, `ReminderPending`, `ReminderFilter`, `DayReminders`; `RemindersGateway`, `RemindersDesk`,
   `RemindersScreen`.
 
 - **Puesta en marcha.** El primer apartado de «El centro». No es un asistente con
@@ -1134,26 +1238,41 @@ traducción de los fallos del servidor (`guardSettings`).
   vez lo recupera. Modelo: `SkipStep`; `SkipReasonsGateway`, `SkipReasonsCard`.
 
 - **Catálogo.** Lo que el centro hace y lo que vende, en dos listas («Servicios» y
-  «Productos»), cada una por categorías. Tocar algo abre su ficha. De un **servicio** se
-  rellena lo esencial: nombre, categoría, precio, duración y **quién lo hace** (sin nadie
-  marcado no se puede reservar, y se avisa). Si la duración la ponen sus variantes puede
-  quedar vacía, y si va por fases no se pide. De un **producto**: nombre, categoría y
-  precio. «Ya no se ofrece» no borra nada y se puede deshacer. Las **categorías** se
-  añaden, se renombran y se quitan en la misma lista; una con servicios o productos en
-  uso no se puede quitar. Un servicio se guarda entero en el servidor, así que el
+  «Productos»). Cada **categoría** es una tarjeta con lo suyo dentro, cuántos se ofrecen
+  en ella y su fila «Añadir un servicio», que abre la ficha con esa categoría ya puesta;
+  arriba, «Nuevo servicio» es la acción de la pantalla. A partir de nueve
+  (`catalogSearchFrom`) sale un buscador que no distingue mayúsculas ni tildes
+  (`catalogNameMatches`); buscando solo se mira. Con el catálogo vacío no hay lista sino
+  por dónde empezar. Tocar algo abre su ficha, que lleva su nombre por título. De un
+  **servicio** se rellena lo esencial: nombre, categoría, precio, duración y **quién lo
+  hace** (sin nadie marcado no se puede reservar, y se avisa). Si la duración la ponen sus
+  variantes puede quedar vacía, y si va por fases no se pide. De un **producto**: nombre,
+  categoría y precio. «Retirar del catálogo» no borra nada y se deshace con «Volver a
+  ofrecer»; que está retirado se dice con una etiqueta junto al nombre, no en el botón.
+  Una categoría nueva se crea en la lista («Nueva categoría») o **en la propia ficha**
+  (`CatalogCategoryField`), sin tener que salir: por eso `addCategory` devuelve la que
+  crea. El lápiz de una categoría la deja cambiar de nombre y quitarla; con algo que se
+  ofrece dentro no se puede quitar, y se dice en vez de dejar un botón que falla (es la
+  misma regla del servidor, `Catalog.offeredIn`). Un servicio se guarda entero en el servidor, así que el
   adaptador vuelve a leerlo y reenvía tal cual lo que la ficha no toca (variantes, fases,
   precios por nivel, adelanto, requisitos, espacios y equipos): guardar lo esencial no
   pierde nada. Al cambiar el catálogo, el armazón hace que la caja vuelva a leer los
   productos. Modelo: `Catalog`, `ServiceRow`, `ServiceBasics`, `ServiceSheet`,
-  `ProductData`; `CatalogGateway` y `CatalogEditor`.
+  `ProductData`; `CatalogGateway` y `CatalogEditor`. Pantallas: `CatalogPane`,
+  `CatalogList`, `CatalogServiceSheet`.
 
-  Cuando el servicio ya existe, su ficha lleva dos tarjetas más. **Variantes** («Axilas»,
+  Cuando el servicio ya existe, debajo de lo esencial van sus otras seis partes
+  **plegadas**, cada una con lo que tiene puesto en una línea (`catalog_summary_text.dart`:
+  «Axilas · Piernas», «Por fases, 90 min · limpieza de 10 min», «30 % del precio»…), para
+  leer la ficha de un vistazo y abrir solo lo que se va a cambiar. Cada parte se guarda
+  por separado. Una parte cerrada sigue montada: conserva lo escrito y cuenta como cambio
+  sin guardar al salir. Las dos primeras: **Variantes** («Axilas»,
   «Piernas completas»): se añaden, se cambian y se quitan, y cada cambio se guarda al
   momento; la que no dice duración o precio hereda los del servicio, y si a alguna le
   falta la duración hay que ponerla en el servicio. Quitar una la retira, y añadirla otra
   vez la recupera con lo que tuviera. **Precio según quién lo hace**: otro precio para un
   nivel o para una persona de las que lo hacen; el de la persona manda sobre el de su
-  nivel, y vaciar el campo vuelve al del servicio. Cada tarjeta toca solo lo suyo: el
+  nivel, y vaciar el campo vuelve al del servicio. Cada parte toca solo lo suyo: el
   adaptador lee el servicio, cambia esa parte y lo reenvía entero (`_resend` y
   `_request` en `CatalogApiGateway`).
 
@@ -1225,10 +1344,20 @@ el archivo, no en la tablet: subido otra vez, las que ya están no se repiten. E
 ### Informes y accesos a fichas clínicas
 
 - **Informes** («Cómo va el centro»): ventas, profesionales, agenda, clientela,
-  cumplimiento y caja, de hoy, de la semana, del mes o del mes pasado. Cada cifra va junto
-  a la del periodo anterior de la misma duración. Las cifras, las tablas y sus títulos los
-  da el servidor; la app solo los escribe según su unidad. «Guardar en Excel» saca el mismo
-  informe para el contador.
+  cumplimiento y caja. El periodo es un **día**, una **semana** o un **mes**, y con las
+  flechas se va al anterior y se vuelve (así se llega a la semana pasada o a marzo); o unas
+  **fechas** sueltas, con su «Desde» y su «Hasta». El de hoy se mira hasta hoy: lo que
+  queda aún no ha pasado, y por eso no tiene «siguiente» (`ReportPeriod`: `of`, `range`,
+  `earlier`, `later`, `ago`). Con qué se compara lo decide el servidor según la clase de
+  periodo, que la app le dice (`ReportSpan`): un día con el mismo día de la semana
+  anterior; una semana o un mes, o lo que va de ellos, con los mismos días de la anterior
+  o del anterior; unas fechas, con las de la misma duración de justo antes. Arriba van las
+  **cifras principales** (las señala el servidor, `headline`), grandes y con cuánto han
+  cambiado, con una flecha y sin color: que suban las devoluciones no es bueno. Debajo,
+  las demás en una lista con lo de ahora y lo de antes, y las tablas. Si no hay nada más
+  que contar, se dice en una línea en vez de enseñar una pared de ceros. Las cifras, las
+  tablas y sus títulos los da el servidor; la app solo los escribe según su unidad.
+  «Guardar en Excel» saca el mismo informe para el contador.
 - **Accesos a fichas clínicas**: quién ha visto qué de la ficha de quién, y cuándo, del más
   reciente al más antiguo. Solo sale si el centro lleva ficha clínica.
 - **Registro de actividad** (`ActivityPane`, `listActivity`): quién cambió qué en el centro,
@@ -1495,7 +1624,9 @@ De los ajustes:
 
 Del flujo de la cita y del modo clienta:
 
-- **Las vistas de la agenda por espacio y por semana.** Llevan antes su diseño.
+- **La vista de la agenda por espacio.** Lleva antes su diseño. En la de la semana, lo
+  que se apunta sin conexión no se ve hasta que se envía (en la del día, sí), y los
+  bloqueos se llevan desde el día.
 - **Varias sedes en un centro (cadenas).** Hoy todo trabaja con la sede principal. Falta
   elegir sede en cada tablet (ya queda vinculada a una), agenda y caja por sede, una
   profesional en dos sedes e informes por sede y del conjunto. Lleva antes su diseño y
@@ -1532,11 +1663,10 @@ Del acceso y generales:
 
 Sin empezar:
 
-- **Del modo sin conexión**: la firma en papel con su foto (el contrato de sincronización
-  solo admite la llegada y el inicio y el fin de un servicio); guardar la agenda del día en
-  la tablet para abrir la app sin red; y entrar con el PIN sin red: hoy, si la sesión se
-  bloquea por inactividad mientras no hay conexión, no se puede volver a entrar hasta que
-  vuelva, porque el PIN lo comprueba el servidor.
+- **Del modo sin conexión**: guardar la agenda del día en la tablet para abrir la app sin
+  red; y entrar con el PIN sin red: hoy, si la sesión se bloquea por inactividad mientras
+  no hay conexión, no se puede volver a entrar hasta que vuelva, porque el PIN lo comprueba
+  el servidor.
 - **Del panel de plataforma** está hecho todo lo que su API ofrece; lo que queda lo dice
   [Panel de plataforma](#panel-de-plataforma).
 - **Del registro de actividad**: filtrarlo por persona y enseñar el detalle de cada

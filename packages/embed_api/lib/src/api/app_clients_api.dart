@@ -18,6 +18,7 @@ import 'package:embed_api/src/model/client_response.dart';
 import 'package:embed_api/src/model/client_summary_response.dart';
 import 'package:embed_api/src/model/client_tag_request.dart';
 import 'package:embed_api/src/model/client_tag_response.dart';
+import 'package:embed_api/src/model/client_visit_response.dart';
 import 'package:embed_api/src/model/client_visits_response.dart';
 import 'package:embed_api/src/model/problem_detail.dart';
 
@@ -330,6 +331,86 @@ _responseData = rawData == null ? null : deserialize<ClientResponse, ClientRespo
     }
 
     return Response<ClientResponse>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
+  /// Una cita de una clienta
+  /// Una cita suya, con sus servicios, para abrir su detalle desde la ficha: lo que la ficha clinica y la caja guardan de esa cita se pide aparte, a cada una, con el identificador de la cita y el de cada servicio. Lo puede consultar cualquier empleado. 
+  ///
+  /// Parameters:
+  /// * [id] - Identificador del recurso (UUID)
+  /// * [appointmentId] - Identificador de la cita
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [ClientVisitResponse] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<ClientVisitResponse>> getClientVisit({ 
+    required String id,
+    required String appointmentId,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/app/clients/{id}/visits/{appointmentId}'.replaceAll('{' r'id' '}', id.toString()).replaceAll('{' r'appointmentId' '}', appointmentId.toString());
+    final _options = Options(
+      method: r'GET',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearerAuth',
+          },
+        ],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    ClientVisitResponse? _responseData;
+
+    try {
+final rawData = _response.data;
+_responseData = rawData == null ? null : deserialize<ClientVisitResponse, ClientVisitResponse>(rawData, 'ClientVisitResponse', growable: true);
+
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<ClientVisitResponse>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,

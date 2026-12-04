@@ -1,3 +1,4 @@
+import 'package:embed_shared/ui/widgets/nudge.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -262,7 +263,6 @@ String _failureText(AppLocalizations l10n, AgendaFailure failure) =>
       AgendaFailureReason.wrongPin ||
       AgendaFailureReason.pinLocked ||
       AgendaFailureReason.photosNotAuthorized ||
-      AgendaFailureReason.guardianRequired ||
       AgendaFailureReason.unexpected => l10n.errorUnexpected,
     };
 
@@ -503,23 +503,27 @@ class _NoteFormState extends ConsumerState<_NoteForm> {
                   for (final field in typed)
                     SizedBox(
                       width: width,
-                      child: TextFormField(
-                        key: ValueKey(field.label),
-                        initialValue: _values[field.label],
-                        enabled: !_busy,
-                        maxLength: 500,
-                        keyboardType: field.kind == NoteFieldKind.number
-                            ? const TextInputType.numberWithOptions(
-                                decimal: true,
-                              )
-                            : TextInputType.text,
-                        onChanged: (value) => _set(field.label, value),
-                        decoration: InputDecoration(
-                          labelText: label(field),
-                          counterText: '',
-                          errorText: _mistyped(field)
-                              ? l10n.notesNumberInvalid
-                              : null,
+                      // Lo mal escrito se dice también con un toque de atención.
+                      child: Nudge(
+                        pulse: _mistyped(field) ? field.label : null,
+                        child: TextFormField(
+                          key: ValueKey(field.label),
+                          initialValue: _values[field.label],
+                          enabled: !_busy,
+                          maxLength: 500,
+                          keyboardType: field.kind == NoteFieldKind.number
+                              ? const TextInputType.numberWithOptions(
+                                  decimal: true,
+                                )
+                              : TextInputType.text,
+                          onChanged: (value) => _set(field.label, value),
+                          decoration: InputDecoration(
+                            labelText: label(field),
+                            counterText: '',
+                            errorText: _mistyped(field)
+                                ? l10n.notesNumberInvalid
+                                : null,
+                          ),
                         ),
                       ),
                     ),

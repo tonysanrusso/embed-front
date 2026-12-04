@@ -19,8 +19,11 @@ class AgendaEntryCard extends StatelessWidget {
     super.key,
   });
 
-  /// Por debajo de esta duración solo cabe una línea de texto.
-  static const _compactBelowMinutes = 30;
+  /// Lo que tiene que medir de alto para que quepan dos líneas de texto, o las tres.
+  /// Con menos solo cabe una. Depende de lo que mide, no de lo que dura: la rejilla de la
+  /// semana es más apretada que la del día.
+  static const _twoLines = 46.0;
+  static const _threeLines = 62.0;
 
   final AgendaEntry entry;
   final double pixelsPerMinute;
@@ -37,7 +40,6 @@ class AgendaEntryCard extends StatelessWidget {
         l10n.agendaWalkIn(ClientWords.of(context).singularTitle);
     final time = clockText(entry.span.start);
     final state = entryStateLabel(l10n, entry.state);
-    final compact = entry.span.length < _compactBelowMinutes;
 
     return Semantics(
       button: true,
@@ -46,19 +48,35 @@ class AgendaEntryCard extends StatelessWidget {
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
-        child: _card(l10n, tone, client, time, state, compact),
+        child: LayoutBuilder(
+          builder: (context, box) => _card(
+            l10n,
+            tone,
+            client,
+            time,
+            state,
+            lines: box.maxHeight < _twoLines
+                ? 1
+                : box.maxHeight < _threeLines
+                ? 2
+                : 3,
+          ),
+        ),
       ),
     );
   }
 
+  /// [lines]: cuántas líneas de texto caben. Con una, la hora, el nombre y la etiqueta van
+  /// juntos; con dos, el nombre baja; con tres, cabe además el servicio.
   Widget _card(
     AppLocalizations l10n,
     StatusTone tone,
     String client,
     String time,
-    String state,
-    bool compact,
-  ) {
+    String state, {
+    required int lines,
+  }) {
+    final compact = lines == 1;
     return Container(
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
@@ -100,8 +118,10 @@ class AgendaEntryCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // En una columna estrecha la etiqueta no echa fuera lo demás: ocupa como
-                // mucho algo más de la mitad de la línea y, si no cabe, se corta.
+                // En una sola línea la etiqueta comparte el sitio con el nombre: ocupa como
+                // mucho algo más de la mitad y, si no cabe, se corta. Con el nombre abajo,
+                // todo lo que queda junto a la hora es suyo: en la columna estrecha de la
+                // semana, la mitad no le llegaba.
                 LayoutBuilder(
                   builder: (context, line) => Row(
                     children: [
@@ -110,33 +130,47 @@ class AgendaEntryCard extends StatelessWidget {
                         style: _small.copyWith(color: AppColors.inkSoft),
                       ),
                       const SizedBox(width: 6),
-                      Expanded(
-                        child: compact
-                            ? Text(client, style: _name, overflow: _ellipsis)
-                            : const SizedBox.shrink(),
-                      ),
-                      ConstrainedBox(
-                        constraints: BoxConstraints(
-                          maxWidth: line.maxWidth * _tagShare,
+                      if (compact) ...[
+                        Expanded(
+                          child: Text(
+                            client,
+                            style: _name,
+                            overflow: _ellipsis,
+                          ),
                         ),
-                        child: StatusTag(
-                          state,
-                          tone: tone,
-                          small: true,
-                          onCard: true,
+                        ConstrainedBox(
+                          constraints: BoxConstraints(
+                            maxWidth: line.maxWidth * _tagShare,
+                          ),
+                          child: StatusTag(
+                            state,
+                            tone: tone,
+                            small: true,
+                            onCard: true,
+                          ),
                         ),
-                      ),
+                      ] else
+                        Expanded(
+                          child: Align(
+                            alignment: AlignmentDirectional.centerEnd,
+                            child: StatusTag(
+                              state,
+                              tone: tone,
+                              small: true,
+                              onCard: true,
+                            ),
+                          ),
+                        ),
                     ],
                   ),
                 ),
-                if (!compact) ...[
-                  Text(client, style: _name, overflow: _ellipsis),
+                if (!compact) Text(client, style: _name, overflow: _ellipsis),
+                if (lines > 2)
                   Text(
                     entry.serviceName,
                     style: _small.copyWith(color: AppColors.inkSoft),
                     overflow: _ellipsis,
                   ),
-                ],
               ],
             ),
           ),

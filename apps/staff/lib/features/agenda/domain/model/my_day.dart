@@ -78,6 +78,21 @@ class MyDay {
   MyService? get now =>
       _first(MyServiceMoment.inProgress) ?? _first(MyServiceMoment.ready);
 
+  /// Lo siguiente, cuando ahora no le toca nada: quien ya espera en recepción o, si no
+  /// hay nadie, la primera que falta por llegar. `null` si le toca algo o no queda nada.
+  MyService? get next => now != null
+      ? null
+      : _first(MyServiceMoment.inReception) ?? _first(MyServiceMoment.expected);
+
+  /// Cuántos de sus servicios de hoy ha hecho ya, le falte o no algo por escribir.
+  int get performed => services
+      .where(
+        (service) =>
+            service.moment == MyServiceMoment.done ||
+            service.moment == MyServiceMoment.toWrite,
+      )
+      .length;
+
   /// Lo que dejó para después al finalizar.
   List<MyService> get toWrite => services
       .where((service) => service.moment == MyServiceMoment.toWrite)

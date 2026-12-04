@@ -219,13 +219,26 @@ class _ExtraServiceCardState extends ConsumerState<ExtraServiceCard> {
   }
 }
 
-/// Pone a nombre de una ficha una venta que no la tiene: se busca a la persona y se la
-/// elige. La venta pasa a contar en su historial.
+/// De quién es una venta rápida, arriba del todo: «De paso» o el nombre de la clienta.
+/// Mientras se prepara se elige, se cambia o se quita; cobrada, solo se le pone a alguien
+/// si era de paso. Ser de alguien la lleva a su historial y deja usar su saldo a favor.
 class SaleClientCard extends ConsumerStatefulWidget {
-  const SaleClientCard({required this.onAssign, super.key});
+  const SaleClientCard({
+    required this.clientName,
+    required this.editable,
+    required this.onAssign,
+    super.key,
+  });
 
-  /// `null` mientras no se puede cambiar la venta.
-  final ValueChanged<String>? onAssign;
+  /// De quién es; `null` si es de paso.
+  final String? clientName;
+
+  /// Aún se prepara: se puede cambiar de clienta o dejarla de paso.
+  final bool editable;
+
+  /// La pone a nombre de esa ficha, o la deja de paso con `null`. `null` mientras no se
+  /// puede tocar.
+  final ValueChanged<String?>? onAssign;
 
   @override
   ConsumerState<SaleClientCard> createState() => _SaleClientCardState();
@@ -235,74 +248,152 @@ class _SaleClientCardState extends ConsumerState<SaleClientCard> {
   /// Con menos letras, la búsqueda no dice nada.
   static const _minLetters = 2;
 
-  bool _open = false;
+  bool _searching = false;
   String _text = '';
+
+  void _stopSearching() => setState(() {
+    _searching = false;
+    _text = '';
+  });
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final muted = text.bodyMedium?.copyWith(color: AppColors.inkMuted);
-    if (!_open) {
-      return Row(
-        children: [
-          Expanded(child: Text(l10n.saleNoClient, style: muted)),
-          TextButton(
-            onPressed: () => setState(() => _open = true),
-            child: Text(l10n.saleClientAssign),
-          ),
-        ],
-      );
-    }
-    final wanted = _text.trim();
-    final found = wanted.length < _minLetters
-        ? null
-        : ref.watch(saleClientsProvider(wanted));
     final onAssign = widget.onAssign;
-    return _Card(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+    final name = widget.clientName;
+    final children = <Widget>[
+      Row(
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(l10n.saleClientTitle, style: text.labelSmall),
-              ),
-              TextButton(
-                onPressed: () => setState(() {
-                  _open = false;
-                  _text = '';
-                }),
-                child: Text(l10n.saleProductsClose),
-              ),
-            ],
-          ),
-          Padding(
-            padding: const EdgeInsets.only(right: 12, bottom: 8),
-            child: TextField(
-              autofocus: true,
-              onChanged: (value) => setState(() => _text = value),
-              textInputAction: TextInputAction.search,
-              decoration: InputDecoration(
-                labelText: l10n.saleClientSearch,
-                prefixIcon: const Icon(Icons.search),
-              ),
+          Expanded(
+            child: Text(
+              _searching ? l10n.saleClientTitle : l10n.saleClientCard,
+              style: text.labelSmall,
             ),
           ),
-          if (found != null)
-            if (found.hasError && !found.hasValue)
-              Text(l10n.saleClientSearchError, style: muted)
-            else if (found.value case final clients?)
-              if (clients.isEmpty)
-                Text(l10n.saleClientNone, style: muted)
-              else
-                for (final client in clients)
-                  _Row(
-                    title: client.name,
-                    trailing: client.phone,
-                    onTap: onAssign == null ? null : () => onAssign(client.id),
-                  ),
+          if (_searching)
+            TextButton(
+              onPressed: _stopSearching,
+              child: Text(l10n.saleClientCancel),
+            ),
         ],
+      ),
+    ];
+    if (!_searching) {
+      // Cobrada y ya de alguien, no se cambia: solo se ve de quién es.
+      final canPick = name == null || widget.editable;
+      children.add(
+        Padding(
+          padding: const EdgeInsets.only(top: 6, right: 12),
+          child: Row(
+            children: [
+              CircleAvatar(
+                radius: 20,
+                backgroundColor: name == null
+                    ? AppColors.mist
+                    : AppColors.accentTint,
+                child: Icon(
+                  name == null ? Icons.person_outline : Icons.person,
+                  color: name == null ? AppColors.inkMuted : AppColors.ink,
+                  size: 22,
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      name ?? l10n.saleClientWalkIn,
+                      style: text.titleMedium,
+                    ),
+                    if (name == null) ...[
+                      const SizedBox(height: 2),
+                      Text(l10n.saleClientWalkInHint, style: muted),
+                    ],
+                  ],
+                ),
+              ),
+              if (canPick) ...[
+                const SizedBox(width: 12),
+                OutlinedButton(
+                  onPressed: onAssign == null
+                      ? null
+                      : () => setState(() => _searching = true),
+                  child: Text(
+                    name == null
+                        ? l10n.saleClientAssign
+                        : l10n.saleClientChange,
+                  ),
+                ),
+              ],
+              if (name != null && widget.editable) ...[
+                const SizedBox(width: 8),
+                TextButton(
+                  onPressed: onAssign == null ? null : () => onAssign(null),
+                  child: Text(l10n.saleClientRemove),
+                ),
+              ],
+            ],
+          ),
+        ),
+      );
+    } else {
+      final wanted = _text.trim();
+      final found = wanted.length < _minLetters
+          ? null
+          : ref.watch(saleClientsProvider(wanted));
+      children.add(
+        Padding(
+          padding: const EdgeInsets.only(right: 12, bottom: 8),
+          child: TextField(
+            autofocus: true,
+            onChanged: (value) => setState(() => _text = value),
+            textInputAction: TextInputAction.search,
+            decoration: InputDecoration(
+              labelText: l10n.saleClientSearch,
+              prefixIcon: const Icon(Icons.search),
+            ),
+          ),
+        ),
+      );
+      if (found != null) {
+        if (found.hasError && !found.hasValue) {
+          children.add(Text(l10n.saleClientSearchError, style: muted));
+        } else if (found.value case final clients?) {
+          if (clients.isEmpty) {
+            children.add(Text(l10n.saleClientNone, style: muted));
+          }
+          for (final client in clients) {
+            children.add(
+              _Row(
+                title: client.name,
+                trailing: client.phone,
+                onTap: onAssign == null
+                    ? null
+                    : () {
+                        onAssign(client.id);
+                        _stopSearching();
+                      },
+              ),
+            );
+          }
+        }
+      }
+    }
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 24),
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(20, 8, 8, 14),
+        decoration: const BoxDecoration(
+          color: AppColors.white,
+          borderRadius: BorderRadius.all(Radius.circular(16)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: children,
+        ),
       ),
     );
   }

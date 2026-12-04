@@ -35,8 +35,6 @@ enum AgendaEntryState {
       VisitStatus.arrived ||
       VisitStatus.inProgress ||
       VisitStatus.completed => awaitsConsent ? toSign : arrived,
-      // Con la visita no realizada, ningún servicio queda pendiente.
-      VisitStatus.notPerformed => notPerformed,
     },
   };
 }

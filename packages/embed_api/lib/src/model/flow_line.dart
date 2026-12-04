@@ -37,7 +37,7 @@ class FlowLine {
 
 
 
-      /// El servicio no requiere consentimiento, o lo tiene firmado en esta cita, en la tablet o en papel. Sin el no se puede iniciar. 
+      /// El servicio no requiere consentimiento, o lo tiene firmado en esta cita. Sin el no se puede iniciar. 
   @JsonKey(
     
     name: r'consentSigned',

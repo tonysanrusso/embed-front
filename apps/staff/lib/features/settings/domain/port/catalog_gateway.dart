@@ -45,7 +45,8 @@ abstract interface class CatalogGateway {
 
   Future<ProductItem> saveProduct(String id, ProductData data);
 
-  Future<void> addCategory(CatalogKind kind, String name);
+  /// Añade una categoría y la devuelve: quien la crea desde una ficha la deja elegida.
+  Future<CatalogCategory> addCategory(CatalogKind kind, String name);
 
   Future<void> renameCategory(String id, String name);
 

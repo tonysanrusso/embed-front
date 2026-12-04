@@ -131,7 +131,6 @@ import 'package:embed_api/src/model/onboarding_step_response.dart';
 import 'package:embed_api/src/model/opening_hours_slot.dart';
 import 'package:embed_api/src/model/own_center_response.dart';
 import 'package:embed_api/src/model/page_metadata.dart';
-import 'package:embed_api/src/model/paper_consent_request.dart';
 import 'package:embed_api/src/model/payment_method_order_request.dart';
 import 'package:embed_api/src/model/payment_method_response.dart';
 import 'package:embed_api/src/model/payment_method_update_request.dart';
@@ -228,6 +227,7 @@ import 'package:embed_api/src/model/time_range.dart';
 import 'package:embed_api/src/model/treatment_answers.dart';
 import 'package:embed_api/src/model/treatment_questions.dart';
 import 'package:embed_api/src/model/undecided_deposit_response.dart';
+import 'package:embed_api/src/model/visit_answers_response.dart';
 import 'package:embed_api/src/model/waitlist_booking_request.dart';
 import 'package:embed_api/src/model/waitlist_entry_request.dart';
 import 'package:embed_api/src/model/waitlist_entry_response.dart';
@@ -650,8 +650,6 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           
         case 'PageMetadata':
           return PageMetadata.fromJson(value as Map<String, dynamic>) as ReturnType;
-        case 'PaperConsentRequest':
-          return PaperConsentRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'PaymentDirection':
           
           
@@ -703,6 +701,9 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           
         case 'QuestionnaireAnswer':
           return QuestionnaireAnswer.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'QuestionnaireAnswersKind':
+          
+          
         case 'QuestionnaireForm':
           return QuestionnaireForm.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'QuestionnaireMode':
@@ -735,6 +736,9 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return ReportPeriod.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ReportResponse':
           return ReportResponse.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'ReportSpan':
+          
+          
         case 'ReportTable':
           return ReportTable.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ReportUnit':
@@ -849,9 +853,6 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return ShiftTemplateRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ShiftTemplateResponse':
           return ShiftTemplateResponse.fromJson(value as Map<String, dynamic>) as ReturnType;
-        case 'SignatureMethod':
-          
-          
         case 'SignedDocumentResponse':
           return SignedDocumentResponse.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'SignedDocumentType':
@@ -907,6 +908,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return TreatmentQuestions.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'UndecidedDepositResponse':
           return UndecidedDepositResponse.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'VisitAnswersResponse':
+          return VisitAnswersResponse.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'VisitStatus':
           
           

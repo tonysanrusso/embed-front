@@ -18,9 +18,6 @@ enum AgendaFailureReason {
   /// La clienta no autoriza fotos de sus sesiones: no se guarda ninguna.
   photosNotAuthorized,
 
-  /// La clienta es menor de edad: falta decir quién firma con ella.
-  guardianRequired,
-
   /// El centro está suspendido y la app es solo de consulta.
   centerSuspended,
 

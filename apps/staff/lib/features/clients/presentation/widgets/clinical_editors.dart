@@ -1,3 +1,4 @@
+import 'package:embed_shared/ui/widgets/nudge.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
@@ -339,19 +340,21 @@ class _AllergyTestsEditorState extends ConsumerState<AllergyTestsEditor> {
             children: [
               SizedBox(
                 width: 200,
-                child: TextField(
-                  controller: _day,
-                  keyboardType: TextInputType.datetime,
-                  inputFormatters: const [DayInputFormatter()],
-                  decoration: InputDecoration(
-                    labelText: l10n.allergyDate,
-                    errorText: switch (dayProblem(_day.text)) {
-                      final problem? when _tried => dayProblemText(
-                        l10n,
-                        problem,
-                      ),
-                      _ => null,
-                    },
+                child: FieldNudge(
+                  child: TextField(
+                    controller: _day,
+                    keyboardType: TextInputType.datetime,
+                    inputFormatters: const [DayInputFormatter()],
+                    decoration: InputDecoration(
+                      labelText: l10n.allergyDate,
+                      errorText: switch (dayProblem(_day.text)) {
+                        final problem? when _tried => dayProblemText(
+                          l10n,
+                          problem,
+                        ),
+                        _ => null,
+                      },
+                    ),
                   ),
                 ),
               ),

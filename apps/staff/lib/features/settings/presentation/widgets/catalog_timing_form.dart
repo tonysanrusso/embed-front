@@ -1,3 +1,5 @@
+import 'package:embed_shared/ui/widgets/inline_error.dart';
+import 'package:embed_shared/ui/widgets/nudge.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -232,10 +234,7 @@ class _CatalogTimingFormState extends ConsumerState<CatalogTimingForm> {
             ],
           ),
           if (!typed.phasesValid)
-            Text(
-              l10n.catalogPhasesInvalid,
-              style: text.bodySmall?.copyWith(color: AppColors.danger),
-            ),
+            InlineError(l10n.catalogPhasesInvalid, small: true),
         ],
         const Divider(height: 28, color: AppColors.line),
         Row(
@@ -243,19 +242,21 @@ class _CatalogTimingFormState extends ConsumerState<CatalogTimingForm> {
           children: [
             SizedBox(
               width: 300,
-              child: TextField(
-                controller: _cleanup,
-                onChanged: (_) => _touch(() {}),
-                keyboardType: TextInputType.number,
-                inputFormatters: digits,
-                maxLength: 3,
-                decoration: InputDecoration(
-                  labelText: l10n.catalogCleanup,
-                  helperText: l10n.catalogCleanupHint,
-                  counterText: '',
-                  errorText: typed.cleanupValid
-                      ? null
-                      : l10n.catalogCleanupInvalid,
+              child: FieldNudge(
+                child: TextField(
+                  controller: _cleanup,
+                  onChanged: (_) => _touch(() {}),
+                  keyboardType: TextInputType.number,
+                  inputFormatters: digits,
+                  maxLength: 3,
+                  decoration: InputDecoration(
+                    labelText: l10n.catalogCleanup,
+                    helperText: l10n.catalogCleanupHint,
+                    counterText: '',
+                    errorText: typed.cleanupValid
+                        ? null
+                        : l10n.catalogCleanupInvalid,
+                  ),
                 ),
               ),
             ),
@@ -301,19 +302,21 @@ class _CatalogTimingFormState extends ConsumerState<CatalogTimingForm> {
           alignment: AlignmentDirectional.centerStart,
           child: SizedBox(
             width: 300,
-            child: TextField(
-              controller: _days,
-              onChanged: (_) => _touch(() {}),
-              keyboardType: TextInputType.number,
-              inputFormatters: digits,
-              maxLength: 4,
-              decoration: InputDecoration(
-                labelText: l10n.catalogMinDays,
-                helperText: l10n.catalogMinDaysHint,
-                counterText: '',
-                errorText: typed.minDaysValid
-                    ? null
-                    : l10n.catalogMinDaysInvalid,
+            child: FieldNudge(
+              child: TextField(
+                controller: _days,
+                onChanged: (_) => _touch(() {}),
+                keyboardType: TextInputType.number,
+                inputFormatters: digits,
+                maxLength: 4,
+                decoration: InputDecoration(
+                  labelText: l10n.catalogMinDays,
+                  helperText: l10n.catalogMinDaysHint,
+                  counterText: '',
+                  errorText: typed.minDaysValid
+                      ? null
+                      : l10n.catalogMinDaysInvalid,
+                ),
               ),
             ),
           ),

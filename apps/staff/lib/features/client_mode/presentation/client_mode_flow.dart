@@ -150,6 +150,7 @@ class ClientModeFlow extends ConsumerWidget {
   ) => switch (failure.reason) {
     ClientModeFailureReason.unreachable => l10n.errorUnreachable,
     ClientModeFailureReason.centerSuspended => l10n.errorCenterSuspended,
+    ClientModeFailureReason.recordIncomplete => l10n.clientRecordIncomplete,
     ClientModeFailureReason.alreadyResolved ||
     ClientModeFailureReason.unexpected => l10n.clientSaveError,
   };

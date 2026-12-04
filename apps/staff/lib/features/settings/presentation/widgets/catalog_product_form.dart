@@ -1,3 +1,4 @@
+import 'package:embed_shared/ui/widgets/nudge.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -8,12 +9,12 @@ import 'package:embed_shared/ui/app_colors.dart';
 import '../../../../core/ui/money_text.dart';
 
 import 'package:embed_shared/ui/widgets/notice_banner.dart';
-import 'package:embed_shared/ui/widgets/option_button.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../application/catalog_editor.dart';
 import '../../domain/model/catalog.dart';
 import '../../domain/model/settings_failure.dart';
+import 'catalog_category_field.dart';
 import 'save_row.dart';
 import 'settings_failure_text.dart';
 
@@ -24,6 +25,7 @@ class CatalogProductForm extends ConsumerStatefulWidget {
     required this.product,
     required this.currency,
     required this.onSaved,
+    this.categoryId,
     super.key,
   });
 
@@ -31,6 +33,9 @@ class CatalogProductForm extends ConsumerStatefulWidget {
 
   /// El producto que se cambia; `null` si es uno nuevo.
   final ProductItem? product;
+
+  /// La categoría con la que nace uno nuevo, si se añade desde una.
+  final String? categoryId;
   final String currency;
 
   /// Se ha guardado: así ha quedado.
@@ -51,10 +56,11 @@ class _CatalogProductFormState extends ConsumerState<CatalogProductForm> {
     },
   );
   // Si su categoría se quitó, hay que elegirle otra: no se parte de una que ya no existe.
-  late String? _categoryId =
-      widget.catalog
-          .categoriesOf(CatalogKind.product)
-          .any((category) => category.id == _saved?.categoryId)
+  late String? _categoryId = _saved == null
+      ? widget.categoryId
+      : widget.catalog
+            .categoriesOf(CatalogKind.product)
+            .any((category) => category.id == _saved?.categoryId)
       ? _saved?.categoryId
       : null;
 
@@ -114,7 +120,6 @@ class _CatalogProductFormState extends ConsumerState<CatalogProductForm> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
     final saved = _saved;
     final typed = _typed;
     final failure = _failure;
@@ -126,53 +131,47 @@ class _CatalogProductFormState extends ConsumerState<CatalogProductForm> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        TextField(
-          controller: _name,
-          onChanged: (_) => _touch(() {}),
-          maxLength: 120,
-          textCapitalization: TextCapitalization.sentences,
-          decoration: InputDecoration(
-            labelText: l10n.catalogName,
-            counterText: '',
-            errorText: _touched && typed.name.isEmpty
-                ? l10n.catalogNameRequired
-                : null,
+        FieldNudge(
+          child: TextField(
+            controller: _name,
+            onChanged: (_) => _touch(() {}),
+            maxLength: 120,
+            textCapitalization: TextCapitalization.sentences,
+            decoration: InputDecoration(
+              labelText: l10n.catalogName,
+              counterText: '',
+              errorText: _touched && typed.name.isEmpty
+                  ? l10n.catalogNameRequired
+                  : null,
+            ),
           ),
         ),
-        const SizedBox(height: 14),
-        Text(l10n.catalogCategory, style: text.titleMedium),
-        const SizedBox(height: 10),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final category in widget.catalog.categoriesOf(
-              CatalogKind.product,
-            ))
-              OptionButton(
-                label: category.name,
-                selected: _categoryId == category.id,
-                pill: true,
-                onTap: () => _touch(() => _categoryId = category.id),
-              ),
-          ],
+        const SizedBox(height: 18),
+        CatalogCategoryField(
+          catalog: widget.catalog,
+          kind: CatalogKind.product,
+          selectedId: _categoryId,
+          missing: _touched,
+          onSelected: (id) => _touch(() => _categoryId = id),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: 22),
         Align(
           alignment: AlignmentDirectional.centerStart,
           child: SizedBox(
             width: 240,
-            child: TextField(
-              controller: _price,
-              onChanged: (_) => _touch(() {}),
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
-              ),
-              decoration: InputDecoration(
-                labelText: l10n.catalogPrice(currencySymbol(widget.currency)),
-                errorText: _touched && typed.price == null
-                    ? l10n.catalogPriceInvalid
-                    : null,
+            child: FieldNudge(
+              child: TextField(
+                controller: _price,
+                onChanged: (_) => _touch(() {}),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                decoration: InputDecoration(
+                  labelText: l10n.catalogPrice(currencySymbol(widget.currency)),
+                  errorText: _touched && typed.price == null
+                      ? l10n.catalogPriceInvalid
+                      : null,
+                ),
               ),
             ),
           ),

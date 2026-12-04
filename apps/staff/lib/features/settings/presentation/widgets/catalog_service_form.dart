@@ -1,3 +1,4 @@
+import 'package:embed_shared/ui/widgets/nudge.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -15,6 +16,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../application/catalog_editor.dart';
 import '../../domain/model/catalog.dart';
 import '../../domain/model/settings_failure.dart';
+import 'catalog_category_field.dart';
 import 'save_row.dart';
 import 'settings_failure_text.dart';
 
@@ -26,6 +28,7 @@ class CatalogServiceForm extends ConsumerStatefulWidget {
     required this.sheet,
     required this.currency,
     required this.onSaved,
+    this.categoryId,
     super.key,
   });
 
@@ -33,6 +36,9 @@ class CatalogServiceForm extends ConsumerStatefulWidget {
 
   /// El servicio que se cambia; `null` si es uno nuevo.
   final ServiceSheet? sheet;
+
+  /// La categoría con la que nace uno nuevo, si se añade desde una.
+  final String? categoryId;
   final String currency;
 
   /// Se ha guardado: así ha quedado.
@@ -57,10 +63,11 @@ class _CatalogServiceFormState extends ConsumerState<CatalogServiceForm> {
   );
   late final _note = TextEditingController(text: _saved?.note ?? '');
   // Si su categoría se quitó, hay que elegirle otra: no se parte de una que ya no existe.
-  late String? _categoryId =
-      widget.catalog
-          .categoriesOf(CatalogKind.service)
-          .any((category) => category.id == _saved?.categoryId)
+  late String? _categoryId = _saved == null
+      ? widget.categoryId
+      : widget.catalog
+            .categoriesOf(CatalogKind.service)
+            .any((category) => category.id == _saved?.categoryId)
       ? _saved?.categoryId
       : null;
   late final _professionals = {...?_saved?.professionalIds};
@@ -151,52 +158,50 @@ class _CatalogServiceFormState extends ConsumerState<CatalogServiceForm> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        TextField(
-          controller: _name,
-          onChanged: (_) => _touch(() {}),
-          maxLength: 120,
-          textCapitalization: TextCapitalization.sentences,
-          decoration: InputDecoration(
-            labelText: l10n.catalogName,
-            counterText: '',
-            errorText: _touched && typed.name.isEmpty
-                ? l10n.catalogNameRequired
-                : null,
+        FieldNudge(
+          child: TextField(
+            controller: _name,
+            onChanged: (_) => _touch(() {}),
+            maxLength: 120,
+            textCapitalization: TextCapitalization.sentences,
+            decoration: InputDecoration(
+              labelText: l10n.catalogName,
+              counterText: '',
+              errorText: _touched && typed.name.isEmpty
+                  ? l10n.catalogNameRequired
+                  : null,
+            ),
           ),
         ),
-        const SizedBox(height: 14),
-        Text(l10n.catalogCategory, style: text.titleMedium),
-        const SizedBox(height: 10),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final category in catalog.categoriesOf(CatalogKind.service))
-              OptionButton(
-                label: category.name,
-                selected: _categoryId == category.id,
-                pill: true,
-                onTap: () => _touch(() => _categoryId = category.id),
-              ),
-          ],
+        const SizedBox(height: 18),
+        CatalogCategoryField(
+          catalog: catalog,
+          kind: CatalogKind.service,
+          selectedId: _categoryId,
+          missing: _touched,
+          onSelected: (id) => _touch(() => _categoryId = id),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: 22),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             SizedBox(
               width: 240,
-              child: TextField(
-                controller: _price,
-                onChanged: (_) => _touch(() {}),
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
-                decoration: InputDecoration(
-                  labelText: l10n.catalogPrice(currencySymbol(widget.currency)),
-                  errorText: _touched && typed.price == null
-                      ? l10n.catalogPriceInvalid
-                      : null,
+              child: FieldNudge(
+                child: TextField(
+                  controller: _price,
+                  onChanged: (_) => _touch(() {}),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  decoration: InputDecoration(
+                    labelText: l10n.catalogPrice(
+                      currencySymbol(widget.currency),
+                    ),
+                    errorText: _touched && typed.price == null
+                        ? l10n.catalogPriceInvalid
+                        : null,
+                  ),
                 ),
               ),
             ),
@@ -205,18 +210,20 @@ class _CatalogServiceFormState extends ConsumerState<CatalogServiceForm> {
             if (phased == null)
               SizedBox(
                 width: 240,
-                child: TextField(
-                  controller: _minutes,
-                  onChanged: (_) => _touch(() {}),
-                  keyboardType: TextInputType.number,
-                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                  maxLength: 4,
-                  decoration: InputDecoration(
-                    labelText: l10n.catalogDuration,
-                    counterText: '',
-                    errorText: _touched && durationBad
-                        ? l10n.catalogDurationInvalid
-                        : null,
+                child: FieldNudge(
+                  child: TextField(
+                    controller: _minutes,
+                    onChanged: (_) => _touch(() {}),
+                    keyboardType: TextInputType.number,
+                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                    maxLength: 4,
+                    decoration: InputDecoration(
+                      labelText: l10n.catalogDuration,
+                      counterText: '',
+                      errorText: _touched && durationBad
+                          ? l10n.catalogDurationInvalid
+                          : null,
+                    ),
                   ),
                 ),
               ),
@@ -230,7 +237,7 @@ class _CatalogServiceFormState extends ConsumerState<CatalogServiceForm> {
           const SizedBox(height: 8),
           Text(l10n.catalogVariants(variants.join(' · ')), style: hint),
         ],
-        const Divider(height: 28, color: AppColors.line),
+        const Divider(height: 36, color: AppColors.mist),
         Text(l10n.catalogWho, style: text.titleMedium),
         const SizedBox(height: 2),
         Text(l10n.catalogWhoHint, style: hint),
@@ -259,7 +266,7 @@ class _CatalogServiceFormState extends ConsumerState<CatalogServiceForm> {
           const SizedBox(height: 10),
           NoticeBanner(text: l10n.catalogWhoNone, blocking: false),
         ],
-        const SizedBox(height: 14),
+        const SizedBox(height: 22),
         TextField(
           controller: _note,
           onChanged: (_) => _touch(() {}),

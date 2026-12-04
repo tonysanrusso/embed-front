@@ -49,7 +49,7 @@ class GuardianSignature {
 
 
 
-      /// Su firma en la tablet. No hace falta si el documento se firmo en papel.
+      /// Su firma en la tablet.
   @JsonKey(
     
     name: r'signature',

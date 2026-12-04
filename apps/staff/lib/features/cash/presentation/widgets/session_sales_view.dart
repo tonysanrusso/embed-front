@@ -13,7 +13,7 @@ import '../../application/cash_ports.dart';
 import '../../domain/model/sale_origin.dart';
 import '../../domain/model/sold_sale.dart';
 import 'cash_failure_text.dart';
-import 'ticket_text.dart';
+import '../../../../core/ui/ticket_text.dart';
 
 /// Las ventas cobradas en la caja abierta, de la más reciente a la más antigua, también
 /// las anuladas. Tocar una la abre como quedó.

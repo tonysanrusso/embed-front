@@ -911,12 +911,11 @@ class FakeCatalogGateway implements CatalogGateway {
   }
 
   @override
-  Future<void> addCategory(CatalogKind kind, String name) async {
+  Future<CatalogCategory> addCategory(CatalogKind kind, String name) async {
     _failIfTold();
-    categories = [
-      ...categories,
-      CatalogCategory(id: 'c${_next++}', kind: kind, name: name),
-    ];
+    final added = CatalogCategory(id: 'c${_next++}', kind: kind, name: name);
+    categories = [...categories, added];
+    return added;
   }
 
   @override
@@ -1382,7 +1381,7 @@ class FakeSkipReasonsGateway implements SkipReasonsGateway {
     SkipReasonEntry(
       id: 's2',
       step: SkipStep.healthQuestionnaire,
-      description: 'Lo rellenó en papel',
+      description: 'Lo contestó en su visita anterior',
     ),
   ];
 
@@ -2026,6 +2025,9 @@ class FakeReportsGateway implements ReportsGateway {
   /// Si se pone, lo siguiente que se haga falla con él.
   SettingsFailure? failure;
 
+  /// El centro no ha tenido movimiento: todo a cero y las tablas vacías.
+  bool quiet = false;
+
   /// Los informes pedidos, las descargas y los ficheros temporales borrados.
   final asked = <ReportQuery>[];
   final exported = <ReportQuery>[];
@@ -2051,21 +2053,60 @@ class FakeReportsGateway implements ReportsGateway {
     asked.add(query);
     return Report(
       currency: 'PEN',
-      previousFrom: DateTime(2026, 10, 14),
-      previousTo: DateTime(2026, 10, 31),
-      metrics: query.block == ReportBlock.sales
+      // Como el servidor: una semana o un mes, con los mismos días del anterior.
+      previousFrom: switch (query.span) {
+        ReportSpan.month => DateTime(
+          query.from.year,
+          query.from.month - 1,
+          query.from.day,
+        ),
+        _ => DateTime(query.from.year, query.from.month, query.from.day - 7),
+      },
+      previousTo: switch (query.span) {
+        ReportSpan.month => DateTime(
+          query.to.year,
+          query.to.month - 1,
+          query.to.day,
+        ),
+        _ => DateTime(query.to.year, query.to.month, query.to.day - 7),
+      },
+      metrics: quiet
+          ? const [
+              ReportMetric(
+                label: 'Facturación neta',
+                unit: ReportUnit.money,
+                value: 0,
+                previous: 0,
+                headline: true,
+              ),
+              ReportMetric(
+                label: 'Descuentos',
+                unit: ReportUnit.money,
+                value: 0,
+                previous: 0,
+              ),
+            ]
+          : query.block == ReportBlock.sales
           ? const [
               ReportMetric(
                 label: 'Facturación neta',
                 unit: ReportUnit.money,
                 value: 4250,
                 previous: 3900.5,
+                headline: true,
               ),
               ReportMetric(
                 label: 'Ventas',
                 unit: ReportUnit.count,
                 value: 61,
                 previous: 58,
+                headline: true,
+              ),
+              ReportMetric(
+                label: 'Descuentos',
+                unit: ReportUnit.money,
+                value: 120,
+                previous: 150,
               ),
             ]
           : const [
@@ -2074,6 +2115,7 @@ class FakeReportsGateway implements ReportsGateway {
                 unit: ReportUnit.percent,
                 value: 72.5,
                 previous: 68,
+                headline: true,
               ),
               ReportMetric(
                 label: 'Horas con cita',
@@ -2083,19 +2125,21 @@ class FakeReportsGateway implements ReportsGateway {
               ),
             ],
       tables: [
-        ReportTable(
-          title: 'Por método de pago',
-          columns: const [
-            (label: 'Método', unit: ReportUnit.text),
-            (label: 'Ventas', unit: ReportUnit.count),
-            (label: 'Importe', unit: ReportUnit.money),
-          ],
-          rows: [
-            const ['Efectivo', 20, 1800.0],
-            const ['Yape', 15, null],
-            for (var index = 0; index < 13; index++) ['Método $index', 1, 10.0],
-          ],
-        ),
+        if (!quiet)
+          ReportTable(
+            title: 'Por método de pago',
+            columns: const [
+              (label: 'Método', unit: ReportUnit.text),
+              (label: 'Ventas', unit: ReportUnit.count),
+              (label: 'Importe', unit: ReportUnit.money),
+            ],
+            rows: [
+              const ['Efectivo', 20, 1800.0],
+              const ['Yape', 15, null],
+              for (var index = 0; index < 13; index++)
+                ['Método $index', 1, 10.0],
+            ],
+          ),
         const ReportTable(
           title: 'Por categoría',
           columns: [(label: 'Categoría', unit: ReportUnit.text)],

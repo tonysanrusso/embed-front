@@ -10,7 +10,14 @@ ReportMetric _$ReportMetricFromJson(Map<String, dynamic> json) =>
     $checkedCreate('ReportMetric', json, ($checkedConvert) {
       $checkKeys(
         json,
-        requiredKeys: const ['key', 'label', 'unit', 'value', 'previous'],
+        requiredKeys: const [
+          'key',
+          'label',
+          'unit',
+          'value',
+          'previous',
+          'headline',
+        ],
       );
       final val = ReportMetric(
         key: $checkedConvert('key', (v) => v as String),
@@ -21,6 +28,7 @@ ReportMetric _$ReportMetricFromJson(Map<String, dynamic> json) =>
         ),
         value: $checkedConvert('value', (v) => v as num),
         previous: $checkedConvert('previous', (v) => v as num),
+        headline: $checkedConvert('headline', (v) => v as bool),
       );
       return val;
     });
@@ -32,6 +40,7 @@ Map<String, dynamic> _$ReportMetricToJson(ReportMetric instance) =>
       'unit': _$ReportUnitEnumMap[instance.unit]!,
       'value': instance.value,
       'previous': instance.previous,
+      'headline': instance.headline,
     };
 
 const _$ReportUnitEnumMap = {

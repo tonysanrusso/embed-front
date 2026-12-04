@@ -1,3 +1,4 @@
+import 'package:embed_shared/ui/widgets/inline_error.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -160,10 +161,7 @@ class _SaleRefundPanelState extends ConsumerState<SaleRefundPanel> {
           if (_picked.isNotEmpty && _picked.length == left.length)
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
-              child: Text(
-                l10n.saleRefundNotAll,
-                style: text.bodyMedium?.copyWith(color: AppColors.danger),
-              ),
+              child: InlineError(l10n.saleRefundNotAll),
             ),
           const SizedBox(height: 6),
           TextField(

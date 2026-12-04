@@ -109,9 +109,12 @@ class CatalogEditor {
     return saved;
   }
 
-  Future<void> addCategory(CatalogKind kind, String name) async {
-    await _ref.read(catalogGatewayProvider).addCategory(kind, name);
+  Future<CatalogCategory> addCategory(CatalogKind kind, String name) async {
+    final added = await _ref
+        .read(catalogGatewayProvider)
+        .addCategory(kind, name);
     _ref.invalidate(catalogProvider);
+    return added;
   }
 
   Future<void> renameCategory(String id, String name) async {

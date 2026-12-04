@@ -11,6 +11,7 @@ import '../domain/model/offline_action.dart';
 import '../domain/model/agenda_changes.dart';
 import '../domain/model/agenda_day.dart';
 import '../domain/model/agenda_failure.dart';
+import '../domain/model/agenda_week.dart';
 import '../domain/model/branch_moment.dart';
 import '../domain/model/client_alerts.dart';
 import '../domain/model/skip_reason.dart';
@@ -97,6 +98,65 @@ class AgendaApiGateway implements AgendaGateway {
       branchDay: (results[5] as List<dto.BranchDayResponse>).single,
       awaitingConsent: (results[6] as dto.AwaitingConsentResponse).lineIds
           .toSet(),
+    );
+  });
+
+  /// La semana se trae de una vez: las mismas consultas que un día, pero de lunes a
+  /// domingo. Siete veces las de un día serían medio centenar de peticiones.
+  @override
+  Future<AgendaWeek> loadWeek(DateTime monday) => _guarded(() async {
+    final branch = await _branches.main();
+    final from = Branch.dateText(monday);
+    final to = Branch.dateText(
+      DateTime.utc(
+        monday.year,
+        monday.month,
+        monday.day + AgendaWeek.length - 1,
+      ),
+    );
+    // Solo quien ya ha llegado puede tener un consentimiento por firmar: es cosa de hoy.
+    final now = branch.now();
+    final today = Branch.dateText(DateTime.utc(now.year, now.month, now.day));
+    final todayInWeek = today.compareTo(from) >= 0 && today.compareTo(to) <= 0;
+    final results = await Future.wait<Object>([
+      _client.send((api) => api.getAppEmployeesApi().listProfessionals()),
+      _client.send(
+        (api) => api.getAppSchedulesApi().getWorkSchedule(from: from, to: to),
+      ),
+      _client.send((api) => api.getAppCatalogApi().listServices()),
+      _client.send(
+        (api) =>
+            api.getAppAppointmentsApi().listAppointments(from: from, to: to),
+      ),
+      _client.send(
+        (api) => api.getAppAgendaApi().listEmployeeBlocks(from: from, to: to),
+      ),
+      _client.send(
+        (api) => api.getAppBranchesApi().getBranchCalendar(
+          id: branch.id,
+          from: from,
+          to: to,
+        ),
+      ),
+      if (todayInWeek)
+        _client.send(
+          (api) => api.getAppFlowApi().listAwaitingConsent(date: today),
+        ),
+    ], eagerError: true);
+
+    return AgendaWeekAssembler(
+      monday: monday,
+      location: branch.location,
+    ).assemble(
+      professionals: results[0] as List<dto.ProfessionalResponse>,
+      workDays: results[1] as List<dto.WorkDayResponse>,
+      services: results[2] as List<dto.ServiceSummaryResponse>,
+      appointments: results[3] as List<dto.AppointmentResponse>,
+      blocks: results[4] as List<dto.EmployeeBlockResponse>,
+      branchDays: results[5] as List<dto.BranchDayResponse>,
+      awaitingConsent: todayInWeek
+          ? (results[6] as dto.AwaitingConsentResponse).lineIds.toSet()
+          : const {},
     );
   });
 

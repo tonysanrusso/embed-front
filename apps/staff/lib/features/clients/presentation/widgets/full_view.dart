@@ -93,8 +93,7 @@ class PhotoFullView extends ConsumerWidget {
   }
 }
 
-/// Un documento firmado a pantalla completa: su PDF si se firmó en la tablet, o la foto del
-/// papel si se firmó en papel.
+/// Un documento firmado a pantalla completa: su PDF.
 class DocumentFullView extends ConsumerWidget {
   const DocumentFullView({
     required this.document,
@@ -111,9 +110,7 @@ class DocumentFullView extends ConsumerWidget {
     final pdfView = ref.watch(pdfViewProvider);
     return _FullView(
       content: ref.watch(signedDocumentProvider(document.id)),
-      builder: (bytes) => document.onPaper
-          ? InteractiveViewer(child: Image.memory(bytes, fit: BoxFit.contain))
-          : pdfView(bytes),
+      builder: pdfView,
       loadError: l10n.documentLoadError,
       closeTooltip: l10n.documentClose,
       onClose: onClose,

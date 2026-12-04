@@ -20,7 +20,6 @@ import 'package:embed_api/src/model/clinical_record_response.dart';
 import 'package:embed_api/src/model/clinical_summary_response.dart';
 import 'package:embed_api/src/model/consent_signature_request.dart';
 import 'package:embed_api/src/model/health_questionnaire_request.dart';
-import 'package:embed_api/src/model/paper_consent_request.dart';
 import 'package:embed_api/src/model/problem_detail.dart';
 import 'package:embed_api/src/model/session_note_form_response.dart';
 import 'package:embed_api/src/model/session_note_request.dart';
@@ -622,7 +621,7 @@ _responseData = rawData == null ? null : deserialize<ClinicalSummaryResponse, Cl
   }
 
   /// Archivo de un documento firmado
-  /// Con permiso clinico. El PDF del documento, o la foto del papel si se firmo en papel. Los archivos no tienen direccion publica: solo salen por aqui, comprobando quien los pide, y cada descarga queda en el registro de accesos. 
+  /// Con permiso clinico. El PDF del documento. Los archivos no tienen direccion publica: solo salen por aqui, comprobando quien los pide, y cada descarga queda en el registro de accesos. Un consentimiento aun sin cerrar (su servicio no se ha iniciado, o no llego a hacerse) se genera al vuelo: dice que esta sin cerrar, no lleva la confirmacion de la profesional y no se guarda. 
   ///
   /// Parameters:
   /// * [id] - Identificador del recurso (UUID)
@@ -1018,107 +1017,6 @@ _responseData = rawData == null ? null : deserialize<List<SignedDocumentResponse
     }
 
     return Response<List<SignedDocumentResponse>>(
-      data: _responseData,
-      headers: _response.headers,
-      isRedirect: _response.isRedirect,
-      requestOptions: _response.requestOptions,
-      redirects: _response.redirects,
-      statusCode: _response.statusCode,
-      statusMessage: _response.statusMessage,
-      extra: _response.extra,
-    );
-  }
-
-  /// Consentimiento firmado en papel
-  /// El plan B: si la tablet no esta disponible o la clienta prefiere papel, se firma en papel y se fotografia con la app. La foto queda en la cita, el documento se cierra con ella y el servicio ya puede empezar. Queda registrado como firma en papel. 
-  ///
-  /// Parameters:
-  /// * [id] - Identificador del recurso (UUID)
-  /// * [lineId] - Identificador del servicio (linea) dentro de la cita
-  /// * [paperConsentRequest] 
-  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
-  /// * [headers] - Can be used to add additional headers to the request
-  /// * [extras] - Can be used to add flags to the request
-  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
-  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
-  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
-  ///
-  /// Returns a [Future] containing a [Response] with a [SignedDocumentResponse] as data
-  /// Throws [DioException] if API call or serialization fails
-  Future<Response<SignedDocumentResponse>> registerPaperConsent({ 
-    required String id,
-    required String lineId,
-    required PaperConsentRequest paperConsentRequest,
-    CancelToken? cancelToken,
-    Map<String, dynamic>? headers,
-    Map<String, dynamic>? extra,
-    ValidateStatus? validateStatus,
-    ProgressCallback? onSendProgress,
-    ProgressCallback? onReceiveProgress,
-  }) async {
-    final _path = r'/app/appointments/{id}/lines/{lineId}/consent/paper'.replaceAll('{' r'id' '}', id.toString()).replaceAll('{' r'lineId' '}', lineId.toString());
-    final _options = Options(
-      method: r'POST',
-      headers: <String, dynamic>{
-        ...?headers,
-      },
-      extra: <String, dynamic>{
-        'secure': <Map<String, String>>[
-          {
-            'type': 'http',
-            'scheme': 'bearer',
-            'name': 'bearerAuth',
-          },
-        ],
-        ...?extra,
-      },
-      contentType: 'application/json',
-      validateStatus: validateStatus,
-    );
-
-    dynamic _bodyData;
-
-    try {
-      _bodyData = jsonEncode(paperConsentRequest);
-
-    } catch(error, stackTrace) {
-      throw DioException(
-         requestOptions: _options.compose(
-          _dio.options,
-          _path,
-        ),
-        type: DioExceptionType.unknown,
-        error: error,
-        stackTrace: stackTrace,
-      );
-    }
-
-    final _response = await _dio.request<Object>(
-      _path,
-      data: _bodyData,
-      options: _options,
-      cancelToken: cancelToken,
-      onSendProgress: onSendProgress,
-      onReceiveProgress: onReceiveProgress,
-    );
-
-    SignedDocumentResponse? _responseData;
-
-    try {
-final rawData = _response.data;
-_responseData = rawData == null ? null : deserialize<SignedDocumentResponse, SignedDocumentResponse>(rawData, 'SignedDocumentResponse', growable: true);
-
-    } catch (error, stackTrace) {
-      throw DioException(
-        requestOptions: _response.requestOptions,
-        response: _response,
-        type: DioExceptionType.unknown,
-        error: error,
-        stackTrace: stackTrace,
-      );
-    }
-
-    return Response<SignedDocumentResponse>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,

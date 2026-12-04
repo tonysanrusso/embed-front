@@ -80,8 +80,9 @@ abstract interface class CashGateway {
   /// Las fichas cuyo nombre, teléfono o documento contiene ese texto.
   Future<List<SaleClient>> searchClients(String text);
 
-  /// Pone a nombre de esa ficha una venta que no tenía: pasa a contar en su historial.
-  Future<void> assignClient(String saleId, String clientId);
+  /// Pone una venta rápida a nombre de esa ficha, para que cuente en su historial, o la
+  /// deja de paso con `null`.
+  Future<void> assignClient(String saleId, String? clientId);
 
   /// Deja la venta con ese contenido, que sustituye entero al que tenía. Con
   /// [approvalPin], el PIN de una administradora, queda aprobado un descuento que pase

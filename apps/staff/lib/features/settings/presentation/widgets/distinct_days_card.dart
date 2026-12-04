@@ -1,3 +1,4 @@
+import 'package:embed_shared/ui/widgets/inline_error.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -256,10 +257,7 @@ class _DistinctDaysCardState extends ConsumerState<DistinctDaysCard> {
           if (!_closes && !slotsValid(_slots))
             Padding(
               padding: const EdgeInsets.only(top: 8),
-              child: Text(
-                l10n.scheduleSlotInvalid,
-                style: text.bodyMedium?.copyWith(color: AppColors.danger),
-              ),
+              child: InlineError(l10n.scheduleSlotInvalid),
             ),
           const SizedBox(height: 14),
           TextField(

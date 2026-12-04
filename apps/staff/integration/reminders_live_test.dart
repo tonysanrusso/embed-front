@@ -56,8 +56,12 @@ void main() {
       for (var ahead = 0; ahead <= RemindersScreen.horizonDays; ahead++) {
         final day = DateTime(today.year, today.month, today.day + ahead);
         final reminders = await gateway.reminders(day);
-        expect(reminders.unsent, lessThanOrEqualTo(reminders.all.length));
-        expect(reminders.toSettle, lessThanOrEqualTo(reminders.all.length));
+        for (final filter in ReminderFilter.values) {
+          expect(
+            reminders.count(filter),
+            lessThanOrEqualTo(reminders.all.length),
+          );
+        }
         for (final reminder in reminders.all) {
           expect(
             DateTime(

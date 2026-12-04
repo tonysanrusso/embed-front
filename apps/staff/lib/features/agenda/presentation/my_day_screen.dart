@@ -142,16 +142,34 @@ class _MyDayScreenState extends ConsumerState<MyDayScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              l10n.sectionMyDay,
-              style: text.headlineMedium?.copyWith(fontSize: 32),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              day.services.isEmpty
-                  ? dayText
-                  : '$dayText · ${l10n.agendaServices(day.services.length)}',
-              style: text.bodyLarge?.copyWith(color: AppColors.inkSoft),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.sectionMyDay,
+                        style: text.headlineMedium?.copyWith(fontSize: 32),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        day.services.isEmpty
+                            ? dayText
+                            : '$dayText · '
+                                  '${l10n.agendaServices(day.services.length)}',
+                        style: text.bodyLarge?.copyWith(
+                          color: AppColors.inkSoft,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                // Cómo lleva el día, de un vistazo.
+                if (day.services.isNotEmpty)
+                  _DayProgress(done: day.performed, total: day.services.length),
+              ],
             ),
             const SizedBox(height: 24),
             Expanded(
@@ -160,10 +178,7 @@ class _MyDayScreenState extends ConsumerState<MyDayScreen> {
                 children: [
                   Expanded(
                     child: day.services.isEmpty
-                        ? Align(
-                            alignment: Alignment.topLeft,
-                            child: Text(l10n.myDayEmpty, style: text.bodyLarge),
-                          )
+                        ? const _EmptyDay()
                         : _services(l10n, text, day),
                   ),
                   // Un día sin citas no tiene nada por escribir, salvo lo de antes.
@@ -234,9 +249,11 @@ class _MyDayScreenState extends ConsumerState<MyDayScreen> {
     );
   }
 
-  /// Lo que toca ahora y, debajo, el día entero por hora.
+  /// Lo que toca ahora —o lo siguiente, si no toca nada— y, debajo, el día entero por
+  /// hora.
   Widget _services(AppLocalizations l10n, TextTheme text, MyDay day) {
     final now = day.now;
+    final next = day.next;
     return ListView(
       padding: const EdgeInsets.only(bottom: 32),
       children: [
@@ -247,20 +264,38 @@ class _MyDayScreenState extends ConsumerState<MyDayScreen> {
             tone: _momentTone(now.moment),
             onOpen: () => setState(() => _openId = now.appointment.id),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 22),
+        ] else if (next != null) ...[
+          _NextCard(
+            service: next,
+            label: _momentText(l10n, next),
+            tone: _momentTone(next.moment),
+            onOpen: () => setState(() => _openId = next.appointment.id),
+          ),
+          const SizedBox(height: 22),
         ],
         Text(l10n.myDayList, style: text.labelSmall),
         const SizedBox(height: 10),
-        for (final service in day.services)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: _ServiceRow(
-              service: service,
-              state: _momentText(l10n, service),
-              tone: _momentTone(service.moment),
-              onOpen: () => setState(() => _openId = service.appointment.id),
-            ),
+        // Una sola pieza con su línea del día: se lee de arriba abajo, como la mañana.
+        Material(
+          color: AppColors.white,
+          borderRadius: const BorderRadius.all(Radius.circular(16)),
+          clipBehavior: Clip.antiAlias,
+          child: Column(
+            children: [
+              for (final (index, service) in day.services.indexed)
+                _ServiceRow(
+                  service: service,
+                  state: _momentText(l10n, service),
+                  tone: _momentTone(service.moment),
+                  first: index == 0,
+                  last: index == day.services.length - 1,
+                  onOpen: () =>
+                      setState(() => _openId = service.appointment.id),
+                ),
+            ],
           ),
+        ),
       ],
     );
   }
@@ -314,9 +349,22 @@ class _MyDayScreenState extends ConsumerState<MyDayScreen> {
         Text(l10n.myDayToWrite, style: text.labelSmall),
         const SizedBox(height: 10),
         if (pending.isEmpty && earlier.isEmpty)
-          Text(
-            l10n.myDayNothingToWrite,
-            style: text.bodyLarge?.copyWith(color: AppColors.inkMuted),
+          _Card(
+            padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+            child: Row(
+              children: [
+                const Icon(
+                  Icons.check_circle_outline,
+                  size: 22,
+                  color: AppColors.success,
+                ),
+                const SizedBox(width: 10),
+                Text(
+                  l10n.myDayNothingToWrite,
+                  style: text.bodyLarge?.copyWith(color: AppColors.inkSoft),
+                ),
+              ],
+            ),
           ),
         for (final service in pending)
           Padding(
@@ -451,27 +499,115 @@ class _MyDayScreenState extends ConsumerState<MyDayScreen> {
 
 /// Una superficie blanca sobre el fondo de la pantalla.
 class _Card extends StatelessWidget {
-  const _Card({required this.child, required this.padding, this.onTap});
+  const _Card({required this.child, required this.padding});
 
   final Widget child;
   final EdgeInsets padding;
-  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     return Material(
       color: AppColors.white,
       borderRadius: const BorderRadius.all(Radius.circular(16)),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(padding: padding, child: child),
+      child: Padding(padding: padding, child: child),
+    );
+  }
+}
+
+/// Lo que se dice de un servicio bajo el nombre de su clienta: a qué hora, qué y dónde.
+String _serviceLine(MyService service, {bool withTime = true}) => [
+  if (withTime) clockText(service.service.startMinute),
+  service.service.serviceName,
+  ?service.service.roomName,
+].join(' · ');
+
+/// Cómo lleva el día: cuántos de sus servicios ha hecho ya.
+class _DayProgress extends StatelessWidget {
+  const _DayProgress({required this.done, required this.total});
+
+  final int done;
+  final int total;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    return SizedBox(
+      width: 200,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Text(
+            l10n.myDayProgress(done, total),
+            style: text.bodyMedium?.copyWith(color: AppColors.inkSoft),
+          ),
+          const SizedBox(height: 8),
+          ClipRRect(
+            borderRadius: const BorderRadius.all(Radius.circular(3)),
+            child: LinearProgressIndicator(
+              value: total == 0 ? 0 : done / total,
+              minHeight: 6,
+              backgroundColor: AppColors.mist,
+              color: AppColors.accent,
+            ),
+          ),
+          const SizedBox(height: 4),
+        ],
       ),
     );
   }
 }
 
-/// El servicio que le toca ahora, con su cita a un toque.
+/// Un día sin citas: se dice con calma, no con una pantalla en blanco.
+class _EmptyDay extends StatelessWidget {
+  const _EmptyDay();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    return Align(
+      alignment: Alignment.topCenter,
+      child: _Card(
+        padding: const EdgeInsets.fromLTRB(32, 48, 32, 48),
+        child: SizedBox(
+          width: double.infinity,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 64,
+                height: 64,
+                decoration: const BoxDecoration(
+                  color: AppColors.accentSoft,
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.wb_sunny_outlined,
+                  size: 30,
+                  color: AppColors.accent,
+                ),
+              ),
+              const SizedBox(height: 18),
+              Text(
+                l10n.myDayEmpty,
+                style: text.headlineMedium?.copyWith(fontSize: 24),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                l10n.myDayEmptyHint,
+                style: text.bodyLarge?.copyWith(color: AppColors.inkMuted),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// El servicio que le toca ahora, con su cita a un toque. Es lo único oscuro de la
+/// pantalla: se ve antes que nada.
 class _NowCard extends StatelessWidget {
   const _NowCard({
     required this.service,
@@ -489,56 +625,69 @@ class _NowCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
-    return _Card(
-      padding: const EdgeInsets.fromLTRB(28, 24, 28, 24),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                StatusTag(label, tone: tone),
-                const SizedBox(height: 8),
-                Text(
-                  service.appointment.clientName ??
-                      l10n.agendaWalkIn(ClientWords.of(context).singularTitle),
-                  style: text.headlineMedium?.copyWith(fontSize: 28),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  '${clockText(service.service.startMinute)} · '
-                  '${service.service.serviceName}',
-                  style: text.bodyLarge?.copyWith(color: AppColors.inkSoft),
-                ),
-              ],
+    return Material(
+      color: AppColors.graphite,
+      borderRadius: const BorderRadius.all(Radius.circular(20)),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(28, 26, 28, 26),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  StatusTag(label, tone: tone),
+                  const SizedBox(height: 12),
+                  Text(
+                    service.appointment.clientName ??
+                        l10n.agendaWalkIn(
+                          ClientWords.of(context).singularTitle,
+                        ),
+                    style: text.headlineMedium?.copyWith(
+                      fontSize: 30,
+                      color: AppColors.white,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    _serviceLine(service),
+                    style: text.bodyLarge?.copyWith(
+                      color: AppColors.onGraphiteMuted,
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-          const SizedBox(width: 24),
-          FilledButton(
-            onPressed: onOpen,
-            style: FilledButton.styleFrom(
-              minimumSize: const Size(0, 64),
-              padding: const EdgeInsets.symmetric(horizontal: 36),
+            const SizedBox(width: 24),
+            FilledButton(
+              onPressed: onOpen,
+              style: FilledButton.styleFrom(
+                backgroundColor: AppColors.white,
+                foregroundColor: AppColors.ink,
+                minimumSize: const Size(0, 64),
+                padding: const EdgeInsets.symmetric(horizontal: 36),
+              ),
+              child: Text(l10n.myDayOpen),
             ),
-            child: Text(l10n.myDayOpen),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
 }
 
-/// Un servicio del día: a qué hora, a quién, qué, y cómo va.
-class _ServiceRow extends StatelessWidget {
-  const _ServiceRow({
+/// Lo siguiente, cuando ahora no le toca nada: más ligera que la de «ahora», porque
+/// todavía no pide nada.
+class _NextCard extends StatelessWidget {
+  const _NextCard({
     required this.service,
-    required this.state,
+    required this.label,
     required this.tone,
     required this.onOpen,
   });
 
   final MyService service;
-  final String state;
+  final String label;
   final StatusTone tone;
   final VoidCallback onOpen;
 
@@ -546,52 +695,176 @@ class _ServiceRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
+    return _Card(
+      padding: const EdgeInsets.fromLTRB(28, 22, 28, 22),
+      child: Row(
+        children: [
+          Text(
+            clockText(service.service.startMinute),
+            style: text.headlineMedium?.copyWith(
+              fontSize: 34,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+          const SizedBox(width: 24),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Text(l10n.myDayNext, style: text.labelSmall),
+                    const SizedBox(width: 12),
+                    StatusTag(label, tone: tone),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  service.appointment.clientName ??
+                      l10n.agendaWalkIn(ClientWords.of(context).singularTitle),
+                  style: text.headlineMedium?.copyWith(fontSize: 24),
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  _serviceLine(service, withTime: false),
+                  style: text.bodyLarge?.copyWith(color: AppColors.inkSoft),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 24),
+          OutlinedButton(onPressed: onOpen, child: Text(l10n.myDayOpen)),
+        ],
+      ),
+    );
+  }
+}
+
+/// Un servicio en la línea del día: a qué hora, a quién, qué, y cómo va.
+class _ServiceRow extends StatelessWidget {
+  const _ServiceRow({
+    required this.service,
+    required this.state,
+    required this.tone,
+    required this.first,
+    required this.last,
+    required this.onOpen,
+  });
+
+  final MyService service;
+  final String state;
+  final StatusTone tone;
+
+  /// Es el primero o el último del día: la línea no sigue por ese lado.
+  final bool first;
+  final bool last;
+  final VoidCallback onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final moment = service.moment;
     // Lo que ya pasó se lee más apagado que lo que queda.
     final past =
-        service.moment == MyServiceMoment.done ||
-        service.moment == MyServiceMoment.dropped;
-    return _Card(
+        moment == MyServiceMoment.done || moment == MyServiceMoment.dropped;
+    // El punto dice lo mismo que la etiqueta: lleno si ya se hizo o está en marcha, hueco
+    // si aún no ha empezado.
+    final filled =
+        moment == MyServiceMoment.done ||
+        moment == MyServiceMoment.toWrite ||
+        moment == MyServiceMoment.inProgress;
+    final dot = switch (moment) {
+      MyServiceMoment.done => AppColors.success,
+      MyServiceMoment.toWrite ||
+      MyServiceMoment.inReception => AppColors.warning,
+      MyServiceMoment.inProgress || MyServiceMoment.ready => AppColors.accent,
+      MyServiceMoment.expected || MyServiceMoment.dropped => AppColors.line,
+    };
+    Widget rail({required bool visible}) => Expanded(
+      child: Container(
+        width: 2,
+        color: visible ? AppColors.mist : AppColors.white,
+      ),
+    );
+    return InkWell(
       onTap: onOpen,
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 48),
+      child: IntrinsicHeight(
         child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            const SizedBox(width: 20),
             SizedBox(
-              width: 64,
-              child: Text(
-                clockText(service.service.startMinute),
-                style: text.headlineMedium?.copyWith(
-                  fontSize: 19,
-                  color: past ? AppColors.inkMuted : AppColors.ink,
+              width: 58,
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Text(
+                  clockText(service.service.startMinute),
+                  style: text.headlineMedium?.copyWith(
+                    fontSize: 19,
+                    color: past ? AppColors.inkMuted : AppColors.ink,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
                 ),
               ),
             ),
-            Expanded(
+            SizedBox(
+              width: 14,
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    service.appointment.clientName ??
-                        l10n.agendaWalkIn(
-                          ClientWords.of(context).singularTitle,
-                        ),
-                    style: text.titleMedium?.copyWith(
-                      color: past ? AppColors.inkSoft : AppColors.ink,
+                  rail(visible: !first),
+                  Container(
+                    width: 14,
+                    height: 14,
+                    decoration: BoxDecoration(
+                      color: filled ? dot : AppColors.white,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: dot, width: 2),
                     ),
-                    overflow: TextOverflow.ellipsis,
                   ),
-                  const SizedBox(height: 2),
-                  Text(
-                    service.service.serviceName,
-                    style: text.bodyMedium?.copyWith(color: AppColors.inkMuted),
-                    overflow: TextOverflow.ellipsis,
-                  ),
+                  rail(visible: !last),
                 ],
               ),
             ),
+            const SizedBox(width: 18),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      service.appointment.clientName ??
+                          l10n.agendaWalkIn(
+                            ClientWords.of(context).singularTitle,
+                          ),
+                      style: text.titleMedium?.copyWith(
+                        color: past ? AppColors.inkSoft : AppColors.ink,
+                      ),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      _serviceLine(service, withTime: false),
+                      style: text.bodyMedium?.copyWith(
+                        color: AppColors.inkMuted,
+                      ),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
+              ),
+            ),
             const SizedBox(width: 16),
-            StatusTag(state, tone: tone),
+            Center(child: StatusTag(state, tone: tone)),
+            const SizedBox(width: 6),
+            const Center(
+              child: Icon(Icons.chevron_right, color: AppColors.inkMuted),
+            ),
+            const SizedBox(width: 12),
           ],
         ),
       ),

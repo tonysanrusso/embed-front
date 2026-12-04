@@ -1,5 +1,6 @@
 import 'package:embed_api/embed_api.dart' as dto;
 
+import '../../../core/api/branch_directory.dart';
 import '../../../core/api/tag_color.dart';
 
 import 'package:timezone/timezone.dart' as tz;
@@ -10,6 +11,7 @@ import '../domain/model/agenda_column.dart';
 import '../domain/model/agenda_day.dart';
 import '../domain/model/agenda_entry.dart';
 import '../domain/model/agenda_entry_state.dart';
+import '../domain/model/agenda_week.dart';
 import '../domain/model/appointment_service.dart';
 import '../domain/model/appointment_status.dart';
 import '../domain/model/day_opening.dart';
@@ -261,7 +263,8 @@ class AgendaDayAssembler {
     dto.VisitStatus.ARRIVED => VisitStatus.arrived,
     dto.VisitStatus.IN_PROGRESS => VisitStatus.inProgress,
     dto.VisitStatus.COMPLETED => VisitStatus.completed,
-    dto.VisitStatus.NOT_PERFORMED => VisitStatus.notPerformed,
+    // Una visita en la que no se hizo nada tampoco: su sitio es la ficha de la clienta.
+    dto.VisitStatus.NOT_PERFORMED ||
     dto.VisitStatus.CANCELLED_ON_TIME ||
     dto.VisitStatus.CANCELLED_LATE ||
     dto.VisitStatus.NO_SHOW => null,
@@ -280,4 +283,79 @@ class AgendaDayAssembler {
         dto.AppointmentPaymentStatus.DEPOSIT_PAID => PaymentStatus.depositPaid,
         dto.AppointmentPaymentStatus.PAID => PaymentStatus.paid,
       };
+}
+
+/// Compone una semana a partir de lo que la API devuelve de un tirón para sus siete días:
+/// reparte cada cosa en su día y deja que [AgendaDayAssembler] componga cada uno.
+class AgendaWeekAssembler {
+  const AgendaWeekAssembler({required this.monday, required this.location});
+
+  /// El lunes de la semana (medianoche UTC de esa fecha).
+  final DateTime monday;
+  final tz.Location location;
+
+  AgendaWeek assemble({
+    required List<dto.ProfessionalResponse> professionals,
+    required List<dto.WorkDayResponse> workDays,
+    required List<dto.ServiceSummaryResponse> services,
+    required List<dto.AppointmentResponse> appointments,
+    required List<dto.EmployeeBlockResponse> blocks,
+    required List<dto.BranchDayResponse> branchDays,
+    required Set<String> awaitingConsent,
+  }) {
+    return AgendaWeek(
+      monday: monday,
+      days: [
+        for (var index = 0; index < AgendaWeek.length; index++)
+          _day(
+            DateTime.utc(monday.year, monday.month, monday.day + index),
+            professionals: professionals,
+            workDays: workDays,
+            services: services,
+            appointments: appointments,
+            blocks: blocks,
+            branchDays: branchDays,
+            awaitingConsent: awaitingConsent,
+          ),
+      ],
+    );
+  }
+
+  AgendaDay _day(
+    DateTime day, {
+    required List<dto.ProfessionalResponse> professionals,
+    required List<dto.WorkDayResponse> workDays,
+    required List<dto.ServiceSummaryResponse> services,
+    required List<dto.AppointmentResponse> appointments,
+    required List<dto.EmployeeBlockResponse> blocks,
+    required List<dto.BranchDayResponse> branchDays,
+    required Set<String> awaitingConsent,
+  }) {
+    final date = Branch.dateText(day);
+    final start = tz.TZDateTime(location, day.year, day.month, day.day);
+    final end = tz.TZDateTime(location, day.year, day.month, day.day + 1);
+    return AgendaDayAssembler(day: day, location: location).assemble(
+      professionals: professionals,
+      workDays: [
+        for (final workDay in workDays)
+          if (workDay.date == date) workDay,
+      ],
+      services: services,
+      // Una cita es del día en que empieza, en el reloj de la sede.
+      appointments: [
+        for (final appointment in appointments)
+          if (!appointment.startsAt.isBefore(start) &&
+              appointment.startsAt.isBefore(end))
+            appointment,
+      ],
+      // Un bloqueo sale en cada día que toca.
+      blocks: [
+        for (final block in blocks)
+          if (block.startsAt.isBefore(end) && block.endsAt.isAfter(start))
+            block,
+      ],
+      branchDay: branchDays.firstWhere((branchDay) => branchDay.date == date),
+      awaitingConsent: awaitingConsent,
+    );
+  }
 }

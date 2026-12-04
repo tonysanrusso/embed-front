@@ -189,7 +189,7 @@ class _SaleFlowState extends ConsumerState<SaleFlow> {
         ),
   );
 
-  Future<void> _assignClient(Sale sale, String clientId) => _run(
+  Future<void> _assignClient(Sale sale, String? clientId) => _run(
     _Step.client,
     () => ref
         .read(cashDeskProvider)
@@ -321,6 +321,18 @@ class _SaleFlowState extends ConsumerState<SaleFlow> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
+                            // De quién es va primero: una venta de cita es de su
+                            // clienta, una rápida puede ser de alguien o de paso.
+                            if (widget.origin.kind == SaleKind.quick &&
+                                !loaded.voided)
+                              SaleClientCard(
+                                clientName: loaded.clientName,
+                                editable: loaded.open,
+                                onAssign: busy
+                                    ? null
+                                    : (clientId) =>
+                                          _assignClient(loaded, clientId),
+                              ),
                             SaleDetail(
                               sale: loaded,
                               refunded: _refundedOf(loaded),
@@ -367,17 +379,6 @@ class _SaleFlowState extends ConsumerState<SaleFlow> {
                                             variantId,
                                             professionalId,
                                           ),
-                              ),
-                            // Una venta sin ficha puede pasar a ser de alguien, antes
-                            // o después de cobrarla.
-                            if (loaded.clientId == null &&
-                                !loaded.voided &&
-                                !widget.origin.deposit)
-                              SaleClientCard(
-                                onAssign: busy
-                                    ? null
-                                    : (clientId) =>
-                                          _assignClient(loaded, clientId),
                               ),
                             // Con la venta vacía aún no hay a qué ponerle descuento
                             // ni comprobante.

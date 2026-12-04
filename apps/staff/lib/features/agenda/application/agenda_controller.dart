@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../domain/model/agenda_failure.dart';
 import '../domain/model/agenda_day.dart';
+import '../domain/model/agenda_week.dart';
 import '../domain/model/client_alerts.dart';
 import '../domain/model/offline_action.dart';
 import '../domain/model/photo_moment.dart';
@@ -14,6 +15,7 @@ import '../domain/model/visit_outcome.dart';
 import '../domain/port/agenda_gateway.dart';
 import 'agenda_ports.dart';
 import 'agenda_state.dart';
+import 'agenda_week_provider.dart';
 import 'offline_desk.dart';
 import 'visit_action_result.dart';
 import 'visit_flow_providers.dart';
@@ -40,7 +42,16 @@ class AgendaController extends Notifier<AgendaState> {
 
   Future<void> showNextDay() => _show(_shift(1));
 
+  /// El mismo día de la semana anterior, o de la siguiente: así se mueve la vista de la
+  /// semana, que es la del día que se ve.
+  Future<void> showPreviousWeek() => _show(_shift(-AgendaWeek.length));
+
+  Future<void> showNextWeek() => _show(_shift(AgendaWeek.length));
+
   Future<void> showToday() => _show(state.today);
+
+  /// Pasa a ver ese día.
+  Future<void> showDay(DateTime day) => _show(day);
 
   /// Vuelve a intentar cargar el día tras un fallo.
   Future<void> retry() => state.day == null ? _start() : _show(state.day);
@@ -288,26 +299,6 @@ class AgendaController extends Notifier<AgendaState> {
     }
   }
 
-  /// Registra el consentimiento de un servicio firmado en papel, con la foto del
-  /// documento. Devuelve por qué no se ha podido, o `null`.
-  Future<AgendaFailure?> registerPaperConsent(
-    String appointmentId,
-    String lineId, {
-    required Uint8List photo,
-    String? guardianName,
-    String? guardianDocument,
-  }) => _advance(
-    () => ref
-        .read(sessionGatewayProvider)
-        .registerPaperConsent(
-          appointmentId,
-          lineId,
-          photo: photo,
-          guardianName: guardianName,
-          guardianDocument: guardianDocument,
-        ),
-  );
-
   /// Marca que un servicio no se realiza. Devuelve por qué no se ha podido, o `null`.
   Future<AgendaFailure?> dropService(
     String appointmentId,
@@ -386,8 +377,10 @@ class AgendaController extends Notifier<AgendaState> {
     }
   }
 
-  /// Da por caducados los pasos de las citas: los del detalle abierto y los de «Mi día».
+  /// Da por caducado lo que sale de las citas además del día que se ve: los pasos del
+  /// detalle abierto, «Mi día» y la vista de la semana.
   void _stepsChanged() {
+    ref.invalidate(agendaWeekProvider);
     ref.invalidate(visitFlowProvider);
     ref.invalidate(myDaySourceProvider);
     ref.invalidate(earlierNotesProvider);

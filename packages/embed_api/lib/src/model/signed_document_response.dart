@@ -4,7 +4,6 @@
 
 // ignore_for_file: unused_element
 import 'package:embed_api/src/model/signed_document_type.dart';
-import 'package:embed_api/src/model/signature_method.dart';
 import 'package:json_annotation/json_annotation.dart';
 
 part 'signed_document_response.g.dart';
@@ -33,8 +32,6 @@ class SignedDocumentResponse {
     required  this.type,
 
     required  this.templateVersionId,
-
-    required  this.method,
 
     required  this.signedAt,
 
@@ -148,18 +145,6 @@ class SignedDocumentResponse {
 
   @JsonKey(
     
-    name: r'method',
-    required: true,
-    includeIfNull: false,
-  )
-
-
-  final SignatureMethod method;
-
-
-
-  @JsonKey(
-    
     name: r'signedAt',
     required: true,
     includeIfNull: false,
@@ -256,7 +241,7 @@ class SignedDocumentResponse {
 
 
 
-      /// Esta cerrado, con su PDF o la foto del papel guardados - ya no admite cambios
+      /// Esta cerrado, con su PDF guardado - ya no admite cambios
   @JsonKey(
     
     name: r'sealed',
@@ -305,7 +290,6 @@ class SignedDocumentResponse {
       other.serviceName == serviceName &&
       other.type == type &&
       other.templateVersionId == templateVersionId &&
-      other.method == method &&
       other.signedAt == signedAt &&
       other.signerName == signerName &&
       other.guardianName == guardianName &&
@@ -327,7 +311,6 @@ class SignedDocumentResponse {
         serviceName.hashCode +
         type.hashCode +
         templateVersionId.hashCode +
-        method.hashCode +
         signedAt.hashCode +
         signerName.hashCode +
         guardianName.hashCode +

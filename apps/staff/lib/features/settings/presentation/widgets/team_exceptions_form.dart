@@ -1,3 +1,4 @@
+import 'package:embed_shared/ui/widgets/inline_error.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -384,10 +385,7 @@ class _TeamExceptionsFormState extends ConsumerState<TeamExceptionsForm> {
           if (_what == _What.extra && !_extra.valid)
             Padding(
               padding: const EdgeInsets.only(top: 8),
-              child: Text(
-                l10n.teamExceptionExtraInvalid,
-                style: text.bodyMedium?.copyWith(color: AppColors.danger),
-              ),
+              child: InlineError(l10n.teamExceptionExtraInvalid),
             ),
           const SizedBox(height: 14),
           TextField(

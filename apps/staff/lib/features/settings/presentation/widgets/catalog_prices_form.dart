@@ -1,3 +1,4 @@
+import 'package:embed_shared/ui/widgets/nudge.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -154,20 +155,23 @@ class _CatalogPricesFormState extends ConsumerState<CatalogPricesForm> {
             Expanded(child: Text(name, style: text.bodyLarge)),
             SizedBox(
               width: 260,
-              child: TextField(
-                controller: controller,
-                onChanged: (_) => setState(() {
-                  _failure = null;
-                  _justSaved = false;
-                }),
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
-                decoration: InputDecoration(
-                  hintText: l10n.catalogPricesBase(base),
-                  errorText: written.isNotEmpty && parseAmount(written) == null
-                      ? l10n.catalogPriceInvalid
-                      : null,
+              child: FieldNudge(
+                child: TextField(
+                  controller: controller,
+                  onChanged: (_) => setState(() {
+                    _failure = null;
+                    _justSaved = false;
+                  }),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  decoration: InputDecoration(
+                    hintText: l10n.catalogPricesBase(base),
+                    errorText:
+                        written.isNotEmpty && parseAmount(written) == null
+                        ? l10n.catalogPriceInvalid
+                        : null,
+                  ),
                 ),
               ),
             ),

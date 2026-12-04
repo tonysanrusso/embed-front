@@ -10,9 +10,10 @@ ClientVisitService _$ClientVisitServiceFromJson(Map<String, dynamic> json) =>
     $checkedCreate('ClientVisitService', json, ($checkedConvert) {
       $checkKeys(
         json,
-        requiredKeys: const ['name', 'professionalName', 'performed'],
+        requiredKeys: const ['lineId', 'name', 'professionalName', 'performed'],
       );
       final val = ClientVisitService(
+        lineId: $checkedConvert('lineId', (v) => v as String),
         name: $checkedConvert('name', (v) => v as String),
         professionalName: $checkedConvert(
           'professionalName',
@@ -25,6 +26,7 @@ ClientVisitService _$ClientVisitServiceFromJson(Map<String, dynamic> json) =>
 
 Map<String, dynamic> _$ClientVisitServiceToJson(ClientVisitService instance) =>
     <String, dynamic>{
+      'lineId': instance.lineId,
       'name': instance.name,
       'professionalName': instance.professionalName,
       'performed': instance.performed,

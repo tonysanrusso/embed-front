@@ -214,7 +214,6 @@ class _SessionPhotosState extends ConsumerState<SessionPhotos> {
         AgendaFailureReason.alertsPending ||
         AgendaFailureReason.wrongPin ||
         AgendaFailureReason.pinLocked ||
-        AgendaFailureReason.guardianRequired ||
         AgendaFailureReason.unexpected => l10n.photosSaveError,
       };
 }

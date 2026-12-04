@@ -1280,7 +1280,11 @@ void main() {
     // Los motivos: los de ejemplo, cada uno en su paso.
     var offered = await skips.reasons();
     expect(
-      offered.firstWhere((r) => r.description == 'Lo rellenó en papel').step,
+      offered
+          .firstWhere(
+            (r) => r.description == 'Lo contestó en su visita anterior',
+          )
+          .step,
       SkipStep.healthQuestionnaire,
     );
     expect(
@@ -2207,16 +2211,23 @@ void main() {
     final api = await session('Valeria Quispe');
     final reports = ReportsApiGateway(api, BranchDirectory(api));
     final today = await reports.today();
-    final month = ReportSpan.month.around(today);
+    final month = ReportPeriod.of(ReportSpan.month, today, today: today);
 
-    // Cada bloque trae sus cifras, comparadas con un periodo anterior de la misma
-    // duración, y sus tablas con una celda por columna.
+    // Cada bloque trae sus cifras, comparadas con los mismos días del mes anterior, las
+    // principales señaladas, y sus tablas con una celda por columna.
     for (final block in ReportBlock.values) {
       final report = await reports.report((
         block: block,
+        span: month.span,
         from: month.from,
         to: month.to,
       ));
+      expect(report.headlines, isNotEmpty, reason: '$block');
+      expect(
+        report.previousFrom,
+        DateTime(today.year, today.month - 1),
+        reason: '$block',
+      );
       expect(report.currency, 'PEN', reason: '$block');
       expect(report.metrics, isNotEmpty, reason: '$block');
       expect(report.previousTo.isBefore(month.from), isTrue, reason: '$block');
@@ -2235,6 +2246,7 @@ void main() {
     // El mismo informe, en un Excel de verdad que no se queda en el dispositivo.
     final path = await reports.fetchExport((
       block: ReportBlock.sales,
+      span: month.span,
       from: month.from,
       to: month.to,
     ));
@@ -2286,6 +2298,7 @@ void main() {
     await expectLater(
       reception.report((
         block: ReportBlock.sales,
+        span: month.span,
         from: month.from,
         to: month.to,
       )),

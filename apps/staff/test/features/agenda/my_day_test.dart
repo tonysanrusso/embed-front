@@ -68,6 +68,9 @@ void main() {
       expect(day.services.single.service.lineId, 'linea-ana');
       expect(day.services.single.moment, MyServiceMoment.expected);
       expect(day.now, isNull);
+      // Sin nada entre manos, lo siguiente es la que falta por llegar.
+      expect(day.next, same(day.services.single));
+      expect(day.performed, 0);
       expect(day.toWrite, isEmpty);
     });
 
@@ -94,6 +97,8 @@ void main() {
 
       expect(day.services.single.moment, MyServiceMoment.ready);
       expect(day.now?.service.lineId, 'linea-ana');
+      // Con algo que le toca ahora, no hay «a continuación».
+      expect(day.next, isNull);
     });
 
     test('lo que tiene en marcha es lo que le toca ahora', () async {
@@ -116,6 +121,9 @@ void main() {
       expect(day.services.single.moment, MyServiceMoment.toWrite);
       expect(day.toWrite.single.notesPending, isTrue);
       expect(day.now, isNull);
+      // Ya está hecho, aunque le falte escribir; y no queda nada por delante.
+      expect(day.performed, 1);
+      expect(day.next, isNull);
     });
 
     test('con las notas hechas y sin las fotos, quedan las fotos', () async {
@@ -226,6 +234,9 @@ void main() {
       expect(find.text('Ana Torres'), findsNWidgets(2));
       expect(find.text('Diseño de cejas'), findsNothing);
       expect(find.text('Todo al día.'), findsOneWidget);
+      // Le toca ahora: no es «a continuación». Y cómo lleva el día.
+      expect(find.text('A CONTINUACIÓN'), findsNothing);
+      expect(find.text('0 de 1 hechos'), findsOneWidget);
 
       // «Abrir la cita» lleva al mismo detalle que la agenda, y desde ahí se inicia.
       await tester.tap(find.text('Abrir la cita'));
@@ -310,7 +321,9 @@ void main() {
         tester,
         setup: (gateway) => gateway.anaVisit = VisitStatus.confirmed,
       );
-      expect(find.text('Aún no ha llegado'), findsOneWidget);
+      // Sale dos veces: arriba, como lo siguiente, y en la línea del día.
+      expect(find.text('A CONTINUACIÓN'), findsOneWidget);
+      expect(find.text('Aún no ha llegado'), findsNWidgets(2));
       // La primera consulta solo deja apuntado desde dónde seguir preguntando.
       await tester.pump(const Duration(seconds: 10));
       await tester.pumpAndSettle();
@@ -323,14 +336,20 @@ void main() {
       await tester.pump(const Duration(seconds: 10));
       await tester.pumpAndSettle();
 
-      expect(find.text('Falta algo en recepción'), findsOneWidget);
+      expect(find.text('Falta algo en recepción'), findsNWidgets(2));
     });
 
     testWidgets('un día sin citas lo dice', (tester) async {
       await pumpMyDay(tester, setup: (gateway) => gateway.anaVisit = null);
 
-      expect(find.text('Hoy no tienes citas.'), findsOneWidget);
+      expect(find.text('Hoy no tienes citas'), findsOneWidget);
+      expect(
+        find.text('En cuanto te reserven una, saldrá aquí.'),
+        findsOneWidget,
+      );
       expect(find.text('TU DÍA'), findsNothing);
+      // Sin servicios no hay avance que enseñar.
+      expect(find.textContaining('hechos'), findsNothing);
     });
 
     testWidgets('si no se puede cargar lo dice y deja reintentar', (
@@ -349,7 +368,7 @@ void main() {
       await tester.tap(find.text('Reintentar'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Ana Torres'), findsOneWidget);
+      expect(find.text('Ana Torres'), findsNWidgets(2));
     });
 
     testWidgets('se pone al día al recargar la agenda', (tester) async {
@@ -366,7 +385,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Hoy no tienes citas.'), findsOneWidget);
+      expect(find.text('Hoy no tienes citas'), findsOneWidget);
     });
   });
 }

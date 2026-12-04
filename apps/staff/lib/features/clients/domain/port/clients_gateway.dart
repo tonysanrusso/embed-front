@@ -28,6 +28,13 @@ abstract interface class ClientsGateway {
   /// [historyLimit] más recientes.
   Future<ClientVisits> visits(String clientId, {required int historyLimit});
 
+  /// Una cita suya, con sus servicios, para abrir su detalle.
+  Future<ClientVisit> visit(String clientId, String appointmentId);
+
+  /// Lo cobrado de una cita, su adelanto incluido, de lo más reciente a lo más antiguo.
+  /// Solo lo puede pedir quien lleva la caja.
+  Future<List<VisitSale>> visitSales(String appointmentId);
+
   /// Lo que ha respondido a cada autorización que el centro le pide.
   Future<List<ClientAuthorization>> authorizations(String clientId);
 
@@ -116,8 +123,8 @@ abstract interface class ClientsGateway {
   /// Anota una prueba de alergia que se le ha hecho. Pide permiso clínico.
   Future<void> addAllergyTest(String clientId, AllergyTest test);
 
-  /// El archivo de un documento firmado: su PDF, o la foto del papel. Pide permiso clínico
-  /// y cada descarga queda registrada.
+  /// El archivo de un documento firmado: su PDF. Pide permiso clínico y cada descarga
+  /// queda registrada.
   Future<Uint8List> document(String documentId);
 
   /// Una foto de una sesión, tal como se guardó. Pide permiso clínico y queda registrado.

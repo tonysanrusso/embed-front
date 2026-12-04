@@ -6,6 +6,7 @@
 import 'package:embed_api/src/model/clinical_questionnaire.dart';
 import 'package:embed_api/src/model/allergy_test_response.dart';
 import 'package:embed_api/src/model/session_photo_response.dart';
+import 'package:embed_api/src/model/visit_answers_response.dart';
 import 'package:embed_api/src/model/client_alert_response.dart';
 import 'package:embed_api/src/model/session_note_response.dart';
 import 'package:json_annotation/json_annotation.dart';
@@ -28,6 +29,8 @@ class ClinicalRecordResponse {
     required  this.alerts,
 
     required  this.questionnaire,
+
+    required  this.visitAnswers,
 
     required  this.allergyTests,
 
@@ -70,6 +73,19 @@ class ClinicalRecordResponse {
 
 
   final ClinicalQuestionnaire questionnaire;
+
+
+
+      /// Lo que respondio en cada cita, de lo mas reciente a lo mas antiguo, para verlo en el detalle de esa cita 
+  @JsonKey(
+    
+    name: r'visitAnswers',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final List<VisitAnswersResponse> visitAnswers;
 
 
 
@@ -116,6 +132,7 @@ class ClinicalRecordResponse {
       other.clientId == clientId &&
       other.alerts == alerts &&
       other.questionnaire == questionnaire &&
+      other.visitAnswers == visitAnswers &&
       other.allergyTests == allergyTests &&
       other.notes == notes &&
       other.photos == photos;
@@ -125,6 +142,7 @@ class ClinicalRecordResponse {
         clientId.hashCode +
         alerts.hashCode +
         questionnaire.hashCode +
+        visitAnswers.hashCode +
         allergyTests.hashCode +
         notes.hashCode +
         photos.hashCode;

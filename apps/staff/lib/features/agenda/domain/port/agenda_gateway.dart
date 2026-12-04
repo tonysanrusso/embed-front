@@ -2,6 +2,7 @@ import '../model/earlier_note.dart';
 import '../model/offline_action.dart';
 import '../model/agenda_changes.dart';
 import '../model/agenda_day.dart';
+import '../model/agenda_week.dart';
 import '../model/branch_moment.dart';
 import '../model/client_alerts.dart';
 import '../model/skip_reason.dart';
@@ -17,6 +18,9 @@ abstract interface class AgendaGateway {
 
   /// La agenda de un día, por profesional, en la hora de la sede.
   Future<AgendaDay> loadDay(DateTime day);
+
+  /// La agenda de la semana que empieza ese lunes, día a día, en la hora de la sede.
+  Future<AgendaWeek> loadWeek(DateTime monday);
 
   /// Pregunta si ha cambiado alguna cita desde [cursor]; sin él, solo devuelve desde
   /// dónde seguir preguntando.

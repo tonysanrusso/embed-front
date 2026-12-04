@@ -9,6 +9,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../application/clients_ports.dart';
 import '../../domain/model/clinical_record.dart';
 import 'clinical_editors.dart';
+import 'clinical_pieces.dart';
 import 'record_block.dart';
 
 /// La ficha clínica de una clienta: sus alertas, su cuestionario de salud, las notas de
@@ -115,38 +116,7 @@ class _Answers extends StatelessWidget {
         style: text.bodyLarge?.copyWith(color: AppColors.inkMuted),
       );
     }
-    return Column(
-      children: [
-        for (final answer in answers)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  flex: 3,
-                  child: Text(
-                    answer.question,
-                    style: text.bodyMedium?.copyWith(color: AppColors.inkSoft),
-                  ),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  flex: 2,
-                  child: Text(
-                    answer.answer,
-                    textAlign: TextAlign.end,
-                    style: text.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: answer.alert ? AppColors.warning : AppColors.ink,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-      ],
-    );
+    return HealthAnswersList(answers: answers);
   }
 }
 
@@ -197,23 +167,8 @@ class _Notes extends StatelessWidget {
                     ],
                   ],
                 ),
-                if (note.values.isNotEmpty) ...[
-                  const SizedBox(height: 2),
-                  Text(
-                    note.values
-                        .map((value) => '${value.label}: ${value.value}')
-                        .join(' · '),
-                    style: text.bodyMedium?.copyWith(color: AppColors.inkSoft),
-                  ),
-                ],
-                if (note.observations case final observations?
-                    when observations.isNotEmpty) ...[
-                  const SizedBox(height: 2),
-                  Text(
-                    observations,
-                    style: text.bodyMedium?.copyWith(color: AppColors.inkSoft),
-                  ),
-                ],
+                const SizedBox(height: 2),
+                SessionNoteBody(note: note),
               ],
             ),
           ),

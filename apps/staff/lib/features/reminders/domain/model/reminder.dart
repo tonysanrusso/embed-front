@@ -55,6 +55,26 @@ class Reminder {
 
   /// Lo que se puede adelantar de esa cita, además de avisarla y de que confirme.
   final Set<ReminderPending> pending;
+
+  /// Tiene algo que resolver antes de que llegue: datos que faltan o un adelanto sin
+  /// pagar. La primera visita no es algo que resolver.
+  bool get toSettle =>
+      pending.contains(ReminderPending.incompleteRecord) ||
+      pending.contains(ReminderPending.unpaidDeposit);
+}
+
+/// Qué citas de un día se miran: todas, o solo las que piden algo.
+enum ReminderFilter {
+  all,
+
+  /// Las que quedan por avisar.
+  unsent,
+
+  /// Las que aún no han dicho que vienen.
+  unconfirmed,
+
+  /// Las que tienen algo que resolver antes de que lleguen.
+  toSettle,
 }
 
 /// Las citas de un día que están por llegar, por hora.
@@ -63,16 +83,18 @@ class DayReminders {
 
   final List<Reminder> all;
 
-  /// Cuántas quedan por avisar.
-  int get unsent => all.where((reminder) => !reminder.sent).length;
+  /// Las de ese filtro, por hora.
+  List<Reminder> only(ReminderFilter filter) => [
+    for (final reminder in all)
+      if (switch (filter) {
+        ReminderFilter.all => true,
+        ReminderFilter.unsent => !reminder.sent,
+        ReminderFilter.unconfirmed => !reminder.confirmed,
+        ReminderFilter.toSettle => reminder.toSettle,
+      })
+        reminder,
+  ];
 
-  /// Cuántas tienen algo que resolver antes de que lleguen: datos que faltan o un
-  /// adelanto sin pagar. La primera visita no es algo que resolver.
-  int get toSettle => all
-      .where(
-        (reminder) =>
-            reminder.pending.contains(ReminderPending.incompleteRecord) ||
-            reminder.pending.contains(ReminderPending.unpaidDeposit),
-      )
-      .length;
+  /// Cuántas hay de ese filtro.
+  int count(ReminderFilter filter) => only(filter).length;
 }

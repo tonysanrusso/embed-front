@@ -171,6 +171,7 @@ class _MoveAppointmentFlowState extends ConsumerState<MoveAppointmentFlow> {
                           for (final (index, line) in state.lines.indexed) ...[
                             LineCard(
                               name: line.serviceName,
+                              professional: line.professionalName,
                               detail: line.professionalName,
                               price: priced
                                   ? moneyText(

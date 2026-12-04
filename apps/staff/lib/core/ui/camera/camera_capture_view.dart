@@ -85,7 +85,7 @@ class _CameraCaptureViewState extends State<CameraCaptureView>
         _show(problem: _Problem.missing);
         return;
       }
-      // La trasera, que es con la que se fotografía a la clienta o un papel.
+      // La trasera, que es con la que se fotografía a la clienta.
       final camera = cameras.firstWhere(
         (camera) => camera.lensDirection == CameraLensDirection.back,
         orElse: () => cameras.first,
@@ -209,8 +209,8 @@ class _CameraCaptureViewState extends State<CameraCaptureView>
               ],
             ),
           ),
-          // Los mandos van en su propia franja, fuera de la imagen: sobre la foto de un
-          // papel blanco no se leerían.
+          // Los mandos van en su propia franja, fuera de la imagen: sobre una foto clara no
+          // se leerían.
           Container(
             width: 280,
             color: AppColors.graphite,

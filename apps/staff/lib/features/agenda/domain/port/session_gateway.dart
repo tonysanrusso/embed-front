@@ -3,9 +3,8 @@ import 'dart:typed_data';
 import '../model/photo_moment.dart';
 import '../model/session_note.dart';
 
-/// Lo que queda de la sesión de un servicio en la ficha de la clienta: sus notas, sus fotos
-/// y, si se firmó en papel, la foto de su consentimiento. Las operaciones lanzan un
-/// `AgendaFailure` si no se pueden completar.
+/// Lo que queda de la sesión de un servicio en la ficha de la clienta: sus notas y sus
+/// fotos. Las operaciones lanzan un `AgendaFailure` si no se pueden completar.
 abstract interface class SessionGateway {
   /// La plantilla de notas del servicio y lo que ya haya guardado. Exige permiso clínico.
   Future<SessionNote> note(String appointmentId, String lineId);
@@ -28,16 +27,5 @@ abstract interface class SessionGateway {
     String lineId, {
     required PhotoMoment moment,
     required Uint8List photo,
-  });
-
-  /// Registra el consentimiento de un servicio firmado en papel, con la foto del
-  /// documento. Si la clienta es menor de edad hacen falta el nombre y el documento de
-  /// quien firma con ella; su firma va en el propio papel.
-  Future<void> registerPaperConsent(
-    String appointmentId,
-    String lineId, {
-    required Uint8List photo,
-    String? guardianName,
-    String? guardianDocument,
   });
 }

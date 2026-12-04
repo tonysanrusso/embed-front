@@ -1,9 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/ui/client_words.dart';
+import '../../../core/ui/clock_text.dart';
+import '../../../core/ui/phone_text.dart';
 
 import 'package:embed_shared/ui/app_colors.dart';
 import 'package:embed_shared/ui/widgets/status_tag.dart';
@@ -28,6 +31,7 @@ class ClientsScreen extends ConsumerStatefulWidget {
   const ClientsScreen({
     required this.viewer,
     required this.onSeeExports,
+    required this.onBook,
     super.key,
   });
 
@@ -36,6 +40,9 @@ class ClientsScreen extends ConsumerStatefulWidget {
 
   /// Abre la lista de copias del centro, donde se guarda el archivo de una clienta.
   final VoidCallback onSeeExports;
+
+  /// Le reserva una cita a esa clienta; `null` si quien tiene la sesión no puede.
+  final ValueChanged<ClientProfile>? onBook;
 
   @override
   ConsumerState<ClientsScreen> createState() => _ClientsScreenState();
@@ -168,6 +175,7 @@ class _ClientsScreenState extends ConsumerState<ClientsScreen> {
                 onEdit: widget.viewer.frontDesk
                     ? (profile) => setState(() => _form = (editing: profile))
                     : null,
+                onBook: widget.onBook,
                 onSeeExports: widget.onSeeExports,
                 onMerge: (profile) => setState(() => _merging = profile),
                 onSuppressed: () {
@@ -326,8 +334,8 @@ class _ClientRow extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       document == null
-                          ? client.phone
-                          : '${client.phone} · $document',
+                          ? phoneText(client.phone)
+                          : '${phoneText(client.phone)} · $document',
                       style: text.bodyMedium?.copyWith(
                         color: AppColors.inkMuted,
                       ),
@@ -349,11 +357,60 @@ class _ClientRow extends StatelessWidget {
                 const SizedBox(width: 12),
                 StatusTag(l10n.clientsMissingData, tone: StatusTone.attention),
               ],
+              const SizedBox(width: 20),
+              _VisitMark(client: client),
               const SizedBox(width: 8),
               const Icon(Icons.chevron_right, color: AppColors.inkMuted),
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Lo que distingue a una clienta de otra que se llama igual: su próxima cita o, si no
+/// tiene, cuándo vino por última vez.
+class _VisitMark extends StatelessWidget {
+  const _VisitMark({required this.client});
+
+  final ClientListItem client;
+
+  /// Lo que ocupa, el mismo en todas las filas para que se lean en columna.
+  static const _width = 172.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final next = client.nextAppointment;
+    final last = client.lastVisit;
+    final (label, value) = next != null
+        ? (
+            l10n.clientsNextAppointment,
+            '${DateFormat.MMMEd(locale).format(next)} · '
+                '${clockText(next.hour * 60 + next.minute)}',
+          )
+        : last != null
+        ? (l10n.clientsLastVisit, DateFormat.yMMMd(locale).format(last))
+        : (null, l10n.clientsNeverCame);
+    return SizedBox(
+      width: _width,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          if (label != null) Text(label, style: text.labelSmall),
+          const SizedBox(height: 2),
+          Text(
+            value,
+            style: text.bodyMedium?.copyWith(
+              color: next != null ? AppColors.ink : AppColors.inkMuted,
+              fontWeight: next != null ? FontWeight.w600 : null,
+            ),
+            overflow: TextOverflow.ellipsis,
+          ),
+        ],
       ),
     );
   }

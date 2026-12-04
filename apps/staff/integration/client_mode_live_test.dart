@@ -112,13 +112,8 @@ void main() {
 
   /// Una visita entera de la clienta cuyo nombre contiene [clientSearch]: reserva, llegada,
   /// lo que le toca en la tablet e inicio con PIN. Si es menor de edad, [guardian] es quien
-  /// la acompaña y firma con ella. Con [onPaper], el consentimiento no se firma en la tablet:
-  /// se registra con la foto del documento en papel.
-  Future<void> wholeVisit(
-    String clientSearch, {
-    Guardian? guardian,
-    bool onPaper = false,
-  }) async {
+  /// la acompaña y firma con ella.
+  Future<void> wholeVisit(String clientSearch, {Guardian? guardian}) async {
     // La cita de la prueba se reconoce en la agenda por su nota. Lleva la hora de esta
     // ejecución: las de otras, ya cerradas, siguen en el día con la suya.
     final note = 'Prueba automática del modo clienta · ${DateTime.now()}';
@@ -274,70 +269,24 @@ void main() {
     expect(document.text, contains(who.fullName));
     expect(document.text, contains('Lucía Fernández'));
     expect(document.text, isNot(contains('{{')));
-    if (onPaper) {
-      // En papel: de una menor el servidor pide antes quién firma con ella, y la app lo
-      // distingue para preguntarlo sin repetir la foto.
-      if (guardian != null) {
-        await expectLater(
-          notes.registerPaperConsent(
-            appointment.id,
-            document.lineId,
-            photo: signature,
-          ),
-          throwsA(
-            isA<AgendaFailure>().having(
-              (failure) => failure.reason,
-              'reason',
-              AgendaFailureReason.guardianRequired,
-            ),
-          ),
-        );
-      }
-      await notes.registerPaperConsent(
-        appointment.id,
-        document.lineId,
-        photo: signature,
-        guardianName: guardian?.name,
-        guardianDocument: guardian?.document,
-      );
-      // Ya tiene su consentimiento: firmarlo otra vez en la tablet no vale, y la app lo
-      // da por resuelto.
+    if (guardian != null) {
+      // El servidor no admite la firma de una menor sin la de quien la acompaña.
       await expectLater(
         clientMode.signConsent(
           appointment.id,
           document.lineId,
           signature: signature,
-          guardian: guardian,
-          guardianSignature: guardian == null ? null : signature,
         ),
-        throwsA(
-          isA<ClientModeFailure>().having(
-            (failure) => failure.reason,
-            'reason',
-            ClientModeFailureReason.alreadyResolved,
-          ),
-        ),
-      );
-    } else {
-      if (guardian != null) {
-        // El servidor no admite la firma de una menor sin la de quien la acompaña.
-        await expectLater(
-          clientMode.signConsent(
-            appointment.id,
-            document.lineId,
-            signature: signature,
-          ),
-          throwsA(isA<ClientModeFailure>()),
-        );
-      }
-      await clientMode.signConsent(
-        appointment.id,
-        document.lineId,
-        signature: signature,
-        guardian: guardian,
-        guardianSignature: guardian == null ? null : signature,
+        throwsA(isA<ClientModeFailure>()),
       );
     }
+    await clientMode.signConsent(
+      appointment.id,
+      document.lineId,
+      signature: signature,
+      guardian: guardian,
+      guardianSignature: guardian == null ? null : signature,
+    );
 
     // De vuelta en el detalle: nada pendiente de la clienta, y el consentimiento firmado.
     final after = await agenda.flow(appointment.id);
@@ -493,17 +442,6 @@ void main() {
         name: 'Rosa Pinto Salas',
         document: 'DNI 40112233',
       ),
-    ),
-  );
-  test(
-    'el consentimiento de una menor se registra en papel, con quien firma con ella',
-    () => wholeVisit(
-      'Valentina',
-      guardian: const Guardian(
-        name: 'Rosa Pinto Salas',
-        document: 'DNI 40112233',
-      ),
-      onPaper: true,
     ),
   );
 

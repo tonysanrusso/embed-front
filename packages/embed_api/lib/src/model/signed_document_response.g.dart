@@ -16,7 +16,6 @@ SignedDocumentResponse _$SignedDocumentResponseFromJson(
       'clientId',
       'type',
       'templateVersionId',
-      'method',
       'signedAt',
       'signerName',
       'sealed',
@@ -33,10 +32,6 @@ SignedDocumentResponse _$SignedDocumentResponseFromJson(
       (v) => $enumDecode(_$SignedDocumentTypeEnumMap, v),
     ),
     templateVersionId: $checkedConvert('templateVersionId', (v) => v as String),
-    method: $checkedConvert(
-      'method',
-      (v) => $enumDecode(_$SignatureMethodEnumMap, v),
-    ),
     signedAt: $checkedConvert('signedAt', (v) => DateTime.parse(v as String)),
     signerName: $checkedConvert('signerName', (v) => v as String),
     guardianName: $checkedConvert('guardianName', (v) => v as String?),
@@ -71,7 +66,6 @@ Map<String, dynamic> _$SignedDocumentResponseToJson(
   'serviceName': ?instance.serviceName,
   'type': _$SignedDocumentTypeEnumMap[instance.type]!,
   'templateVersionId': instance.templateVersionId,
-  'method': _$SignatureMethodEnumMap[instance.method]!,
   'signedAt': instance.signedAt.toIso8601String(),
   'signerName': instance.signerName,
   'guardianName': ?instance.guardianName,
@@ -89,9 +83,4 @@ Map<String, dynamic> _$SignedDocumentResponseToJson(
 const _$SignedDocumentTypeEnumMap = {
   SignedDocumentType.CONSENT: 'CONSENT',
   SignedDocumentType.HEALTH_QUESTIONNAIRE: 'HEALTH_QUESTIONNAIRE',
-};
-
-const _$SignatureMethodEnumMap = {
-  SignatureMethod.TABLET: 'TABLET',
-  SignatureMethod.PAPER: 'PAPER',
 };

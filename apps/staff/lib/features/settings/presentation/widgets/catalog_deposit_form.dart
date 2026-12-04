@@ -1,3 +1,4 @@
+import 'package:embed_shared/ui/widgets/nudge.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -133,23 +134,25 @@ class _CatalogDepositFormState extends ConsumerState<CatalogDepositForm> {
             alignment: AlignmentDirectional.centerStart,
             child: SizedBox(
               width: 260,
-              child: TextField(
-                controller: _value,
-                onChanged: (_) => _touch(() {}),
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
-                decoration: InputDecoration(
-                  labelText: _kind == DepositKind.fixed
-                      ? l10n.catalogDepositAmount(
-                          currencySymbol(widget.currency),
-                        )
-                      : l10n.catalogDepositShare,
-                  errorText: written && !typed.valid
-                      ? _kind == DepositKind.fixed
-                            ? l10n.catalogDepositAmountInvalid
-                            : l10n.catalogDepositShareInvalid
-                      : null,
+              child: FieldNudge(
+                child: TextField(
+                  controller: _value,
+                  onChanged: (_) => _touch(() {}),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  decoration: InputDecoration(
+                    labelText: _kind == DepositKind.fixed
+                        ? l10n.catalogDepositAmount(
+                            currencySymbol(widget.currency),
+                          )
+                        : l10n.catalogDepositShare,
+                    errorText: written && !typed.valid
+                        ? _kind == DepositKind.fixed
+                              ? l10n.catalogDepositAmountInvalid
+                              : l10n.catalogDepositShareInvalid
+                        : null,
+                  ),
                 ),
               ),
             ),

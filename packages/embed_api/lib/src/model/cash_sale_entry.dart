@@ -33,6 +33,10 @@ class CashSaleEntry {
 
     required  this.soldByName,
 
+     this.documentName,
+
+     this.documentNumber,
+
     required  this.kind,
 
     required  this.voided,
@@ -136,6 +140,32 @@ class CashSaleEntry {
 
 
 
+      /// El comprobante que se pidio al cobrarla, por su nombre. Falta si no tiene.
+  @JsonKey(
+    
+    name: r'documentName',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final String? documentName;
+
+
+
+      /// Su serie y su numero. Falta mientras el centro no lo anota.
+  @JsonKey(
+    
+    name: r'documentNumber',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final String? documentNumber;
+
+
+
   @JsonKey(
     
     name: r'kind',
@@ -221,6 +251,8 @@ class CashSaleEntry {
       other.walkIn == walkIn &&
       other.paymentMethods == paymentMethods &&
       other.soldByName == soldByName &&
+      other.documentName == documentName &&
+      other.documentNumber == documentNumber &&
       other.kind == kind &&
       other.voided == voided &&
       other.soldAt == soldAt &&
@@ -237,6 +269,8 @@ class CashSaleEntry {
         walkIn.hashCode +
         paymentMethods.hashCode +
         soldByName.hashCode +
+        documentName.hashCode +
+        documentNumber.hashCode +
         kind.hashCode +
         voided.hashCode +
         soldAt.hashCode +

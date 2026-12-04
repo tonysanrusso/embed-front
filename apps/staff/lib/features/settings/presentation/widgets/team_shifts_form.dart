@@ -1,3 +1,4 @@
+import 'package:embed_shared/ui/widgets/inline_error.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -129,10 +130,7 @@ class _TeamShiftsFormState extends ConsumerState<TeamShiftsForm> {
         ),
         if (!slotsValid(_slots)) ...[
           const SizedBox(height: 6),
-          Text(
-            l10n.scheduleSlotInvalid,
-            style: text.bodySmall?.copyWith(color: AppColors.danger),
-          ),
+          InlineError(l10n.scheduleSlotInvalid, small: true),
         ],
         const SizedBox(height: 10),
         Row(

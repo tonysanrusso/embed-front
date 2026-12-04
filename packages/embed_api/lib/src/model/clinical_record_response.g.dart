@@ -15,6 +15,7 @@ ClinicalRecordResponse _$ClinicalRecordResponseFromJson(
       'clientId',
       'alerts',
       'questionnaire',
+      'visitAnswers',
       'allergyTests',
       'notes',
       'photos',
@@ -31,6 +32,12 @@ ClinicalRecordResponse _$ClinicalRecordResponseFromJson(
     questionnaire: $checkedConvert(
       'questionnaire',
       (v) => ClinicalQuestionnaire.fromJson(v as Map<String, dynamic>),
+    ),
+    visitAnswers: $checkedConvert(
+      'visitAnswers',
+      (v) => (v as List<dynamic>)
+          .map((e) => VisitAnswersResponse.fromJson(e as Map<String, dynamic>))
+          .toList(),
     ),
     allergyTests: $checkedConvert(
       'allergyTests',
@@ -60,6 +67,7 @@ Map<String, dynamic> _$ClinicalRecordResponseToJson(
   'clientId': instance.clientId,
   'alerts': instance.alerts.map((e) => e.toJson()).toList(),
   'questionnaire': instance.questionnaire.toJson(),
+  'visitAnswers': instance.visitAnswers.map((e) => e.toJson()).toList(),
   'allergyTests': instance.allergyTests.map((e) => e.toJson()).toList(),
   'notes': instance.notes.map((e) => e.toJson()).toList(),
   'photos': instance.photos.map((e) => e.toJson()).toList(),

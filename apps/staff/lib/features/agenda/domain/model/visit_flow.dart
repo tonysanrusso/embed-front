@@ -8,8 +8,8 @@ class VisitFlow {
 
   final List<VisitStep> steps;
 
-  /// Servicios que no requieren consentimiento o que ya lo tienen firmado en esta cita, en
-  /// la tablet o en papel. Sin él no se pueden iniciar.
+  /// Servicios que no requieren consentimiento o que ya lo tienen firmado en esta cita.
+  /// Sin él no se pueden iniciar.
   final Set<String> consentSigned;
 
   /// Lo que hay que resolver antes de que la clienta pase a cabina.
@@ -62,14 +62,6 @@ class VisitFlow {
   /// Ya se pueden hacer las fotos que le faltan a ese servicio en ese momento.
   bool photosDue(String lineId, PhotoMoment moment) =>
       photosPending(lineId, moment) && !photosAwaitAnswer;
-
-  /// A ese servicio le falta firmar su consentimiento.
-  bool consentPending(String lineId) => steps.any(
-    (step) =>
-        step.pending &&
-        step.lineId == lineId &&
-        step.kind == VisitStepKind.consent,
-  );
 
   /// A la clienta le queda algo por hacer antes de pasar a cabina para ese servicio: algo
   /// de la visita entera o el consentimiento de ese servicio.

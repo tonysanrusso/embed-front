@@ -7,6 +7,8 @@ class ClientListItem {
     required this.fullRegistration,
     this.document,
     this.tags = const [],
+    this.lastVisit,
+    this.nextAppointment,
   });
 
   /// Sus etiquetas («VIP», «Sensible al dolor»), por nombre: cómo se llama cada una y su
@@ -22,4 +24,10 @@ class ClientListItem {
 
   /// Su ficha tiene documento y fecha de nacimiento, que algunos servicios exigen.
   final bool fullRegistration;
+
+  /// Cuándo empezó la última vez que se la atendió, en la hora de la sede; `null` si nunca.
+  final DateTime? lastVisit;
+
+  /// Cuándo empieza su próxima cita, en la hora de la sede; `null` si no tiene.
+  final DateTime? nextAppointment;
 }

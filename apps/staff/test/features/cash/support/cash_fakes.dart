@@ -55,6 +55,9 @@ class FakeCashGateway implements CashGateway {
   /// Los que el centro vende además del sérum y el protector.
   List<Product> moreProducts = const [];
 
+  /// El centro no tiene ningún producto dado de alta.
+  bool noProducts = false;
+
   bool opened = false;
 
   /// La caja se abrió hoy; si no, viene abierta de otro día.
@@ -140,7 +143,9 @@ class FakeCashGateway implements CashGateway {
         String,
         List<({String serviceId, String? variantId, String professionalId})>
       >{};
-  final assigned = <String, String>{};
+
+  /// De quién se ha dicho que es cada venta rápida; `null` si se dejó de paso.
+  final assigned = <String, String?>{};
 
   @override
   Future<List<ExtraService>> extraServices() async => const [
@@ -199,10 +204,16 @@ class FakeCashGateway implements CashGateway {
         name: 'Camila Paredes Ríos',
         phone: '+51987654321',
       ),
+    if ('lucia romero'.contains(text.toLowerCase()))
+      const SaleClient(
+        id: 'lucia',
+        name: 'Lucía Romero',
+        phone: '+51911222333',
+      ),
   ];
 
   @override
-  Future<void> assignClient(String saleId, String clientId) async {
+  Future<void> assignClient(String saleId, String? clientId) async {
     _failIfAsked();
     assigned[saleId] = clientId;
   }
@@ -286,7 +297,8 @@ class FakeCashGateway implements CashGateway {
   ];
 
   @override
-  Future<List<Product>> products() async => [serum, sunscreen, ...moreProducts];
+  Future<List<Product>> products() async =>
+      noProducts ? const [] : [serum, sunscreen, ...moreProducts];
 
   @override
   Future<List<PendingCharge>> pending() async => [
@@ -440,7 +452,25 @@ class FakeCashGateway implements CashGateway {
     return Sale(
       id: saleId,
       number: sold < 0 ? null : this.sold[sold].number,
-      clientId: assigned[saleId] ?? appointmentId?.replaceFirst('cita-', ''),
+      clientId: assigned.containsKey(saleId)
+          ? assigned[saleId]
+          : appointmentId?.replaceFirst('cita-', ''),
+      clientName: switch (assigned[saleId]) {
+        'camila' => 'Camila Paredes Ríos',
+        'lucia' => 'Lucía Romero',
+        _ => null,
+      },
+      // Cobrada, lleva el comprobante que se pidió, aún sin número.
+      documents: [
+        for (final payment in payments.where((p) => p.saleId == saleId))
+          if (payment.document case final document?)
+            ChargedDocument(
+              typeName: document.typeCode == 'FACTURA'
+                  ? 'Factura'
+                  : 'Boleta de venta',
+              buyer: document.buyer,
+            ),
+      ],
       currency: 'PEN',
       lines: [
         for (final line in priced)
@@ -805,6 +835,18 @@ class FakeCashGateway implements CashGateway {
         expectedCash: 500,
         countedCash: 500,
         difference: 0,
+      ),
+      // Se quedó abierta de un día para otro.
+      PastSession(
+        id: 'caja-olvidada',
+        open: false,
+        currency: 'PEN',
+        openedAt: DateTime(2026, 11, 13, 15, 33),
+        closedAt: DateTime(2026, 11, 14, 14, 9),
+        openingFloat: 200,
+        expectedCash: 400,
+        countedCash: 405,
+        difference: 5,
       ),
     ];
   }

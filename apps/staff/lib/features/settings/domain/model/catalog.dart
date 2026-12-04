@@ -172,7 +172,32 @@ class Catalog {
   int retired(CatalogKind kind) => kind == CatalogKind.service
       ? services.where((service) => !service.active).length
       : products.where((product) => !product.data.active).length;
+
+  /// Cuántos hay en esa lista, se ofrezcan o no.
+  int total(CatalogKind kind) =>
+      kind == CatalogKind.service ? services.length : products.length;
+
+  /// Cuántos se ofrecen en una categoría. Mientras tenga alguno no se puede quitar.
+  int offeredIn(CatalogCategory category) =>
+      category.kind == CatalogKind.service
+      ? servicesIn(category.id, offered: true).length
+      : productsIn(category.id, offered: true).length;
 }
+
+/// A partir de cuántos servicios o productos se ofrece buscar entre ellos: menos caben a
+/// la vista.
+const catalogSearchFrom = 9;
+
+/// Si un nombre contiene lo escrito, sin distinguir mayúsculas ni tildes. Sin nada
+/// escrito, cualquiera vale.
+bool catalogNameMatches(String name, String typed) =>
+    _plain(name).contains(_plain(typed.trim()));
+
+const _accents = {'á': 'a', 'é': 'e', 'í': 'i', 'ó': 'o', 'ú': 'u', 'ü': 'u'};
+
+String _plain(String text) => text.toLowerCase().split('').map((letter) {
+  return _accents[letter] ?? letter;
+}).join();
 
 /// Lo esencial de un servicio, que es lo que se rellena en su ficha.
 class ServiceBasics {

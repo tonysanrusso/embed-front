@@ -90,7 +90,7 @@ class AppointmentPanel extends ConsumerStatefulWidget {
   final VoidCallback? onCharge;
 
   /// Abre, a pantalla completa, lo que se hace con la sesión de un servicio: sus fotos de
-  /// antes, su cierre con notas y fotos de después, o su consentimiento en papel.
+  /// antes o su cierre con notas y fotos de después.
   final void Function(SessionTask task, AppointmentService service) onSession;
 
   @override
@@ -136,13 +136,6 @@ final class _ConsentPrompt extends _Prompt {
 /// Omitir un paso de los de antes de pasar a cabina.
 final class _SkipPrompt extends _Prompt {
   const _SkipPrompt();
-}
-
-/// Hay varios consentimientos sin firmar: de cuál es el papel que se va a fotografiar.
-final class _PaperPrompt extends _Prompt {
-  const _PaperPrompt(this.services);
-
-  final List<AppointmentService> services;
 }
 
 class _AppointmentPanelState extends ConsumerState<AppointmentPanel> {
@@ -574,11 +567,6 @@ class _AppointmentPanelState extends ConsumerState<AppointmentPanel> {
                       prompt,
                     ),
                     final _DropPrompt prompt => _dropPrompt(l10n, text, prompt),
-                    final _PaperPrompt prompt => _paperPrompt(
-                      l10n,
-                      text,
-                      prompt,
-                    ),
                     _SkipPrompt() => SkipStepPrompt(
                       steps: flow?.skippable ?? const [],
                       serviceNames: serviceNames,
@@ -702,20 +690,20 @@ class _AppointmentPanelState extends ConsumerState<AppointmentPanel> {
   ) {
     final manages = widget.viewer.frontDesk;
     final onMove = appointment.canMove ? widget.onMove : null;
+    // Sin sus datos completos no puede firmar: antes de darle la tablet, se completan.
+    final dataFirst =
+        appointment.attending && flow != null && flow.registrationPending;
     final handsOver =
-        appointment.attending && flow != null && flow.awaitsClient;
+        appointment.attending &&
+        flow != null &&
+        flow.awaitsClient &&
+        !dataFirst;
     final firstName = appointment.clientName?.split(' ').first;
     // Caben hasta tres en una fila: con menos margen que un botón suelto.
     final compact = OutlinedButton.styleFrom(
       padding: const EdgeInsets.symmetric(horizontal: 8),
     );
     final big = FilledButton.styleFrom(minimumSize: const Size(0, 64));
-    // Los servicios cuyo consentimiento falta: el plan B es firmarlo en papel.
-    final unsigned = [
-      if (appointment.attending && flow != null)
-        for (final service in appointment.services)
-          if (!service.resolved && flow.consentPending(service.lineId)) service,
-    ];
     final onCharge = appointment.canCharge ? widget.onCharge : null;
     // Con la visita acabada, cobrar es lo que queda; antes, es una opción más.
     final chargesFirst = appointment.visit == VisitStatus.completed;
@@ -752,29 +740,6 @@ class _AppointmentPanelState extends ConsumerState<AppointmentPanel> {
               : () => _ask(const _VisitPrompt(VisitAction.cancel)),
           style: compact,
           child: Text(l10n.cancel),
-        ),
-      // Los datos los rectifica quien lleva la recepción.
-      if (manages &&
-          appointment.attending &&
-          flow != null &&
-          flow.registrationPending)
-        OutlinedButton(
-          onPressed: _busy ? null : widget.onCompleteData,
-          style: compact,
-          child: Text(l10n.completeDataAction),
-        ),
-      if (unsigned.isNotEmpty)
-        OutlinedButton(
-          onPressed: _busy
-              ? null
-              : () => unsigned.length == 1
-                    ? widget.onSession(
-                        SessionTask.paperConsent,
-                        unsigned.single,
-                      )
-                    : _ask(_PaperPrompt(unsigned)),
-          style: compact,
-          child: Text(l10n.paperAction),
         ),
       if (appointment.attending && flow != null && flow.skippable.isNotEmpty)
         OutlinedButton(
@@ -818,6 +783,24 @@ class _AppointmentPanelState extends ConsumerState<AppointmentPanel> {
           ),
           const SizedBox(height: 12),
         ],
+        // Le faltan datos que sus servicios exigen: es lo primero, antes de que firme nada.
+        // Los completa quien lleva la recepción.
+        if (dataFirst) ...[
+          Text(
+            manages ? l10n.completeDataFirst : l10n.completeDataByReception,
+            style: Theme.of(context).textTheme.bodyMedium
+                ?.copyWith(color: AppColors.inkSoft),
+          ),
+          const SizedBox(height: 10),
+          if (manages) ...[
+            FilledButton(
+              onPressed: _busy ? null : widget.onCompleteData,
+              style: big,
+              child: Text(l10n.completeDataAction),
+            ),
+            const SizedBox(height: 12),
+          ],
+        ],
         // Mientras a la clienta le quede algo por hacer, lo siguiente es darle la tablet.
         if (handsOver) ...[
           FilledButton(
@@ -834,7 +817,7 @@ class _AppointmentPanelState extends ConsumerState<AppointmentPanel> {
           const SizedBox(height: 12),
         ],
         if (advance != null && advanceLabel != null) ...[
-          if (handsOver)
+          if (handsOver || (dataFirst && manages))
             OutlinedButton(
               onPressed: _busy ? null : advance,
               style: OutlinedButton.styleFrom(minimumSize: const Size(0, 56)),
@@ -868,10 +851,9 @@ class _AppointmentPanelState extends ConsumerState<AppointmentPanel> {
           ),
           const SizedBox(height: 12),
         ],
-        // Hasta tres caben en una fila si son cortos; con más, o con «Firmado en papel»
-        // entre tres, de dos en dos, para que ninguno parta su texto.
-        if (secondary.length > 3 ||
-            (secondary.length == 3 && unsigned.isNotEmpty))
+        // Hasta tres caben en una fila si son cortos; con más, de dos en dos, para que
+        // ninguno parta su texto.
+        if (secondary.length > 3)
           LayoutBuilder(
             builder: (context, constraints) => Wrap(
               spacing: 10,
@@ -1053,36 +1035,6 @@ class _AppointmentPanelState extends ConsumerState<AppointmentPanel> {
     );
   }
 
-  /// Con varios consentimientos sin firmar se elige de cuál es el papel.
-  Widget _paperPrompt(
-    AppLocalizations l10n,
-    TextTheme text,
-    _PaperPrompt prompt,
-  ) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(l10n.paperChoose, style: text.titleMedium),
-        const SizedBox(height: 10),
-        for (final service in prompt.services) ...[
-          OutlinedButton(
-            onPressed: () {
-              _back();
-              widget.onSession(SessionTask.paperConsent, service);
-            },
-            child: Text(
-              service.serviceName,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-          const SizedBox(height: 8),
-        ],
-        TextButton(onPressed: _back, child: Text(l10n.detailBack)),
-      ],
-    );
-  }
-
   Widget _dropPrompt(
     AppLocalizations l10n,
     TextTheme text,
@@ -1187,21 +1139,18 @@ class _AppointmentPanelState extends ConsumerState<AppointmentPanel> {
     );
   }
 
-  static String _failureText(
-    AppLocalizations l10n,
-    AgendaFailure failure,
-  ) => switch (failure.reason) {
-    AgendaFailureReason.unreachable => l10n.errorUnreachable,
-    AgendaFailureReason.outdated => l10n.detailOutdated,
-    AgendaFailureReason.alertsPending => l10n.alertsPending,
-    AgendaFailureReason.wrongPin => l10n.errorWrongPin,
-    AgendaFailureReason.pinLocked => l10n.errorPinLocked,
-    AgendaFailureReason.centerSuspended => l10n.errorCenterSuspended,
-    // Las fotos y el papel se hacen en sus pantallas, que dan su propio aviso.
-    AgendaFailureReason.photosNotAuthorized ||
-    AgendaFailureReason.guardianRequired ||
-    AgendaFailureReason.unexpected => l10n.errorUnexpected,
-  };
+  static String _failureText(AppLocalizations l10n, AgendaFailure failure) =>
+      switch (failure.reason) {
+        AgendaFailureReason.unreachable => l10n.errorUnreachable,
+        AgendaFailureReason.outdated => l10n.detailOutdated,
+        AgendaFailureReason.alertsPending => l10n.alertsPending,
+        AgendaFailureReason.wrongPin => l10n.errorWrongPin,
+        AgendaFailureReason.pinLocked => l10n.errorPinLocked,
+        AgendaFailureReason.centerSuspended => l10n.errorCenterSuspended,
+        // Las fotos se hacen en su pantalla, que da su propio aviso.
+        AgendaFailureReason.photosNotAuthorized ||
+        AgendaFailureReason.unexpected => l10n.errorUnexpected,
+      };
 
   static String _visitLabel(AppLocalizations l10n, VisitStatus visit) =>
       switch (visit) {
@@ -1211,7 +1160,6 @@ class _AppointmentPanelState extends ConsumerState<AppointmentPanel> {
         VisitStatus.arrived => l10n.stateArrived,
         VisitStatus.inProgress => l10n.stateInProgress,
         VisitStatus.completed => l10n.stateDone,
-        VisitStatus.notPerformed => l10n.stateVisitNotPerformed,
       };
 
   static StatusTone _visitTone(VisitStatus visit) => switch (visit) {
@@ -1221,7 +1169,6 @@ class _AppointmentPanelState extends ConsumerState<AppointmentPanel> {
     VisitStatus.arrived => StatusTone.highlight,
     VisitStatus.inProgress => StatusTone.active,
     VisitStatus.completed => StatusTone.positive,
-    VisitStatus.notPerformed => StatusTone.inactive,
   };
 
   /// Cómo va el pago. Sin pagar no pide nada mientras no se haya hecho ningún servicio;

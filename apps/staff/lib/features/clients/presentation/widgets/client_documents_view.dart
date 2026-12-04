@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:embed_shared/ui/app_colors.dart';
+import 'package:embed_shared/ui/widgets/status_tag.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../application/clients_ports.dart';
@@ -15,6 +16,7 @@ class ClientDocumentsView extends ConsumerWidget {
   const ClientDocumentsView({
     required this.clientId,
     required this.onOpen,
+    required this.onOpenVisit,
     super.key,
   });
 
@@ -22,6 +24,9 @@ class ClientDocumentsView extends ConsumerWidget {
 
   /// Abre ese documento firmado a pantalla completa.
   final ValueChanged<SignedDocument> onOpen;
+
+  /// Abre el detalle de la cita en la que se firmó un documento.
+  final ValueChanged<String> onOpenVisit;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -31,18 +36,26 @@ class ClientDocumentsView extends ConsumerWidget {
       child: RecordBlock(
         title: l10n.clinicalDocuments,
         value: ref.watch(signedDocumentsProvider(clientId)),
-        builder: (documents) =>
-            _Documents(documents: documents, onOpen: onOpen),
+        builder: (documents) => _Documents(
+          documents: documents,
+          onOpen: onOpen,
+          onOpenVisit: onOpenVisit,
+        ),
       ),
     );
   }
 }
 
 class _Documents extends StatelessWidget {
-  const _Documents({required this.documents, required this.onOpen});
+  const _Documents({
+    required this.documents,
+    required this.onOpen,
+    required this.onOpenVisit,
+  });
 
   final List<SignedDocument> documents;
   final ValueChanged<SignedDocument> onOpen;
+  final ValueChanged<String> onOpenVisit;
 
   @override
   Widget build(BuildContext context) {
@@ -79,9 +92,6 @@ class _Documents extends StatelessWidget {
                           if (document.consent && document.serviceName != null)
                             l10n.documentConsent,
                           DateFormat.yMMMd(locale).format(document.signedAt),
-                          document.onPaper
-                              ? l10n.documentOnPaper
-                              : l10n.documentOnTablet,
                           if (document.guardianName case final guardian?)
                             l10n.documentWithGuardian(guardian),
                         ].join(' · '),
@@ -90,7 +100,20 @@ class _Documents extends StatelessWidget {
                     ],
                   ),
                 ),
-                const SizedBox(width: 12),
+                // Sin cerrar se lee igual; que se vea que aún no lo está.
+                if (!document.sealed) ...[
+                  const SizedBox(width: 12),
+                  StatusTag(l10n.documentUnsealed, tone: StatusTone.neutral),
+                ],
+                // De qué cita es: allí está con lo demás de ese día.
+                if (document.appointmentId case final appointmentId?) ...[
+                  const SizedBox(width: 4),
+                  TextButton(
+                    onPressed: () => onOpenVisit(appointmentId),
+                    child: Text(l10n.visitGoTo),
+                  ),
+                ],
+                const SizedBox(width: 4),
                 TextButton(
                   onPressed: () => onOpen(document),
                   child: Text(l10n.documentOpen),

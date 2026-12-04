@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:embed_shared/ui/app_colors.dart';
 
+import '../../../core/ui/phone_text.dart';
 import '../../../core/ui/widgets/flow_top_bar.dart';
 
 import 'package:embed_shared/ui/widgets/notice_banner.dart';
@@ -175,7 +176,11 @@ class _ClientMergeViewState extends ConsumerState<ClientMergeView> {
           child: Padding(
             padding: const EdgeInsets.fromLTRB(20, 14, 20, 14),
             child: Text(
-              [client.fullName, client.phone, ?client.document].join(' · '),
+              [
+                client.fullName,
+                phoneText(client.phone),
+                ?client.document,
+              ].join(' · '),
               style: text.titleMedium,
             ),
           ),
@@ -274,7 +279,7 @@ class _ClientMergeViewState extends ConsumerState<ClientMergeView> {
             const SizedBox(height: 2),
             Text(
               [
-                profile.phone,
+                phoneText(profile.phone),
                 profile.document ?? l10n.clientMergeNoDocument,
               ].join(' · '),
               style: text.bodyMedium,
@@ -307,7 +312,7 @@ class _ClientMergeViewState extends ConsumerState<ClientMergeView> {
           l10n.clientMergeWarning,
           // El teléfono de la que se absorbe solo se pierde si es otro.
           if (absorbed.phone != kept.phone)
-            l10n.clientMergePhoneLost(absorbed.phone),
+            l10n.clientMergePhoneLost(phoneText(absorbed.phone)),
         ].join(' '),
         blocking: false,
       ),

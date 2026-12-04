@@ -1,3 +1,4 @@
+import 'package:embed_shared/ui/widgets/nudge.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -35,15 +36,17 @@ class AmountField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return TextField(
-      controller: controller,
-      onChanged: onChanged,
-      keyboardType: const TextInputType.numberWithOptions(decimal: true),
-      style: const TextStyle(fontSize: 20),
-      decoration: InputDecoration(
-        labelText: label,
-        helperText: helperText,
-        errorText: errorText,
+    return FieldNudge(
+      child: TextField(
+        controller: controller,
+        onChanged: onChanged,
+        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+        style: const TextStyle(fontSize: 20),
+        decoration: InputDecoration(
+          labelText: label,
+          helperText: helperText,
+          errorText: errorText,
+        ),
       ),
     );
   }

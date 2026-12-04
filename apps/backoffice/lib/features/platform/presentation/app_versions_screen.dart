@@ -1,3 +1,4 @@
+import 'package:embed_shared/ui/widgets/nudge.dart';
 import 'package:embed_shared/ui/app_colors.dart';
 import 'package:embed_shared/ui/widgets/notice_banner.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -145,16 +146,18 @@ class _VersionCardState extends ConsumerState<_VersionCard> {
             children: [
               SizedBox(
                 width: 220,
-                child: TextField(
-                  controller: _minimum,
-                  enabled: !_busy && !_confirming,
-                  onChanged: (_) => setState(() => _failure = null),
-                  keyboardType: TextInputType.number,
-                  decoration: InputDecoration(
-                    labelText: l10n.appVersionMinimum,
-                    errorText: changed && !valid
-                        ? l10n.appVersionInvalid
-                        : null,
+                child: FieldNudge(
+                  child: TextField(
+                    controller: _minimum,
+                    enabled: !_busy && !_confirming,
+                    onChanged: (_) => setState(() => _failure = null),
+                    keyboardType: TextInputType.number,
+                    decoration: InputDecoration(
+                      labelText: l10n.appVersionMinimum,
+                      errorText: changed && !valid
+                          ? l10n.appVersionInvalid
+                          : null,
+                    ),
                   ),
                 ),
               ),

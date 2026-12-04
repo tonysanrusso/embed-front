@@ -1024,6 +1024,17 @@ abstract class AppLocalizations {
   /// **'Desde las {time}'**
   String historySince(String time);
 
+  /// No description provided for @historyFromToDays.
+  ///
+  /// In es, this message translates to:
+  /// **'Del {fromDay} a las {from} al {toDay} a las {to}'**
+  String historyFromToDays(
+    String fromDay,
+    String from,
+    String toDay,
+    String to,
+  );
+
   /// No description provided for @historyFromTo.
   ///
   /// In es, this message translates to:
@@ -1306,6 +1317,12 @@ abstract class AppLocalizations {
   /// **'No se ha podido abrir la venta. Inténtalo de nuevo.'**
   String get cashQuickSaleError;
 
+  /// No description provided for @cashQuickSaleNoProducts.
+  ///
+  /// In es, this message translates to:
+  /// **'Para vender productos sin cita, dalos de alta en Ajustes → Catálogo → Productos.'**
+  String get cashQuickSaleNoProducts;
+
   /// No description provided for @saleEmpty.
   ///
   /// In es, this message translates to:
@@ -1473,6 +1490,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Sin datos de quien compra.'**
   String get saleBuyerNone;
+
+  /// No description provided for @salePaidDocumentPending.
+  ///
+  /// In es, this message translates to:
+  /// **'Emítelo fuera y anota su número en «Comprobantes sin número», en la Caja.'**
+  String get salePaidDocumentPending;
 
   /// No description provided for @saleBuyerAdd.
   ///
@@ -1665,6 +1688,24 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Faltan datos'**
   String get clientsMissingData;
+
+  /// No description provided for @clientsNextAppointment.
+  ///
+  /// In es, this message translates to:
+  /// **'PRÓXIMA CITA'**
+  String get clientsNextAppointment;
+
+  /// No description provided for @clientsLastVisit.
+  ///
+  /// In es, this message translates to:
+  /// **'ÚLTIMA VISITA'**
+  String get clientsLastVisit;
+
+  /// No description provided for @clientsNeverCame.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no ha venido'**
+  String get clientsNeverCame;
 
   /// No description provided for @clientsLoadMore.
   ///
@@ -1864,6 +1905,120 @@ abstract class AppLocalizations {
   /// **'Ver'**
   String get documentOpen;
 
+  /// No description provided for @documentUnsealed.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin cerrar'**
+  String get documentUnsealed;
+
+  /// No description provided for @visitTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Cita'**
+  String get visitTitle;
+
+  /// No description provided for @visitBack.
+  ///
+  /// In es, this message translates to:
+  /// **'Volver a la ficha'**
+  String get visitBack;
+
+  /// No description provided for @visitGoTo.
+  ///
+  /// In es, this message translates to:
+  /// **'Ir a la cita'**
+  String get visitGoTo;
+
+  /// No description provided for @visitLoadError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se ha podido cargar la cita.'**
+  String get visitLoadError;
+
+  /// No description provided for @visitWith.
+  ///
+  /// In es, this message translates to:
+  /// **'con {name}'**
+  String visitWith(String name);
+
+  /// No description provided for @visitServiceNotDone.
+  ///
+  /// In es, this message translates to:
+  /// **'No realizado'**
+  String get visitServiceNotDone;
+
+  /// No description provided for @visitServiceNothing.
+  ///
+  /// In es, this message translates to:
+  /// **'De este servicio no hay nada apuntado.'**
+  String get visitServiceNothing;
+
+  /// No description provided for @visitConsent.
+  ///
+  /// In es, this message translates to:
+  /// **'CONSENTIMIENTO'**
+  String get visitConsent;
+
+  /// No description provided for @visitConsentSigned.
+  ///
+  /// In es, this message translates to:
+  /// **'Firmado el {day}'**
+  String visitConsentSigned(String day);
+
+  /// No description provided for @visitTreatmentAnswers.
+  ///
+  /// In es, this message translates to:
+  /// **'PREGUNTAS DEL TRATAMIENTO'**
+  String get visitTreatmentAnswers;
+
+  /// No description provided for @visitNote.
+  ///
+  /// In es, this message translates to:
+  /// **'NOTA DE SESIÓN'**
+  String get visitNote;
+
+  /// No description provided for @visitQuestionnaire.
+  ///
+  /// In es, this message translates to:
+  /// **'CUESTIONARIO DE SALUD'**
+  String get visitQuestionnaire;
+
+  /// No description provided for @visitQuestionnaireFull.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo rellenó entero en esta cita.'**
+  String get visitQuestionnaireFull;
+
+  /// No description provided for @visitQuestionnaireNoChange.
+  ///
+  /// In es, this message translates to:
+  /// **'Confirmó que nada había cambiado desde su último cuestionario.'**
+  String get visitQuestionnaireNoChange;
+
+  /// No description provided for @visitQuestionnaireNone.
+  ///
+  /// In es, this message translates to:
+  /// **'En esta cita no se le pidió.'**
+  String get visitQuestionnaireNone;
+
+  /// No description provided for @visitCharge.
+  ///
+  /// In es, this message translates to:
+  /// **'COBRO'**
+  String get visitCharge;
+
+  /// No description provided for @visitChargeNone.
+  ///
+  /// In es, this message translates to:
+  /// **'No se ha cobrado nada de esta cita.'**
+  String get visitChargeNone;
+
+  /// No description provided for @visitChargeDeposit.
+  ///
+  /// In es, this message translates to:
+  /// **'Adelanto'**
+  String get visitChargeDeposit;
+
   /// No description provided for @documentClose.
   ///
   /// In es, this message translates to:
@@ -1887,18 +2042,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Cuestionario de salud'**
   String get documentQuestionnaire;
-
-  /// No description provided for @documentOnTablet.
-  ///
-  /// In es, this message translates to:
-  /// **'en la tablet'**
-  String get documentOnTablet;
-
-  /// No description provided for @documentOnPaper.
-  ///
-  /// In es, this message translates to:
-  /// **'en papel'**
-  String get documentOnPaper;
 
   /// No description provided for @documentWithGuardian.
   ///
@@ -1948,6 +2091,18 @@ abstract class AppLocalizations {
   /// **'Completar sus datos'**
   String get completeDataAction;
 
+  /// No description provided for @completeDataFirst.
+  ///
+  /// In es, this message translates to:
+  /// **'Antes de que firme, completa su documento y su fecha de nacimiento.'**
+  String get completeDataFirst;
+
+  /// No description provided for @completeDataByReception.
+  ///
+  /// In es, this message translates to:
+  /// **'Antes de que firme, recepción tiene que completar su documento y su fecha de nacimiento.'**
+  String get completeDataByReception;
+
   /// No description provided for @completeDataStillMissing.
   ///
   /// In es, this message translates to:
@@ -1963,8 +2118,74 @@ abstract class AppLocalizations {
   /// No description provided for @clientEdit.
   ///
   /// In es, this message translates to:
-  /// **'Editar sus datos'**
+  /// **'Editar'**
   String get clientEdit;
+
+  /// No description provided for @clientBook.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva cita'**
+  String get clientBook;
+
+  /// No description provided for @clientBirthAge.
+  ///
+  /// In es, this message translates to:
+  /// **'{date} · {age} años'**
+  String clientBirthAge(String date, int age);
+
+  /// No description provided for @clientMaintenanceAction.
+  ///
+  /// In es, this message translates to:
+  /// **'Mantenimiento y derechos'**
+  String get clientMaintenanceAction;
+
+  /// No description provided for @clientMaintenanceClose.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrar'**
+  String get clientMaintenanceClose;
+
+  /// No description provided for @clientGlanceVisits.
+  ///
+  /// In es, this message translates to:
+  /// **'VISITAS'**
+  String get clientGlanceVisits;
+
+  /// No description provided for @clientGlanceLast.
+  ///
+  /// In es, this message translates to:
+  /// **'ÚLTIMA VISITA'**
+  String get clientGlanceLast;
+
+  /// No description provided for @clientGlanceNever.
+  ///
+  /// In es, this message translates to:
+  /// **'Nunca'**
+  String get clientGlanceNever;
+
+  /// No description provided for @clientGlanceNext.
+  ///
+  /// In es, this message translates to:
+  /// **'PRÓXIMA CITA'**
+  String get clientGlanceNext;
+
+  /// No description provided for @clientGlanceNone.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin cita'**
+  String get clientGlanceNone;
+
+  /// No description provided for @clientGlanceCredit.
+  ///
+  /// In es, this message translates to:
+  /// **'SALDO A FAVOR'**
+  String get clientGlanceCredit;
+
+  /// No description provided for @clientGlanceMissed.
+  ///
+  /// In es, this message translates to:
+  /// **'FALTAS'**
+  String get clientGlanceMissed;
 
   /// No description provided for @clientFormEditTitle.
   ///
@@ -2299,7 +2520,7 @@ abstract class AppLocalizations {
   /// No description provided for @clientNoAlerts.
   ///
   /// In es, this message translates to:
-  /// **'Sin alertas.'**
+  /// **'Sin alertas en su ficha'**
   String get clientNoAlerts;
 
   /// No description provided for @clientAlertsHidden.
@@ -2419,8 +2640,26 @@ abstract class AppLocalizations {
   /// No description provided for @myDayEmpty.
   ///
   /// In es, this message translates to:
-  /// **'Hoy no tienes citas.'**
+  /// **'Hoy no tienes citas'**
   String get myDayEmpty;
+
+  /// No description provided for @myDayEmptyHint.
+  ///
+  /// In es, this message translates to:
+  /// **'En cuanto te reserven una, saldrá aquí.'**
+  String get myDayEmptyHint;
+
+  /// No description provided for @myDayNext.
+  ///
+  /// In es, this message translates to:
+  /// **'A CONTINUACIÓN'**
+  String get myDayNext;
+
+  /// No description provided for @myDayProgress.
+  ///
+  /// In es, this message translates to:
+  /// **'{done} de {total} hechos'**
+  String myDayProgress(int done, int total);
 
   /// No description provided for @myDayOpen.
   ///
@@ -4168,12 +4407,6 @@ abstract class AppLocalizations {
   /// **'No dio tiempo'**
   String get skipSuggestNoTime;
 
-  /// No description provided for @skipSuggestOnPaper.
-  ///
-  /// In es, this message translates to:
-  /// **'Se hizo en papel'**
-  String get skipSuggestOnPaper;
-
   /// No description provided for @skipSuggestNotNeeded.
   ///
   /// In es, this message translates to:
@@ -4204,11 +4437,11 @@ abstract class AppLocalizations {
   /// **'Añadir «{name}»'**
   String listSuggestionAdd(String name);
 
-  /// No description provided for @catalogRequiresCard.
+  /// No description provided for @catalogRequiresSection.
   ///
   /// In es, this message translates to:
-  /// **'QUÉ PIDE'**
-  String get catalogRequiresCard;
+  /// **'Qué pide'**
+  String get catalogRequiresSection;
 
   /// No description provided for @catalogRequiresHint.
   ///
@@ -4291,7 +4524,7 @@ abstract class AppLocalizations {
   /// No description provided for @catalogHealthWith.
   ///
   /// In es, this message translates to:
-  /// **'Con «{name}»'**
+  /// **'El del centro + preguntas de «{name}»'**
   String catalogHealthWith(String name);
 
   /// No description provided for @catalogRequiresNoHealth.
@@ -4576,35 +4809,23 @@ abstract class AppLocalizations {
   /// **'Productos'**
   String get catalogProducts;
 
-  /// No description provided for @catalogServicesCard.
+  /// No description provided for @catalogBasicsCard.
   ///
   /// In es, this message translates to:
-  /// **'LO QUE HACE EL CENTRO'**
-  String get catalogServicesCard;
+  /// **'LO ESENCIAL'**
+  String get catalogBasicsCard;
 
-  /// No description provided for @catalogProductsCard.
+  /// No description provided for @catalogNewService.
   ///
   /// In es, this message translates to:
-  /// **'LO QUE VENDE EL CENTRO'**
-  String get catalogProductsCard;
+  /// **'Nuevo servicio'**
+  String get catalogNewService;
 
-  /// No description provided for @catalogServiceCard.
+  /// No description provided for @catalogNewProduct.
   ///
   /// In es, this message translates to:
-  /// **'SERVICIO'**
-  String get catalogServiceCard;
-
-  /// No description provided for @catalogProductCard.
-  ///
-  /// In es, this message translates to:
-  /// **'PRODUCTO'**
-  String get catalogProductCard;
-
-  /// No description provided for @catalogNoCategories.
-  ///
-  /// In es, this message translates to:
-  /// **'Todavía no hay categorías: crea la primera aquí abajo.'**
-  String get catalogNoCategories;
+  /// **'Nuevo producto'**
+  String get catalogNewProduct;
 
   /// No description provided for @catalogAddService.
   ///
@@ -4617,6 +4838,192 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Añadir un producto'**
   String get catalogAddProduct;
+
+  /// No description provided for @catalogFirstService.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir el primer servicio'**
+  String get catalogFirstService;
+
+  /// No description provided for @catalogFirstProduct.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir el primer producto'**
+  String get catalogFirstProduct;
+
+  /// No description provided for @catalogEmptyServicesTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no hay servicios'**
+  String get catalogEmptyServicesTitle;
+
+  /// No description provided for @catalogEmptyServicesBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Añade lo que hace el centro, con su precio y lo que dura. En cuanto tenga quién lo haga, se puede reservar.'**
+  String get catalogEmptyServicesBody;
+
+  /// No description provided for @catalogEmptyProductsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no hay productos'**
+  String get catalogEmptyProductsTitle;
+
+  /// No description provided for @catalogEmptyProductsBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Añade lo que vende el centro, con su precio, para cobrarlo en la caja.'**
+  String get catalogEmptyProductsBody;
+
+  /// No description provided for @catalogServicesCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{Sin servicios} =1{1 servicio} other{{count} servicios}}'**
+  String catalogServicesCount(int count);
+
+  /// No description provided for @catalogProductsCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{Sin productos} =1{1 producto} other{{count} productos}}'**
+  String catalogProductsCount(int count);
+
+  /// No description provided for @catalogSearchServices.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar un servicio'**
+  String get catalogSearchServices;
+
+  /// No description provided for @catalogSearchProducts.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar un producto'**
+  String get catalogSearchProducts;
+
+  /// No description provided for @catalogSearchNone.
+  ///
+  /// In es, this message translates to:
+  /// **'Nada con «{text}».'**
+  String catalogSearchNone(String text);
+
+  /// No description provided for @catalogCategoryEdit.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar la categoría {name}'**
+  String catalogCategoryEdit(String name);
+
+  /// No description provided for @catalogCategoryName.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre de la categoría'**
+  String get catalogCategoryName;
+
+  /// No description provided for @catalogCategoryRemove.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar la categoría'**
+  String get catalogCategoryRemove;
+
+  /// No description provided for @catalogCategoryKeep.
+  ///
+  /// In es, this message translates to:
+  /// **'Para quitarla, pasa antes lo que tiene a otra categoría, o retíralo.'**
+  String get catalogCategoryKeep;
+
+  /// No description provided for @catalogCategoryAdd.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva categoría'**
+  String get catalogCategoryAdd;
+
+  /// No description provided for @catalogCategoryCreate.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear'**
+  String get catalogCategoryCreate;
+
+  /// No description provided for @catalogCategoryRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige su categoría.'**
+  String get catalogCategoryRequired;
+
+  /// No description provided for @catalogCategoryCreateFirst.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe su categoría y pulsa Crear.'**
+  String get catalogCategoryCreateFirst;
+
+  /// No description provided for @catalogCategoryFirstHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Las categorías ordenan el catálogo: «Faciales», «Manos y pies», «Cabello».'**
+  String get catalogCategoryFirstHint;
+
+  /// No description provided for @catalogMoreHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Guárdalo y podrás ponerle variantes, tiempos, adelanto y lo que pide.'**
+  String get catalogMoreHint;
+
+  /// No description provided for @catalogSumNoVariants.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin variantes'**
+  String get catalogSumNoVariants;
+
+  /// No description provided for @catalogSumSamePrice.
+  ///
+  /// In es, this message translates to:
+  /// **'El mismo para todo el equipo'**
+  String get catalogSumSamePrice;
+
+  /// No description provided for @catalogSumOwnPrices.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 precio distinto} other{{count} precios distintos}}'**
+  String catalogSumOwnPrices(int count);
+
+  /// No description provided for @catalogSumPhased.
+  ///
+  /// In es, this message translates to:
+  /// **'Por fases, {minutes} min'**
+  String catalogSumPhased(int minutes);
+
+  /// No description provided for @catalogSumCleanup.
+  ///
+  /// In es, this message translates to:
+  /// **'limpieza de {minutes} min'**
+  String catalogSumCleanup(int minutes);
+
+  /// No description provided for @catalogSumMinDays.
+  ///
+  /// In es, this message translates to:
+  /// **'{days, plural, =1{1 día entre sesiones} other{{days} días entre sesiones}}'**
+  String catalogSumMinDays(int days);
+
+  /// No description provided for @catalogSumDepositPercent.
+  ///
+  /// In es, this message translates to:
+  /// **'{value} % del precio'**
+  String catalogSumDepositPercent(String value);
+
+  /// No description provided for @catalogSumNoResources.
+  ///
+  /// In es, this message translates to:
+  /// **'No ocupa espacio ni máquinas'**
+  String get catalogSumNoResources;
+
+  /// No description provided for @catalogSumOr.
+  ///
+  /// In es, this message translates to:
+  /// **'o'**
+  String get catalogSumOr;
+
+  /// No description provided for @catalogSumNothing.
+  ///
+  /// In es, this message translates to:
+  /// **'No pide nada'**
+  String get catalogSumNothing;
 
   /// No description provided for @catalogShowRetired.
   ///
@@ -4747,20 +5154,20 @@ abstract class AppLocalizations {
   /// No description provided for @catalogRetire.
   ///
   /// In es, this message translates to:
-  /// **'Ya no se ofrece'**
+  /// **'Retirar del catálogo'**
   String get catalogRetire;
 
   /// No description provided for @catalogOfferAgain.
   ///
   /// In es, this message translates to:
-  /// **'Vuelve a ofrecerse'**
+  /// **'Volver a ofrecer'**
   String get catalogOfferAgain;
 
-  /// No description provided for @catalogVariantsCard.
+  /// No description provided for @catalogVariantsSection.
   ///
   /// In es, this message translates to:
-  /// **'VARIANTES'**
-  String get catalogVariantsCard;
+  /// **'Variantes'**
+  String get catalogVariantsSection;
 
   /// No description provided for @catalogVariantsHint.
   ///
@@ -4798,11 +5205,11 @@ abstract class AppLocalizations {
   /// **'Como el servicio'**
   String get catalogVariantInherits;
 
-  /// No description provided for @catalogPricesCard.
+  /// No description provided for @catalogPricesSection.
   ///
   /// In es, this message translates to:
-  /// **'PRECIO SEGÚN QUIÉN LO HACE'**
-  String get catalogPricesCard;
+  /// **'Precio según quién lo hace'**
+  String get catalogPricesSection;
 
   /// No description provided for @catalogPricesHint.
   ///
@@ -4834,11 +5241,11 @@ abstract class AppLocalizations {
   /// **'{price} · el del servicio'**
   String catalogPricesBase(String price);
 
-  /// No description provided for @catalogTimingCard.
+  /// No description provided for @catalogTimingSection.
   ///
   /// In es, this message translates to:
-  /// **'TIEMPOS'**
-  String get catalogTimingCard;
+  /// **'Tiempos'**
+  String get catalogTimingSection;
 
   /// No description provided for @catalogTimingFlow.
   ///
@@ -4948,11 +5355,11 @@ abstract class AppLocalizations {
   /// **'De 1 día en adelante, o vacío.'**
   String get catalogMinDaysInvalid;
 
-  /// No description provided for @catalogDepositCard.
+  /// No description provided for @catalogDepositSection.
   ///
   /// In es, this message translates to:
-  /// **'ADELANTO'**
-  String get catalogDepositCard;
+  /// **'Adelanto'**
+  String get catalogDepositSection;
 
   /// No description provided for @catalogDepositHint.
   ///
@@ -5002,11 +5409,11 @@ abstract class AppLocalizations {
   /// **'Más de 0 y hasta 100.'**
   String get catalogDepositShareInvalid;
 
-  /// No description provided for @catalogResourcesCard.
+  /// No description provided for @catalogResourcesSection.
   ///
   /// In es, this message translates to:
-  /// **'DÓNDE Y CON QUÉ'**
-  String get catalogResourcesCard;
+  /// **'Dónde y con qué'**
+  String get catalogResourcesSection;
 
   /// No description provided for @catalogRooms.
   ///
@@ -5350,6 +5757,54 @@ abstract class AppLocalizations {
   /// **'Hoy'**
   String get agendaToday;
 
+  /// No description provided for @agendaViewDay.
+  ///
+  /// In es, this message translates to:
+  /// **'Día'**
+  String get agendaViewDay;
+
+  /// No description provided for @agendaViewWeek.
+  ///
+  /// In es, this message translates to:
+  /// **'Semana'**
+  String get agendaViewWeek;
+
+  /// No description provided for @agendaPreviousWeek.
+  ///
+  /// In es, this message translates to:
+  /// **'Semana anterior'**
+  String get agendaPreviousWeek;
+
+  /// No description provided for @agendaNextWeek.
+  ///
+  /// In es, this message translates to:
+  /// **'Semana siguiente'**
+  String get agendaNextWeek;
+
+  /// No description provided for @agendaWeekClosed.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrado'**
+  String get agendaWeekClosed;
+
+  /// No description provided for @agendaWeekOff.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin turno'**
+  String get agendaWeekOff;
+
+  /// No description provided for @agendaWeekEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Nadie tiene turno esta semana.'**
+  String get agendaWeekEmpty;
+
+  /// No description provided for @agendaWeekOpenDay.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver el {day}'**
+  String agendaWeekOpenDay(String day);
+
   /// No description provided for @agendaEmpty.
   ///
   /// In es, this message translates to:
@@ -5535,12 +5990,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Abierta'**
   String get statusOpen;
-
-  /// No description provided for @stateVisitNotPerformed.
-  ///
-  /// In es, this message translates to:
-  /// **'No realizada'**
-  String get stateVisitNotPerformed;
 
   /// No description provided for @stateNotPerformed.
   ///
@@ -6010,90 +6459,6 @@ abstract class AppLocalizations {
   /// **'No se ha podido usar la cámara. Sal y vuelve a intentarlo.'**
   String get cameraFailed;
 
-  /// No description provided for @paperAction.
-  ///
-  /// In es, this message translates to:
-  /// **'Firmado en papel'**
-  String get paperAction;
-
-  /// No description provided for @paperChoose.
-  ///
-  /// In es, this message translates to:
-  /// **'¿De qué servicio es el papel?'**
-  String get paperChoose;
-
-  /// No description provided for @paperTitle.
-  ///
-  /// In es, this message translates to:
-  /// **'Consentimiento en papel · {service}'**
-  String paperTitle(String service);
-
-  /// No description provided for @paperIntro.
-  ///
-  /// In es, this message translates to:
-  /// **'Haz una foto del consentimiento firmado.'**
-  String get paperIntro;
-
-  /// No description provided for @paperTaken.
-  ///
-  /// In es, this message translates to:
-  /// **'Comprueba que se lee bien.'**
-  String get paperTaken;
-
-  /// No description provided for @paperBody.
-  ///
-  /// In es, this message translates to:
-  /// **'La foto queda en la cita como su consentimiento, registrada como firma en papel. El documento se queda en el centro.'**
-  String get paperBody;
-
-  /// No description provided for @paperEmpty.
-  ///
-  /// In es, this message translates to:
-  /// **'Aquí verás la foto del documento.'**
-  String get paperEmpty;
-
-  /// No description provided for @paperShoot.
-  ///
-  /// In es, this message translates to:
-  /// **'Hacer la foto'**
-  String get paperShoot;
-
-  /// No description provided for @paperRetake.
-  ///
-  /// In es, this message translates to:
-  /// **'Repetir la foto'**
-  String get paperRetake;
-
-  /// No description provided for @paperSave.
-  ///
-  /// In es, this message translates to:
-  /// **'Guardar el consentimiento'**
-  String get paperSave;
-
-  /// No description provided for @paperSaving.
-  ///
-  /// In es, this message translates to:
-  /// **'Guardando…'**
-  String get paperSaving;
-
-  /// No description provided for @paperGuardian.
-  ///
-  /// In es, this message translates to:
-  /// **'Es menor de edad: apunta quién ha firmado también en el papel.'**
-  String get paperGuardian;
-
-  /// No description provided for @paperError.
-  ///
-  /// In es, this message translates to:
-  /// **'No se ha podido guardar. Repite la foto o inténtalo de nuevo.'**
-  String get paperError;
-
-  /// No description provided for @paperDone.
-  ///
-  /// In es, this message translates to:
-  /// **'Consentimiento en papel guardado.'**
-  String get paperDone;
-
   /// No description provided for @serviceConsentMissing.
   ///
   /// In es, this message translates to:
@@ -6537,6 +6902,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'No se ha podido guardar. Inténtalo de nuevo.'**
   String get clientSaveError;
+
+  /// No description provided for @clientRecordIncomplete.
+  ///
+  /// In es, this message translates to:
+  /// **'Antes de firmar hay que completar tus datos en recepción. Devuelve la tablet, por favor.'**
+  String get clientRecordIncomplete;
 
   /// No description provided for @clientBackToAgenda.
   ///
@@ -8224,23 +8595,35 @@ abstract class AppLocalizations {
   /// **'Mañana'**
   String get remindersTomorrow;
 
-  /// No description provided for @remindersPreviousDay.
-  ///
-  /// In es, this message translates to:
-  /// **'El día anterior'**
-  String get remindersPreviousDay;
-
-  /// No description provided for @remindersNextDay.
-  ///
-  /// In es, this message translates to:
-  /// **'El día siguiente'**
-  String get remindersNextDay;
-
   /// No description provided for @remindersNone.
   ///
   /// In es, this message translates to:
-  /// **'No hay citas por llegar ese día.'**
+  /// **'No hay citas por llegar ese día'**
   String get remindersNone;
+
+  /// No description provided for @remindersNoneHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Las que se reserven para entonces saldrán aquí.'**
+  String get remindersNoneHint;
+
+  /// No description provided for @remindersFilterNone.
+  ///
+  /// In es, this message translates to:
+  /// **'Ninguna así: en eso está todo en orden.'**
+  String get remindersFilterNone;
+
+  /// No description provided for @remindersStatAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Por llegar'**
+  String get remindersStatAll;
+
+  /// No description provided for @remindersStatSettle.
+  ///
+  /// In es, this message translates to:
+  /// **'Por resolver'**
+  String get remindersStatSettle;
 
   /// No description provided for @remindersWhatsapp.
   ///
@@ -8308,16 +8691,10 @@ abstract class AppLocalizations {
   /// **'Sin confirmar'**
   String get remindersNotConfirmed;
 
-  /// No description provided for @remindersSummary.
-  ///
-  /// In es, this message translates to:
-  /// **'{count, plural, one{1 cita por llegar} other{{count} citas por llegar}} · {unsent, plural, =0{todas avisadas} one{1 sin avisar} other{{unsent} sin avisar}}{settle, plural, =0{} one{ · 1 con algo que resolver} other{ · {settle} con algo que resolver}}'**
-  String remindersSummary(int count, int unsent, int settle);
-
   /// No description provided for @remindersHint.
   ///
   /// In es, this message translates to:
-  /// **'Avisa a cada una por WhatsApp y deja listo lo que falte antes de que llegue.'**
+  /// **'Avisa por WhatsApp y deja listo lo que falte antes de que lleguen.'**
   String get remindersHint;
 
   /// No description provided for @remindersFirstVisit.
@@ -9634,17 +10011,47 @@ abstract class AppLocalizations {
   /// **'No se ha podido añadir el servicio. Uno con consentimiento hay que reservarlo y firmarlo antes de hacerlo.'**
   String get saleExtraError;
 
-  /// No description provided for @saleNoClient.
+  /// No description provided for @saleClientCard.
   ///
   /// In es, this message translates to:
-  /// **'Esta venta no es de ninguna ficha.'**
-  String get saleNoClient;
+  /// **'CLIENTA'**
+  String get saleClientCard;
+
+  /// No description provided for @saleClientWalkIn.
+  ///
+  /// In es, this message translates to:
+  /// **'De paso'**
+  String get saleClientWalkIn;
+
+  /// No description provided for @saleClientWalkInHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Ponla a nombre de alguien para que cuente en su historial.'**
+  String get saleClientWalkInHint;
 
   /// No description provided for @saleClientAssign.
   ///
   /// In es, this message translates to:
-  /// **'Ponerla a nombre de alguien'**
+  /// **'Elegir clienta'**
   String get saleClientAssign;
+
+  /// No description provided for @saleClientChange.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar'**
+  String get saleClientChange;
+
+  /// No description provided for @saleClientRemove.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar'**
+  String get saleClientRemove;
+
+  /// No description provided for @saleClientCancel.
+  ///
+  /// In es, this message translates to:
+  /// **'Cancelar'**
+  String get saleClientCancel;
 
   /// No description provided for @saleClientTitle.
   ///
@@ -9673,7 +10080,7 @@ abstract class AppLocalizations {
   /// No description provided for @saleClientError.
   ///
   /// In es, this message translates to:
-  /// **'No se ha podido poner la venta a su nombre.'**
+  /// **'No se ha podido cambiar de quién es la venta. Inténtalo de nuevo.'**
   String get saleClientError;
 
   /// No description provided for @settingsGroupReports.
@@ -10246,17 +10653,53 @@ abstract class AppLocalizations {
   /// **'Caja'**
   String get reportCash;
 
+  /// No description provided for @reportSpanDay.
+  ///
+  /// In es, this message translates to:
+  /// **'Día'**
+  String get reportSpanDay;
+
+  /// No description provided for @reportSpanWeek.
+  ///
+  /// In es, this message translates to:
+  /// **'Semana'**
+  String get reportSpanWeek;
+
+  /// No description provided for @reportSpanMonth.
+  ///
+  /// In es, this message translates to:
+  /// **'Mes'**
+  String get reportSpanMonth;
+
+  /// No description provided for @reportSpanRange.
+  ///
+  /// In es, this message translates to:
+  /// **'Fechas'**
+  String get reportSpanRange;
+
   /// No description provided for @reportToday.
   ///
   /// In es, this message translates to:
   /// **'Hoy'**
   String get reportToday;
 
+  /// No description provided for @reportYesterday.
+  ///
+  /// In es, this message translates to:
+  /// **'Ayer'**
+  String get reportYesterday;
+
   /// No description provided for @reportWeek.
   ///
   /// In es, this message translates to:
   /// **'Esta semana'**
   String get reportWeek;
+
+  /// No description provided for @reportLastWeek.
+  ///
+  /// In es, this message translates to:
+  /// **'La semana pasada'**
+  String get reportLastWeek;
 
   /// No description provided for @reportMonth.
   ///
@@ -10270,17 +10713,59 @@ abstract class AppLocalizations {
   /// **'El mes pasado'**
   String get reportLastMonth;
 
-  /// No description provided for @reportRange.
+  /// No description provided for @reportEarlier.
   ///
   /// In es, this message translates to:
-  /// **'Del {from} al {to}'**
-  String reportRange(String from, String to);
+  /// **'El periodo anterior'**
+  String get reportEarlier;
 
-  /// No description provided for @reportCompared.
+  /// No description provided for @reportLater.
   ///
   /// In es, this message translates to:
-  /// **'{period} · comparado con {previous}'**
-  String reportCompared(String period, String previous);
+  /// **'El periodo siguiente'**
+  String get reportLater;
+
+  /// No description provided for @reportVersus.
+  ///
+  /// In es, this message translates to:
+  /// **'comparado con {previous}'**
+  String reportVersus(String previous);
+
+  /// No description provided for @reportUp.
+  ///
+  /// In es, this message translates to:
+  /// **'Sube un {value} %'**
+  String reportUp(String value);
+
+  /// No description provided for @reportDown.
+  ///
+  /// In es, this message translates to:
+  /// **'Baja un {value} %'**
+  String reportDown(String value);
+
+  /// No description provided for @reportDetails.
+  ///
+  /// In es, this message translates to:
+  /// **'MÁS CIFRAS'**
+  String get reportDetails;
+
+  /// No description provided for @reportNow.
+  ///
+  /// In es, this message translates to:
+  /// **'Ahora'**
+  String get reportNow;
+
+  /// No description provided for @reportBefore.
+  ///
+  /// In es, this message translates to:
+  /// **'Antes'**
+  String get reportBefore;
+
+  /// No description provided for @reportQuiet.
+  ///
+  /// In es, this message translates to:
+  /// **'Nada más que contar de este periodo.'**
+  String get reportQuiet;
 
   /// No description provided for @reportPrevious.
   ///
@@ -10491,18 +10976,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'CITAS'**
   String get clientVisitsTitle;
-
-  /// No description provided for @clientVisitsNever.
-  ///
-  /// In es, this message translates to:
-  /// **'Todavía no ha venido'**
-  String get clientVisitsNever;
-
-  /// No description provided for @clientVisitsCount.
-  ///
-  /// In es, this message translates to:
-  /// **'{count, plural, one{Ha venido 1 vez · el {day}} other{Ha venido {count} veces · la última el {day}}}'**
-  String clientVisitsCount(int count, String day);
 
   /// No description provided for @clientVisitsUpcoming.
   ///

@@ -57,7 +57,7 @@ Widget fakeCamera({
   ),
 );
 
-/// Un servidor de mentira para las notas y las fotos de sesión y el consentimiento en papel.
+/// Un servidor de mentira para las notas y las fotos de sesión.
 class FakeSessionGateway implements SessionGateway {
   /// Lo que hay del servicio: su plantilla y lo ya guardado.
   SessionNote stored = const SessionNote(
@@ -69,22 +69,8 @@ class FakeSessionGateway implements SessionGateway {
   /// Lo que falla la siguiente carga o el siguiente guardado, si se pone.
   AgendaFailure? failure;
 
-  /// La clienta es menor de edad.
-  bool minor = false;
-
   /// Las fotos de sesión guardadas, en orden.
   final photos = <({String lineId, PhotoMoment moment, Uint8List photo})>[];
-
-  /// Los consentimientos en papel registrados.
-  final papers =
-      <
-        ({
-          String lineId,
-          Uint8List photo,
-          String? guardianName,
-          String? guardianDocument,
-        })
-      >[];
 
   /// Lo que se ha guardado, en orden.
   final saved =
@@ -129,27 +115,6 @@ class FakeSessionGateway implements SessionGateway {
   }) async {
     _failIfAsked();
     photos.add((lineId: lineId, moment: moment, photo: photo));
-  }
-
-  @override
-  Future<void> registerPaperConsent(
-    String appointmentId,
-    String lineId, {
-    required Uint8List photo,
-    String? guardianName,
-    String? guardianDocument,
-  }) async {
-    _failIfAsked();
-    // Como en el servidor: de una menor hay que decir quién firma con ella.
-    if (minor && (guardianName == null || guardianDocument == null)) {
-      throw const AgendaFailure(AgendaFailureReason.guardianRequired);
-    }
-    papers.add((
-      lineId: lineId,
-      photo: photo,
-      guardianName: guardianName,
-      guardianDocument: guardianDocument,
-    ));
   }
 
   void _failIfAsked() {

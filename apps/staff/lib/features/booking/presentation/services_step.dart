@@ -7,6 +7,7 @@ import '../../../core/ui/client_words.dart';
 import '../../../core/ui/clock_text.dart';
 import '../../../core/ui/money_text.dart';
 
+import 'package:embed_shared/ui/app_colors.dart';
 import 'package:embed_shared/ui/widgets/notice_banner.dart';
 
 import '../../../l10n/app_localizations.dart';
@@ -265,6 +266,7 @@ class _ServicesStepState extends ConsumerState<ServicesStep> {
               null => line.service.name,
               final variant => '${line.service.name} · ${variant.name}',
             },
+            professional: line.professional.fullName,
             detail: _lineDetail(l10n, state, index),
             price: offer != null && offer.quotes.length == state.lines.length
                 ? moneyText(offer.quotes[index].price, offer.currency)
@@ -275,42 +277,64 @@ class _ServicesStepState extends ConsumerState<ServicesStep> {
           ),
           const SizedBox(height: 10),
         ],
-        Align(
-          alignment: Alignment.centerLeft,
-          child: OutlinedButton.icon(
-            onPressed: () => _openPicker(),
-            style: OutlinedButton.styleFrom(minimumSize: const Size(0, 52)),
-            icon: const Icon(Icons.add, size: 20),
-            label: Text(
-              state.lines.isEmpty
-                  ? l10n.bookingAddService
-                  : l10n.bookingAddAnother,
+        if (state.lines.isEmpty)
+          // Sin servicios todavía, lo primero es elegir uno: se dice y se ofrece ahí.
+          _FirstService(
+            hint: l10n.bookingNoServices,
+            action: l10n.bookingAddService,
+            onAdd: () => _openPicker(),
+          )
+        else ...[
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              onPressed: () => _openPicker(),
+              style: TextButton.styleFrom(foregroundColor: AppColors.accent),
+              icon: const Icon(Icons.add, size: 20),
+              label: Text(l10n.bookingAddAnother),
             ),
           ),
-        ),
-        const SizedBox(height: 28),
-        if (state.lines.isEmpty)
-          Text(l10n.bookingNoServices, style: text.bodyLarge)
-        else ...[
-          if (widget.walkIn)
-            Text(l10n.walkInToday, style: text.labelSmall)
-          else
-            SlotDayBar(
-              day: state.day,
-              canGoBack: state.day.isAfter(widget.firstDay),
-              onShow: controller.showDay,
+          const SizedBox(height: 18),
+          // Cuándo: el día y sus horas, en una pieza.
+          Material(
+            color: AppColors.white,
+            borderRadius: const BorderRadius.all(Radius.circular(16)),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 14, 14, 20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (widget.walkIn)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      child: Text(l10n.walkInToday, style: text.labelSmall),
+                    )
+                  else
+                    SlotDayBar(
+                      day: state.day,
+                      canGoBack: state.day.isAfter(widget.firstDay),
+                      onShow: controller.showDay,
+                    ),
+                  const SizedBox(height: 14),
+                  // La hora que se tocó en la agenda no ha salido: se dice, para que
+                  // no se busque.
+                  if (state.wantedMissed) ...[
+                    NoticeBanner(
+                      text: l10n.bookingWantedMissed(
+                        clockText(state.wantedMinute!),
+                      ),
+                      blocking: false,
+                    ),
+                    const SizedBox(height: 14),
+                  ],
+                  Padding(
+                    padding: const EdgeInsets.only(right: 6),
+                    child: _slots(l10n, text, state, controller, slot),
+                  ),
+                ],
+              ),
             ),
-          const SizedBox(height: 14),
-          // La hora que se tocó en la agenda no ha salido: se dice, para que no se
-          // busque.
-          if (state.wantedMissed) ...[
-            NoticeBanner(
-              text: l10n.bookingWantedMissed(clockText(state.wantedMinute!)),
-              blocking: false,
-            ),
-            const SizedBox(height: 14),
-          ],
-          _slots(l10n, text, state, controller, slot),
+          ),
         ],
       ],
     );
@@ -488,5 +512,59 @@ class _ServicesStepState extends ConsumerState<ServicesStep> {
     return minutes == null
         ? line.professional.fullName
         : '${line.professional.fullName} · ${durationText(l10n, minutes)}';
+  }
+}
+
+/// La cita antes de tener ningún servicio: qué toca, y el botón que lo hace.
+class _FirstService extends StatelessWidget {
+  const _FirstService({
+    required this.hint,
+    required this.action,
+    required this.onAdd,
+  });
+
+  final String hint;
+  final String action;
+  final VoidCallback onAdd;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Material(
+      color: AppColors.white,
+      borderRadius: const BorderRadius.all(Radius.circular(16)),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(32, 40, 32, 40),
+        child: Column(
+          children: [
+            Container(
+              width: 64,
+              height: 64,
+              decoration: const BoxDecoration(
+                color: AppColors.accentSoft,
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.spa_outlined,
+                size: 30,
+                color: AppColors.accent,
+              ),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              hint,
+              textAlign: TextAlign.center,
+              style: text.bodyLarge?.copyWith(color: AppColors.inkSoft),
+            ),
+            const SizedBox(height: 20),
+            FilledButton.icon(
+              onPressed: onAdd,
+              icon: const Icon(Icons.add, size: 20),
+              label: Text(action),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }

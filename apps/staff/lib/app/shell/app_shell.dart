@@ -25,10 +25,10 @@ import '../../features/agenda/domain/model/appointment_status.dart';
 import '../../features/agenda/presentation/agenda_screen.dart';
 import '../../features/agenda/presentation/finish_service_flow.dart';
 import '../../features/agenda/presentation/my_day_screen.dart';
-import '../../features/agenda/presentation/paper_consent_flow.dart';
 import '../../features/agenda/presentation/session_photos_flow.dart';
 import '../../features/agenda/presentation/session_task.dart';
 import '../../features/booking/domain/model/appointment_to_move.dart';
+import '../../features/booking/domain/model/client_summary.dart';
 import '../../features/cash/application/cash_desk.dart';
 import '../../features/cash/application/cash_ports.dart';
 import '../../features/cash/domain/model/sale_origin.dart';
@@ -47,6 +47,7 @@ import '../../features/booking/presentation/waitlist_screen.dart';
 import '../../features/booking/presentation/widgets/freed_slot_banner.dart';
 import '../../features/client_mode/presentation/client_mode_flow.dart';
 import '../../features/clients/application/clients_ports.dart';
+import '../../features/clients/domain/model/client_profile.dart';
 import '../../features/clients/domain/model/clients_viewer.dart';
 import '../../features/clients/presentation/client_data_flow.dart';
 import '../../features/clients/presentation/clients_screen.dart';
@@ -88,12 +89,14 @@ class _AppShellState extends ConsumerState<AppShell> {
 
   /// La cita que se está reservando: el día para el que se abre y el de hoy en la sede.
   /// `null` si no hay ninguna en marcha.
-  /// [waiting]: la cita es para alguien de la lista de espera. [wanted]: se abre desde un
-  /// rato libre de la agenda, con esa profesional y esa hora.
+  /// [waiting]: la cita es para alguien de la lista de espera. [client]: para quién es, si
+  /// ya se sabe. [wanted]: se abre desde un rato libre de la agenda, con esa profesional
+  /// y esa hora.
   ({
     DateTime day,
     DateTime today,
     WaitlistEntry? waiting,
+    ClientSummary? client,
     bool walkIn,
     ({String professionalId, int minute})? wanted,
   })?
@@ -163,7 +166,7 @@ class _AppShellState extends ConsumerState<AppShell> {
   ({String appointmentId, String about})? _depositOf;
 
   /// Lo que se está haciendo con la sesión de un servicio a pantalla completa (sus fotos
-  /// de antes, su cierre o su consentimiento en papel); `null` si nada.
+  /// de antes o su cierre); `null` si nada.
   ({
     SessionTask task,
     String appointmentId,
@@ -219,6 +222,7 @@ class _AppShellState extends ConsumerState<AppShell> {
           day: day,
           today: today,
           waiting: null,
+          client: null,
           walkIn: false,
           wanted: null,
         );
@@ -239,6 +243,7 @@ class _AppShellState extends ConsumerState<AppShell> {
           day: day,
           today: today,
           waiting: null,
+          client: null,
           walkIn: false,
           wanted: day.isBefore(today)
               ? null
@@ -257,6 +262,7 @@ class _AppShellState extends ConsumerState<AppShell> {
           day: today,
           today: today,
           waiting: null,
+          client: null,
           walkIn: true,
           wanted: null,
         );
@@ -276,6 +282,35 @@ class _AppShellState extends ConsumerState<AppShell> {
           day: wanted.isBefore(today) ? today : wanted,
           today: today,
           waiting: entry,
+          client: entry.client,
+          walkIn: false,
+          wanted: null,
+        );
+      });
+    }
+  }
+
+  /// Desde la ficha de una clienta: «Nueva cita» para ella, desde hoy. La ficha sigue
+  /// debajo, y al reservar enseña la cita nueva.
+  void _bookFor(ClientProfile profile) {
+    final today = ref.read(agendaControllerProvider).today;
+    if (today != null) {
+      setState(() {
+        _booking = (
+          day: today,
+          today: today,
+          waiting: null,
+          client: ClientSummary(
+            id: profile.id,
+            fullName: profile.fullName,
+            phone: profile.phone,
+            fullRegistration: profile.fullRegistration,
+            documentNumber: profile.documentNumber,
+            tags: [
+              for (final tag in profile.tags)
+                (name: tag.name, color: tag.color),
+            ],
+          ),
           walkIn: false,
           wanted: null,
         );
@@ -338,6 +373,8 @@ class _AppShellState extends ConsumerState<AppShell> {
       }
     });
     if (booked) {
+      // Si se reservó desde una ficha, sus citas ya no son las que tenía.
+      ref.invalidate(clientVisitsProvider);
       final l10n = AppLocalizations.of(context);
       _agendaChanged(walkIn ? l10n.walkInDone : l10n.bookingDone);
     }
@@ -663,7 +700,7 @@ class _AppShellState extends ConsumerState<AppShell> {
                   day: booking.day,
                   today: booking.today,
                   canRegister: _frontDesk,
-                  client: booking.waiting?.client,
+                  client: booking.client,
                   waitlistEntryId: booking.waiting?.id,
                   walkIn: booking.walkIn,
                   preferredProfessionalId: booking.wanted?.professionalId,
@@ -702,13 +739,6 @@ class _AppShellState extends ConsumerState<AppShell> {
                     finishing: session.service.status == LineStatus.inProgress,
                     onClose: _closeSession,
                     onDone: (message) => _closeSession(message: message),
-                  ),
-                  SessionTask.paperConsent => PaperConsentFlow(
-                    appointmentId: session.appointmentId,
-                    service: session.service,
-                    about: session.about,
-                    onClose: _closeSession,
-                    onDone: () => _closeSession(message: l10n.paperDone),
                   ),
                 },
               ),
@@ -898,6 +928,7 @@ class _AppShellState extends ConsumerState<AppShell> {
                             clinicalPhotos: widget.center.clinicalPhotos,
                             currency: widget.center.currency,
                           ),
+                          onBook: _canBook ? _bookFor : null,
                           // El archivo de una clienta sale en la lista de copias, que
                           // se vuelve a leer por si ya estaba abierta.
                           onSeeExports: () {

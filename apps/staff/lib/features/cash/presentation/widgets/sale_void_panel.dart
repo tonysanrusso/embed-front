@@ -1,3 +1,4 @@
+import 'package:embed_shared/ui/widgets/inline_error.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:embed_shared/ui/app_colors.dart';
@@ -9,7 +10,7 @@ import 'package:embed_shared/ui/widgets/option_button.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/model/payment_method.dart';
 import '../../domain/model/sale.dart';
-import 'ticket_text.dart';
+import '../../../../core/ui/ticket_text.dart';
 
 /// Anular una venta cobrada: su motivo y cómo vuelve el dinero a la clienta, con un método
 /// de pago o como saldo a favor. Si no se cobró dinero (lo cubrieron el adelanto o el
@@ -133,10 +134,7 @@ class _SaleVoidPanelState extends State<SaleVoidPanel> {
           ],
           if (failure != null) ...[
             const SizedBox(height: 16),
-            Text(
-              failure,
-              style: text.bodyMedium?.copyWith(color: AppColors.danger),
-            ),
+            InlineError(failure),
           ],
           const SizedBox(height: 24),
           FilledButton(

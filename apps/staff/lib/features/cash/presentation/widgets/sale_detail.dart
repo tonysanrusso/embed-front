@@ -45,8 +45,9 @@ class SaleDetail extends StatefulWidget {
 }
 
 class _SaleDetailState extends State<SaleDetail> {
-  /// Se están eligiendo productos.
-  bool _picking = false;
+  /// Se están eligiendo productos. Una venta que nace vacía, la rápida, no tiene otra
+  /// cosa que hacer: abre ya con la lista.
+  late bool _picking = widget.sale.lines.isEmpty;
 
   /// Lo que se busca entre ellos, cuando son muchos.
   final _productSearch = TextEditingController();

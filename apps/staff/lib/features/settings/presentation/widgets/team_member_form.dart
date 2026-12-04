@@ -1,3 +1,5 @@
+import 'package:embed_shared/ui/widgets/inline_error.dart';
+import 'package:embed_shared/ui/widgets/nudge.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -152,17 +154,19 @@ class _TeamMemberFormState extends ConsumerState<TeamMemberForm> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        TextField(
-          controller: _name,
-          onChanged: (_) => _touch(() {}),
-          maxLength: 150,
-          textCapitalization: TextCapitalization.words,
-          decoration: InputDecoration(
-            labelText: l10n.teamName,
-            counterText: '',
-            errorText: _touched && typed.fullName.isEmpty
-                ? l10n.teamNameRequired
-                : null,
+        FieldNudge(
+          child: TextField(
+            controller: _name,
+            onChanged: (_) => _touch(() {}),
+            maxLength: 150,
+            textCapitalization: TextCapitalization.words,
+            decoration: InputDecoration(
+              labelText: l10n.teamName,
+              counterText: '',
+              errorText: _touched && typed.fullName.isEmpty
+                  ? l10n.teamNameRequired
+                  : null,
+            ),
           ),
         ),
         const Divider(height: 28, color: AppColors.line),
@@ -207,10 +211,7 @@ class _TeamMemberFormState extends ConsumerState<TeamMemberForm> {
         ],
         if (_touched && typed.roles.isEmpty) ...[
           const SizedBox(height: 8),
-          Text(
-            l10n.teamRolesRequired,
-            style: text.bodySmall?.copyWith(color: AppColors.danger),
-          ),
+          InlineError(l10n.teamRolesRequired, small: true),
         ],
         if (typed.attends) ...[
           const Divider(height: 28, color: AppColors.line),
@@ -316,23 +317,25 @@ class _TeamMemberFormState extends ConsumerState<TeamMemberForm> {
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: TextField(
-                controller: _email,
-                onChanged: (_) => _touch(() {}),
-                maxLength: 254,
-                keyboardType: TextInputType.emailAddress,
-                decoration: InputDecoration(
-                  labelText: l10n.teamEmail,
-                  counterText: '',
-                  // A quien administra, con él entra y ahí le llega la invitación.
-                  helperText: typed.administers
-                      ? l10n.teamEmailAdminHint
-                      : null,
-                  errorText: typed.emailMissing
-                      ? l10n.teamEmailRequired
-                      : typed.emailValid
-                      ? null
-                      : l10n.teamEmailInvalid,
+              child: FieldNudge(
+                child: TextField(
+                  controller: _email,
+                  onChanged: (_) => _touch(() {}),
+                  maxLength: 254,
+                  keyboardType: TextInputType.emailAddress,
+                  decoration: InputDecoration(
+                    labelText: l10n.teamEmail,
+                    counterText: '',
+                    // A quien administra, con él entra y ahí le llega la invitación.
+                    helperText: typed.administers
+                        ? l10n.teamEmailAdminHint
+                        : null,
+                    errorText: typed.emailMissing
+                        ? l10n.teamEmailRequired
+                        : typed.emailValid
+                        ? null
+                        : l10n.teamEmailInvalid,
+                  ),
                 ),
               ),
             ),
@@ -357,22 +360,24 @@ class _TeamMemberFormState extends ConsumerState<TeamMemberForm> {
                 ),
               ),
             Expanded(
-              child: TextField(
-                controller: _document,
-                onChanged: (_) => _touch(() {}),
-                maxLength: 30,
-                keyboardType:
-                    sheet.documentKinds.any(
-                      (kind) => kind.code == _documentType && kind.digitsOnly,
-                    )
-                    ? TextInputType.number
-                    : TextInputType.text,
-                decoration: InputDecoration(
-                  labelText: l10n.teamDocumentNumber,
-                  counterText: '',
-                  errorText: typed.documentTypeMissing
-                      ? l10n.teamDocumentTypeMissing
-                      : null,
+              child: FieldNudge(
+                child: TextField(
+                  controller: _document,
+                  onChanged: (_) => _touch(() {}),
+                  maxLength: 30,
+                  keyboardType:
+                      sheet.documentKinds.any(
+                        (kind) => kind.code == _documentType && kind.digitsOnly,
+                      )
+                      ? TextInputType.number
+                      : TextInputType.text,
+                  decoration: InputDecoration(
+                    labelText: l10n.teamDocumentNumber,
+                    counterText: '',
+                    errorText: typed.documentTypeMissing
+                        ? l10n.teamDocumentTypeMissing
+                        : null,
+                  ),
                 ),
               ),
             ),

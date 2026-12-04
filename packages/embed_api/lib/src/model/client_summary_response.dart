@@ -33,6 +33,10 @@ class ClientSummaryResponse {
     required  this.registrationLevel,
 
     required  this.tags,
+
+     this.lastVisitAt,
+
+     this.nextAppointmentAt,
   });
 
   @JsonKey(
@@ -120,6 +124,32 @@ class ClientSummaryResponse {
 
 
 
+      /// Cuando empezo la ultima vez que vino y se la atendio. Solo en la busqueda; falta si no ha venido nunca. 
+  @JsonKey(
+    
+    name: r'lastVisitAt',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final DateTime? lastVisitAt;
+
+
+
+      /// Cuando empieza su proxima cita en pie. Solo en la busqueda; falta si no tiene.
+  @JsonKey(
+    
+    name: r'nextAppointmentAt',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final DateTime? nextAppointmentAt;
+
+
+
 
 
     @override
@@ -130,7 +160,9 @@ class ClientSummaryResponse {
       other.email == email &&
       other.identityDocumentNumber == identityDocumentNumber &&
       other.registrationLevel == registrationLevel &&
-      other.tags == tags;
+      other.tags == tags &&
+      other.lastVisitAt == lastVisitAt &&
+      other.nextAppointmentAt == nextAppointmentAt;
 
     @override
     int get hashCode =>
@@ -140,7 +172,9 @@ class ClientSummaryResponse {
         email.hashCode +
         identityDocumentNumber.hashCode +
         registrationLevel.hashCode +
-        tags.hashCode;
+        tags.hashCode +
+        lastVisitAt.hashCode +
+        nextAppointmentAt.hashCode;
 
   factory ClientSummaryResponse.fromJson(Map<String, dynamic> json) => _$ClientSummaryResponseFromJson(json);
 

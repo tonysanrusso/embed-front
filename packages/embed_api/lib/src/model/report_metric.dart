@@ -28,6 +28,8 @@ class ReportMetric {
     required  this.value,
 
     required  this.previous,
+
+    required  this.headline,
   });
 
       /// Identifica la cifra y no cambia. La app puede usarla para traducir o pintar.
@@ -92,6 +94,19 @@ class ReportMetric {
 
 
 
+      /// Es de las cifras principales del informe: las que dicen como va el centro de un vistazo. La app las destaca; las demas van en lista. 
+  @JsonKey(
+    
+    name: r'headline',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final bool headline;
+
+
+
 
 
     @override
@@ -100,7 +115,8 @@ class ReportMetric {
       other.label == label &&
       other.unit == unit &&
       other.value == value &&
-      other.previous == previous;
+      other.previous == previous &&
+      other.headline == headline;
 
     @override
     int get hashCode =>
@@ -108,7 +124,8 @@ class ReportMetric {
         label.hashCode +
         unit.hashCode +
         value.hashCode +
-        previous.hashCode;
+        previous.hashCode +
+        headline.hashCode;
 
   factory ReportMetric.fromJson(Map<String, dynamic> json) => _$ReportMetricFromJson(json);
 

@@ -1,3 +1,4 @@
+import 'package:embed_shared/ui/widgets/nudge.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -57,7 +58,12 @@ class _ClientStepState extends ConsumerState<ClientStep> {
     super.dispose();
   }
 
+  /// Las veces que se ha pedido el alta: si algo sigue mal, el campo vuelve a avisar.
+  int _attempts = 0;
+
   Future<void> _register({bool confirmedNew = false}) async {
+    // Cada intento se hace notar, aunque lo que falte sea lo mismo que antes.
+    setState(() => _attempts++);
     final client = await ref
         .read(clientPickerControllerProvider.notifier)
         .register(
@@ -194,6 +200,7 @@ class _ClientStepState extends ConsumerState<ClientStep> {
                       name: _name,
                       phone: _phone,
                       state: state,
+                      attempt: _attempts,
                       onChanged: controller.formChanged,
                       onRegister: _register,
                       onPicked: widget.onPicked,
@@ -334,6 +341,7 @@ class _NewClientPanel extends StatelessWidget {
     required this.name,
     required this.phone,
     required this.state,
+    required this.attempt,
     required this.onChanged,
     required this.onRegister,
     required this.onPicked,
@@ -342,6 +350,9 @@ class _NewClientPanel extends StatelessWidget {
   final TextEditingController name;
   final TextEditingController phone;
   final ClientPickerState state;
+
+  /// Las veces que se ha pedido el alta.
+  final int attempt;
   final VoidCallback onChanged;
   final Future<void> Function({bool confirmedNew}) onRegister;
   final ValueChanged<ClientSummary> onPicked;
@@ -369,31 +380,37 @@ class _NewClientPanel extends StatelessWidget {
             const SizedBox(height: 4),
             Text(l10n.bookingFirstTimeBody, style: text.bodyMedium),
             const SizedBox(height: 12),
-            TextField(
-              controller: name,
-              onChanged: (_) => onChanged(),
-              textCapitalization: TextCapitalization.words,
-              textInputAction: TextInputAction.next,
-              decoration: InputDecoration(
-                labelText: l10n.bookingNameLabel,
-                errorText: state.formError == ClientFormError.nameRequired
-                    ? l10n.bookingNameRequired
-                    : null,
+            FieldNudge(
+              attempt: attempt,
+              child: TextField(
+                controller: name,
+                onChanged: (_) => onChanged(),
+                textCapitalization: TextCapitalization.words,
+                textInputAction: TextInputAction.next,
+                decoration: InputDecoration(
+                  labelText: l10n.bookingNameLabel,
+                  errorText: state.formError == ClientFormError.nameRequired
+                      ? l10n.bookingNameRequired
+                      : null,
+                ),
               ),
             ),
             const SizedBox(height: 12),
-            TextField(
-              controller: phone,
-              onChanged: (_) => onChanged(),
-              keyboardType: TextInputType.phone,
-              textInputAction: TextInputAction.done,
-              onSubmitted: (_) => onRegister(),
-              decoration: InputDecoration(
-                labelText: l10n.bookingPhoneLabel,
-                hintText: l10n.bookingPhoneHint,
-                errorText: state.formError == ClientFormError.phoneInvalid
-                    ? l10n.bookingPhoneInvalid
-                    : null,
+            FieldNudge(
+              attempt: attempt,
+              child: TextField(
+                controller: phone,
+                onChanged: (_) => onChanged(),
+                keyboardType: TextInputType.phone,
+                textInputAction: TextInputAction.done,
+                onSubmitted: (_) => onRegister(),
+                decoration: InputDecoration(
+                  labelText: l10n.bookingPhoneLabel,
+                  hintText: l10n.bookingPhoneHint,
+                  errorText: state.formError == ClientFormError.phoneInvalid
+                      ? l10n.bookingPhoneInvalid
+                      : null,
+                ),
               ),
             ),
             const SizedBox(height: 12),

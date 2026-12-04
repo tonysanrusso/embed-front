@@ -82,6 +82,7 @@ campo `code`, no el status. **Esta tabla hay que mantenerla a mano.**
 | `ERR-CLI-4225` | 422 | recordClientAuthorization, recordFlowAuthorization | El centro no tiene publicado el texto de esa autorizacion |
 | `ERR-CLI-4226` | 422 | recordClientAuthorization, recordFlowAuthorization | La clienta es menor de edad y faltan el nombre o el documento de su madre, padre o tutor |
 | `ERR-CLI-4042` | 404 | confirmClientImport | No existe la importacion en este centro |
+| `ERR-CLI-4043` | 404 | getClientVisit | La cita no existe, o no es de esa clienta |
 | `ERR-CLI-4091` | 409 | confirmClientImport | La importacion ya creo sus fichas |
 | `ERR-CLI-4227` | 422 | uploadClientImport, confirmClientImport | El archivo no es un Excel o un CSV legible, esta vacio o pesa mas de 5 MB |
 | `ERR-CLI-4228` | 422 | mergeClient | Una ficha no se fusiona consigo misma |
@@ -121,7 +122,7 @@ campo `code`, no el status. **Esta tabla hay que mantenerla a mano.**
 | `ERR-APT-4226` | 422 | Reservar y cambiar citas | La profesional, la cabina o un equipo tienen un bloqueo a esa hora |
 | `ERR-APT-4227` | 422 | extendDepositDeadline | El nuevo plazo del adelanto no es posterior a este momento |
 | `ERR-APT-4228` | 422 | addEmployeeBlock, addWaitlistEntry, bookRecurringAppointment | Fechas incoherentes: acaban antes de empezar, o ninguna cita de la serie cabe en la agenda |
-| `ERR-APT-4229` | 422 | startAppointmentLine | El servicio requiere consentimiento y no esta firmado para ese servicio en esa cita, ni en la tablet ni en papel |
+| `ERR-APT-4229` | 422 | startAppointmentLine | El servicio requiere consentimiento y no esta firmado para ese servicio en esa cita |
 | `ERR-APT-4230` | 422 | skipFlowStep, createSkipReason | El consentimiento no se puede omitir |
 | `ERR-APT-4231` | 422 | skipFlowStep | Falta el motivo de la omision, o el elegido no existe, esta desactivado o no vale para ese paso |
 | `ERR-APT-4232` | 422 | startAppointmentLine | El servicio lleva consentimiento y falta el PIN de su profesional |
@@ -133,17 +134,18 @@ campo `code`, no el status. **Esta tabla hay que mantenerla a mano.**
 | `ERR-CLN-4041` | 404 | getPhotoFile | No existe la foto en este centro |
 | `ERR-CLN-4042` | 404 | deactivateClientAlert | No existe la alerta en este centro |
 | `ERR-CLN-4043` | 404 | Ficha clinica | No existe la clienta en este centro |
-| `ERR-CLN-409` | 409 | signConsent, registerPaperConsent | Ese servicio ya tiene su consentimiento firmado en esa cita |
-| `ERR-CLN-4221` | 422 | Modo clienta, notas y fotos | No corresponde en esa cita: clienta de paso o que no ha llegado, servicio sin consentimiento o sin empezar, cuestionario que no esta pendiente, o documento aun sin cerrar |
+| `ERR-CLN-409` | 409 | signConsent | Ese servicio ya tiene su consentimiento firmado en esa cita |
+| `ERR-CLN-4221` | 422 | Modo clienta, notas y fotos | No corresponde en esa cita: clienta de paso o que no ha llegado, servicio sin consentimiento o sin empezar, cuestionario que no esta pendiente, o documento aun sin cerrar que no es un consentimiento |
 | `ERR-CLN-4222` | 422 | submitHealthQuestionnaire | Faltan respuestas obligatorias, sobran, alguna no vale para su pregunta, o se confirma \"nada ha cambiado\" sin tener un cuestionario vigente |
 | `ERR-CLN-4223` | 422 | submitHealthQuestionnaire, signConsent | Falta la firma, o no es una imagen PNG o JPEG de hasta 8 MB |
-| `ERR-CLN-4224` | 422 | submitHealthQuestionnaire, signConsent, registerPaperConsent | La clienta es menor de edad y falta el nombre, el documento o la firma de su tutor |
-| `ERR-CLN-4225` | 422 | signConsent, registerPaperConsent | El servicio ya no tiene una plantilla de consentimiento publicada |
+| `ERR-CLN-4224` | 422 | submitHealthQuestionnaire, signConsent | La clienta es menor de edad y falta el nombre, el documento o la firma de su tutor |
+| `ERR-CLN-4225` | 422 | signConsent | El servicio ya no tiene una plantilla de consentimiento publicada |
 | `ERR-CLN-4226` | 422 | saveSessionNote | Los campos no casan con la plantilla del servicio, falta uno obligatorio, o la nota terminada esta vacia |
-| `ERR-CLN-4227` | 422 | registerPaperConsent, addSessionPhoto | El archivo no es una imagen PNG o JPEG, o pasa de 8 MB |
+| `ERR-CLN-4227` | 422 | addSessionPhoto | El archivo no es una imagen PNG o JPEG, o pasa de 8 MB |
 | `ERR-CLN-4228` | 422 | addSessionPhoto | La clienta no ha autorizado fotos de sus sesiones |
 | `ERR-CLN-4229` | 422 | addClientAlert, addAllergyTest | Faltan datos de la alerta o de la prueba, o el tipo de alerta no se anota a mano |
 | `ERR-CLN-4230` | 422 | startAppointmentLine, syncOfflineActions | La clienta tiene alertas activas y quien inicia el servicio no ha enviado `alertsAcknowledged` |
+| `ERR-CLN-4231` | 422 | signConsent | A la ficha de la clienta le falta su documento: hay que completarla antes de que firme |
 | `ERR-CTR-4222` | 422 | updateBookingRules | Un valor fuera de rango, o la regla de faltas activada sin todos sus datos |
 | `ERR-CTR-4223` | 422 | updateCashRules, updatePaymentMethod | Un valor de las reglas de caja fuera de rango, o el centro se quedaria sin ningun metodo de pago |
 | `ERR-CTR-4041` | 404 | updatePaymentMethod | El metodo de pago no existe en el pais del centro |
@@ -314,6 +316,7 @@ Class | Method | HTTP request | Description
 [*AppCashApi*](doc/AppCashApi.md) | [**closeCashSession**](doc/AppCashApi.md#closecashsession) | **POST** /app/cash-sessions/current/closing | Cierra la caja
 [*AppCashApi*](doc/AppCashApi.md) | [**getCashSession**](doc/AppCashApi.md#getcashsession) | **GET** /app/cash-sessions/{id} | Una sesion de caja con su arqueo
 [*AppCashApi*](doc/AppCashApi.md) | [**getCurrentCashSession**](doc/AppCashApi.md#getcurrentcashsession) | **GET** /app/cash-sessions/current | La caja abierta, con su arqueo
+[*AppCashApi*](doc/AppCashApi.md) | [**listAppointmentSales**](doc/AppCashApi.md#listappointmentsales) | **GET** /app/appointments/{id}/sales | Lo cobrado de una cita
 [*AppCashApi*](doc/AppCashApi.md) | [**listCashSessionSales**](doc/AppCashApi.md#listcashsessionsales) | **GET** /app/cash-sessions/{id}/sales | Ventas cobradas en una sesion de caja
 [*AppCashApi*](doc/AppCashApi.md) | [**listCashSessions**](doc/AppCashApi.md#listcashsessions) | **GET** /app/cash-sessions | Sesiones de caja de un periodo
 [*AppCashApi*](doc/AppCashApi.md) | [**openCashSession**](doc/AppCashApi.md#opencashsession) | **POST** /app/cash-sessions | Abre la caja
@@ -352,6 +355,7 @@ Class | Method | HTTP request | Description
 [*AppClientsApi*](doc/AppClientsApi.md) | [**createClientTag**](doc/AppClientsApi.md#createclienttag) | **POST** /app/client-tags | Crea una etiqueta
 [*AppClientsApi*](doc/AppClientsApi.md) | [**findClientDuplicates**](doc/AppClientsApi.md#findclientduplicates) | **GET** /app/clients/duplicates | Posibles duplicados de una clienta
 [*AppClientsApi*](doc/AppClientsApi.md) | [**getClient**](doc/AppClientsApi.md#getclient) | **GET** /app/clients/{id} | Ficha de datos de una clienta
+[*AppClientsApi*](doc/AppClientsApi.md) | [**getClientVisit**](doc/AppClientsApi.md#getclientvisit) | **GET** /app/clients/{id}/visits/{appointmentId} | Una cita de una clienta
 [*AppClientsApi*](doc/AppClientsApi.md) | [**listClientAuthorizations**](doc/AppClientsApi.md#listclientauthorizations) | **GET** /app/clients/{id}/authorizations | Autorizaciones de una clienta
 [*AppClientsApi*](doc/AppClientsApi.md) | [**listClientDocumentTypes**](doc/AppClientsApi.md#listclientdocumenttypes) | **GET** /app/clients/document-types | Tipos de documento de identidad de una clienta
 [*AppClientsApi*](doc/AppClientsApi.md) | [**listClientTags**](doc/AppClientsApi.md#listclienttags) | **GET** /app/client-tags | Etiquetas de clientas del centro
@@ -373,7 +377,6 @@ Class | Method | HTTP request | Description
 [*AppClinicalApi*](doc/AppClinicalApi.md) | [**getSessionNote**](doc/AppClinicalApi.md#getsessionnote) | **GET** /app/appointments/{id}/lines/{lineId}/session-note | La nota de un servicio y los campos de su plantilla
 [*AppClinicalApi*](doc/AppClinicalApi.md) | [**listClinicalAccesses**](doc/AppClinicalApi.md#listclinicalaccesses) | **GET** /app/clinical/access-log | Registro de accesos a fichas clinicas
 [*AppClinicalApi*](doc/AppClinicalApi.md) | [**listSignedDocuments**](doc/AppClinicalApi.md#listsigneddocuments) | **GET** /app/clients/{id}/signed-documents | Lo que ha firmado una clienta
-[*AppClinicalApi*](doc/AppClinicalApi.md) | [**registerPaperConsent**](doc/AppClinicalApi.md#registerpaperconsent) | **POST** /app/appointments/{id}/lines/{lineId}/consent/paper | Consentimiento firmado en papel
 [*AppClinicalApi*](doc/AppClinicalApi.md) | [**saveSessionNote**](doc/AppClinicalApi.md#savesessionnote) | **PUT** /app/appointments/{id}/lines/{lineId}/session-note | Guarda la nota de un servicio
 [*AppClinicalApi*](doc/AppClinicalApi.md) | [**signConsent**](doc/AppClinicalApi.md#signconsent) | **POST** /app/appointments/{id}/lines/{lineId}/consent | La clienta firma el consentimiento de un servicio
 [*AppClinicalApi*](doc/AppClinicalApi.md) | [**submitHealthQuestionnaire**](doc/AppClinicalApi.md#submithealthquestionnaire) | **POST** /app/appointments/{id}/client-mode/health-questionnaire | La clienta responde el cuestionario de salud
@@ -426,9 +429,10 @@ Class | Method | HTTP request | Description
 [*AppResourcesApi*](doc/AppResourcesApi.md) | [**updateEquipment**](doc/AppResourcesApi.md#updateequipment) | **PUT** /app/equipment/{id} | Actualiza un equipo
 [*AppResourcesApi*](doc/AppResourcesApi.md) | [**updateRoom**](doc/AppResourcesApi.md#updateroom) | **PUT** /app/rooms/{id} | Actualiza una cabina
 [*AppSaleFollowUpApi*](doc/AppSaleFollowUpApi.md) | [**addSaleExtraService**](doc/AppSaleFollowUpApi.md#addsaleextraservice) | **POST** /app/sales/{id}/extra-services | Anade a la venta de una cita un servicio extra que se hizo
-[*AppSaleFollowUpApi*](doc/AppSaleFollowUpApi.md) | [**assignSaleClient**](doc/AppSaleFollowUpApi.md#assignsaleclient) | **PUT** /app/sales/{id}/client | Pone una venta de paso a nombre de una clienta
+[*AppSaleFollowUpApi*](doc/AppSaleFollowUpApi.md) | [**assignSaleClient**](doc/AppSaleFollowUpApi.md#assignsaleclient) | **PUT** /app/sales/{id}/client | Pone una venta rapida a nombre de una clienta
 [*AppSaleFollowUpApi*](doc/AppSaleFollowUpApi.md) | [**listSaleRefunds**](doc/AppSaleFollowUpApi.md#listsalerefunds) | **GET** /app/sales/{id}/refunds | Devoluciones parciales de una venta
 [*AppSaleFollowUpApi*](doc/AppSaleFollowUpApi.md) | [**refundSaleLines**](doc/AppSaleFollowUpApi.md#refundsalelines) | **POST** /app/sales/{id}/refunds | Devuelve parte de una venta cobrada
+[*AppSaleFollowUpApi*](doc/AppSaleFollowUpApi.md) | [**removeSaleClient**](doc/AppSaleFollowUpApi.md#removesaleclient) | **DELETE** /app/sales/{id}/client | Deja de paso una venta rapida que aun se prepara
 [*AppSaleFollowUpApi*](doc/AppSaleFollowUpApi.md) | [**sendSaleTicket**](doc/AppSaleFollowUpApi.md#sendsaleticket) | **POST** /app/sales/{id}/ticket/delivery | Envia el ticket de una venta por email
 [*AppSalesApi*](doc/AppSalesApi.md) | [**discardSale**](doc/AppSalesApi.md#discardsale) | **POST** /app/sales/{id}/discard | Descarta una venta sin cobrar
 [*AppSalesApi*](doc/AppSalesApi.md) | [**getAppointmentDeposit**](doc/AppSalesApi.md#getappointmentdeposit) | **GET** /app/appointments/{id}/deposit | El adelanto de una cita
@@ -650,7 +654,6 @@ Class | Method | HTTP request | Description
  - [OwnCenterResponse](doc/OwnCenterResponse.md)
  - [OwnCenterStatus](doc/OwnCenterStatus.md)
  - [PageMetadata](doc/PageMetadata.md)
- - [PaperConsentRequest](doc/PaperConsentRequest.md)
  - [PaymentDirection](doc/PaymentDirection.md)
  - [PaymentMethodKind](doc/PaymentMethodKind.md)
  - [PaymentMethodOrderRequest](doc/PaymentMethodOrderRequest.md)
@@ -673,6 +676,7 @@ Class | Method | HTTP request | Description
  - [ProfessionalResponse](doc/ProfessionalResponse.md)
  - [QuestionType](doc/QuestionType.md)
  - [QuestionnaireAnswer](doc/QuestionnaireAnswer.md)
+ - [QuestionnaireAnswersKind](doc/QuestionnaireAnswersKind.md)
  - [QuestionnaireForm](doc/QuestionnaireForm.md)
  - [QuestionnaireMode](doc/QuestionnaireMode.md)
  - [QuestionnaireState](doc/QuestionnaireState.md)
@@ -687,6 +691,7 @@ Class | Method | HTTP request | Description
  - [ReportMetric](doc/ReportMetric.md)
  - [ReportPeriod](doc/ReportPeriod.md)
  - [ReportResponse](doc/ReportResponse.md)
+ - [ReportSpan](doc/ReportSpan.md)
  - [ReportTable](doc/ReportTable.md)
  - [ReportUnit](doc/ReportUnit.md)
  - [RescheduleNoticeResponse](doc/RescheduleNoticeResponse.md)
@@ -741,7 +746,6 @@ Class | Method | HTTP request | Description
  - [SessionTokenResponse](doc/SessionTokenResponse.md)
  - [ShiftTemplateRequest](doc/ShiftTemplateRequest.md)
  - [ShiftTemplateResponse](doc/ShiftTemplateResponse.md)
- - [SignatureMethod](doc/SignatureMethod.md)
  - [SignedDocumentResponse](doc/SignedDocumentResponse.md)
  - [SignedDocumentType](doc/SignedDocumentType.md)
  - [SkipReasonRequest](doc/SkipReasonRequest.md)
@@ -768,6 +772,7 @@ Class | Method | HTTP request | Description
  - [TreatmentAnswers](doc/TreatmentAnswers.md)
  - [TreatmentQuestions](doc/TreatmentQuestions.md)
  - [UndecidedDepositResponse](doc/UndecidedDepositResponse.md)
+ - [VisitAnswersResponse](doc/VisitAnswersResponse.md)
  - [VisitStatus](doc/VisitStatus.md)
  - [WaitlistBookingRequest](doc/WaitlistBookingRequest.md)
  - [WaitlistEntryRequest](doc/WaitlistEntryRequest.md)

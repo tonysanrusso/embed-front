@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:embed_shared/ui/app_theme.dart';
+import 'package:embed_shared/ui/widgets/tap_outside_unfocus.dart';
 
 import '../core/ui/client_words.dart';
 import '../features/access/application/session_controller.dart';
@@ -46,7 +47,8 @@ class EmbedApp extends ConsumerWidget {
       localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       builder: (context, child) {
-        final app = LandscapeOnly(child: child!);
+        // Tocar fuera de un campo cierra el teclado, en toda la app.
+        final app = TapOutsideUnfocus(child: LandscapeOnly(child: child!));
         return term == null
             ? app
             : ClientNounScope(

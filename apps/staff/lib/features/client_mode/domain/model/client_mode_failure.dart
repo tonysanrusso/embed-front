@@ -6,6 +6,9 @@ enum ClientModeFailureReason {
   /// Ese paso ya no está pendiente: se resolvió desde otra tablet o se omitió.
   alreadyResolved,
 
+  /// A su ficha le faltan datos que lo que firma exige: se completan en recepción.
+  recordIncomplete,
+
   /// El centro está suspendido y la app es solo de consulta.
   centerSuspended,
 

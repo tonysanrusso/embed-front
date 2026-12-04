@@ -65,9 +65,10 @@ class ClientsApiGateway implements ClientsGateway {
             size: pageSize,
           ),
         );
+        final branch = await _branches.main();
         return ClientPage(
           total: found.page.totalElements,
-          items: found.content.map(_item).toList(),
+          items: [for (final client in found.content) _item(client, branch)],
         );
       });
 
@@ -233,7 +234,8 @@ class ClientsApiGateway implements ClientsGateway {
     final found = await _client.send(
       (api) => api.getAppClientsApi().findClientDuplicates(phone: phone),
     );
-    return found.map(_item).toList();
+    // Para avisar de una ficha repetida no se cuentan sus visitas.
+    return [for (final client in found) _item(client, null)];
   });
 
   @override
@@ -305,19 +307,30 @@ class ClientsApiGateway implements ClientsGateway {
     );
   }
 
-  static ClientListItem _item(dto.ClientSummaryResponse client) =>
-      ClientListItem(
-        id: client.id,
-        fullName: client.fullName,
-        phone: client.phone,
-        document: client.identityDocumentNumber,
-        fullRegistration:
-            client.registrationLevel == dto.ClientRegistrationLevel.FULL,
-        tags: [
-          for (final tag in client.tags)
-            (name: tag.name, color: tagColorOf(tag.color)),
-        ],
-      );
+  /// [branch] pasa sus visitas a la hora de la sede; sin ella no se cuentan.
+  static ClientListItem _item(
+    dto.ClientSummaryResponse client,
+    Branch? branch,
+  ) => ClientListItem(
+    id: client.id,
+    fullName: client.fullName,
+    phone: client.phone,
+    document: client.identityDocumentNumber,
+    fullRegistration:
+        client.registrationLevel == dto.ClientRegistrationLevel.FULL,
+    tags: [
+      for (final tag in client.tags)
+        (name: tag.name, color: tagColorOf(tag.color)),
+    ],
+    lastVisit: switch ((branch, client.lastVisitAt)) {
+      (final branch?, final at?) => branch.wallClock(at),
+      _ => null,
+    },
+    nextAppointment: switch ((branch, client.nextAppointmentAt)) {
+      (final branch?, final at?) => branch.wallClock(at),
+      _ => null,
+    },
+  );
 
   static VisitState _visitState(dto.ClientVisitStatus status) =>
       switch (status) {
@@ -334,39 +347,95 @@ class ClientsApiGateway implements ClientsGateway {
       };
 
   @override
-  Future<ClientVisits> visits(String clientId, {required int historyLimit}) =>
+  Future<ClientVisits> visits(
+    String clientId, {
+    required int historyLimit,
+  }) => _guarded(() async {
+    final visits = await _client.send(
+      (api) => api.getAppClientsApi().listClientVisits(
+        id: clientId,
+        historyLimit: historyLimit,
+      ),
+    );
+    final branch = await _branches.main();
+    return ClientVisits(
+      upcoming: [
+        for (final next in visits.upcoming) _visit(next, branch, ahead: true),
+      ],
+      history: [
+        for (final past in visits.history) _visit(past, branch, ahead: false),
+      ],
+      historyTotal: visits.historyTotal,
+      completed: visits.completed,
+      lastCompletedOn: switch (visits.lastCompletedAt) {
+        null => null,
+        final last => branch.wallClock(last),
+      },
+    );
+  });
+
+  @override
+  Future<ClientVisit> visit(String clientId, String appointmentId) =>
       _guarded(() async {
-        final visits = await _client.send(
-          (api) => api.getAppClientsApi().listClientVisits(
+        final visit = await _client.send(
+          (api) => api.getAppClientsApi().getClientVisit(
             id: clientId,
-            historyLimit: historyLimit,
+            appointmentId: appointmentId,
           ),
         );
-        final branch = await _branches.main();
-        ClientVisit visit(dto.ClientVisitResponse visit) => ClientVisit(
-          appointmentId: visit.appointmentId,
-          startsAt: branch.wallClock(visit.startsAt),
-          state: _visitState(visit.status),
-          total: visit.totalAmount.toDouble(),
-          services: [
-            for (final service in visit.services)
-              VisitService(
-                name: service.name,
-                professionalName: service.professionalName,
-                performed: service.performed,
-              ),
-          ],
+        final state = _visitState(visit.status);
+        return _visit(
+          visit,
+          await _branches.main(),
+          // Por delante está lo que sigue en pie y no ha acabado.
+          ahead:
+              (state == VisitState.awaitingDeposit ||
+                  state == VisitState.reserved ||
+                  state == VisitState.inCenter) &&
+              visit.endsAt.isAfter(DateTime.now()),
         );
-        return ClientVisits(
-          upcoming: [for (final next in visits.upcoming) visit(next)],
-          history: [for (final past in visits.history) visit(past)],
-          historyTotal: visits.historyTotal,
-          completed: visits.completed,
-          lastCompletedOn: switch (visits.lastCompletedAt) {
-            null => null,
-            final last => branch.wallClock(last),
-          },
+      });
+
+  static ClientVisit _visit(
+    dto.ClientVisitResponse visit,
+    Branch branch, {
+    required bool ahead,
+  }) => ClientVisit(
+    appointmentId: visit.appointmentId,
+    startsAt: branch.wallClock(visit.startsAt),
+    state: _visitState(visit.status),
+    total: visit.totalAmount.toDouble(),
+    ahead: ahead,
+    services: [
+      for (final service in visit.services)
+        VisitService(
+          lineId: service.lineId,
+          name: service.name,
+          professionalName: service.professionalName,
+          performed: service.performed,
+        ),
+    ],
+  );
+
+  @override
+  Future<List<VisitSale>> visitSales(String appointmentId) =>
+      _guarded(() async {
+        final sales = await _client.send(
+          (api) => api.getAppCashApi().listAppointmentSales(id: appointmentId),
         );
+        return [
+          for (final sale in sales)
+            VisitSale(
+              number: sale.number,
+              deposit: sale.kind == dto.SaleKind.DEPOSIT,
+              voided: sale.voided,
+              total: sale.total.toDouble(),
+              paymentMethods: sale.paymentMethods,
+              soldByName: sale.soldByName,
+              documentName: sale.documentName,
+              documentNumber: sale.documentNumber,
+            ),
+        ];
       });
 
   @override
@@ -486,9 +555,11 @@ class ClientsApiGateway implements ClientsGateway {
               id: document.id,
               consent: document.type == dto.SignedDocumentType.CONSENT,
               signedAt: branch.wallClock(document.signedAt),
-              onPaper: document.method == dto.SignatureMethod.PAPER,
               serviceName: document.serviceName,
               guardianName: document.guardianName,
+              sealed: document.sealed_,
+              appointmentId: document.appointmentId,
+              lineId: document.lineId,
             ),
         ];
       });
@@ -533,6 +604,28 @@ class ClientsApiGateway implements ClientsGateway {
             alert: answer.alert,
           ),
       ],
+      visitAnswers: [
+        for (final answered in record.visitAnswers)
+          VisitAnswers(
+            appointmentId: answered.appointmentId,
+            lineId: answered.lineId,
+            kind: switch (answered.kind) {
+              dto.QuestionnaireAnswersKind.FULL => VisitAnswersKind.full,
+              dto.QuestionnaireAnswersKind.NO_CHANGE =>
+                VisitAnswersKind.noChange,
+              dto.QuestionnaireAnswersKind.TREATMENT =>
+                VisitAnswersKind.treatment,
+            },
+            answers: [
+              for (final answer in answered.answers)
+                HealthAnswer(
+                  question: answer.question,
+                  answer: answer.answer,
+                  alert: answer.alert,
+                ),
+            ],
+          ),
+      ],
       allergyTests: [
         for (final test in record.allergyTests)
           AllergyTest(
@@ -544,6 +637,7 @@ class ClientsApiGateway implements ClientsGateway {
       notes: [
         for (final note in record.notes)
           SessionNoteEntry(
+            lineId: note.lineId,
             serviceName: note.serviceName,
             writtenAt: local(note.completedAt ?? note.updatedAt),
             complete: note.complete,
@@ -560,6 +654,7 @@ class ClientsApiGateway implements ClientsGateway {
           SessionPhoto(
             id: photo.id,
             appointmentId: photo.appointmentId,
+            lineId: photo.lineId,
             before: photo.moment == dto.PhotoMoment.BEFORE,
             takenAt: branch.wallClock(photo.takenAt),
           ),

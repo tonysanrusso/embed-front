@@ -1,3 +1,4 @@
+import 'package:embed_shared/ui/widgets/nudge.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -285,21 +286,23 @@ class _RulesFormState extends ConsumerState<_RulesForm> {
             const SizedBox(width: 16),
             SizedBox(
               width: 150,
-              child: TextField(
-                controller: _percent,
-                onChanged: (_) => _touch(() {}),
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
-                decoration: InputDecoration(
-                  labelText: l10n.cashSettingsDiscountLabel,
-                  suffixText: '%',
-                  // En rojo solo lo escrito que no vale; vacío, basta con no dejar guardar.
-                  errorText:
-                      _percent.text.trim().isNotEmpty &&
-                          (percent == null || percent > 100)
-                      ? l10n.cashSettingsPercentInvalid
-                      : null,
+              child: FieldNudge(
+                child: TextField(
+                  controller: _percent,
+                  onChanged: (_) => _touch(() {}),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  decoration: InputDecoration(
+                    labelText: l10n.cashSettingsDiscountLabel,
+                    suffixText: '%',
+                    // En rojo solo lo escrito que no vale; vacío, basta con no dejar guardar.
+                    errorText:
+                        _percent.text.trim().isNotEmpty &&
+                            (percent == null || percent > 100)
+                        ? l10n.cashSettingsPercentInvalid
+                        : null,
+                  ),
                 ),
               ),
             ),
@@ -347,24 +350,26 @@ class _RulesFormState extends ConsumerState<_RulesForm> {
             if (_expires)
               SizedBox(
                 width: 170,
-                child: TextField(
-                  controller: _months,
-                  onChanged: (_) => _touch(() {}),
-                  keyboardType: TextInputType.number,
-                  decoration: InputDecoration(
-                    labelText: l10n.cashSettingsMonths,
-                    helperText: l10n.cashSettingsMonthsRange(
-                      CashRules.maxExpiryMonths,
+                child: FieldNudge(
+                  child: TextField(
+                    controller: _months,
+                    onChanged: (_) => _touch(() {}),
+                    keyboardType: TextInputType.number,
+                    decoration: InputDecoration(
+                      labelText: l10n.cashSettingsMonths,
+                      helperText: l10n.cashSettingsMonthsRange(
+                        CashRules.maxExpiryMonths,
+                      ),
+                      errorText:
+                          _months.text.trim().isNotEmpty &&
+                              (months == null ||
+                                  months < 1 ||
+                                  months > CashRules.maxExpiryMonths)
+                          ? l10n.cashSettingsMonthsRange(
+                              CashRules.maxExpiryMonths,
+                            )
+                          : null,
                     ),
-                    errorText:
-                        _months.text.trim().isNotEmpty &&
-                            (months == null ||
-                                months < 1 ||
-                                months > CashRules.maxExpiryMonths)
-                        ? l10n.cashSettingsMonthsRange(
-                            CashRules.maxExpiryMonths,
-                          )
-                        : null,
                   ),
                 ),
               ),

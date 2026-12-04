@@ -84,6 +84,8 @@ class _CashScreenState extends ConsumerState<CashScreen> {
       Future.microtask(() {
         if (mounted) {
           ref.read(cashDeskProvider).refresh();
+          // Y puede haber dado de alta productos en Ajustes.
+          ref.invalidate(productsProvider);
         }
       });
     }
@@ -288,6 +290,8 @@ class _CashScreenState extends ConsumerState<CashScreen> {
     final pending = ref.watch(pendingChargesProvider);
     final charges = pending.value;
     final documents = ref.watch(pendingDocumentsProvider).value?.length ?? 0;
+    // Solo cuando se sabe que no hay ninguno: mientras carga, o si falla, se deja intentar.
+    final noProducts = ref.watch(productsProvider).value?.isEmpty ?? false;
     // Si no se pueden traer, la Caja sigue siendo lo de siempre.
     final deposits = ref.watch(undecidedDepositsProvider).value ?? const [];
     final locale = Localizations.localeOf(context).toLanguageTag();
@@ -411,10 +415,19 @@ class _CashScreenState extends ConsumerState<CashScreen> {
               ),
               const SizedBox(height: 10),
               FilledButton(
-                onPressed: _opening ? null : _quickSale,
+                onPressed: _opening || noProducts ? null : _quickSale,
                 style: FilledButton.styleFrom(minimumSize: const Size(0, 52)),
                 child: Text(l10n.cashQuickSale),
               ),
+              // Una venta rápida solo lleva productos: sin ninguno no habría qué cobrar.
+              if (noProducts)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
+                  child: Text(
+                    l10n.cashQuickSaleNoProducts,
+                    style: text.bodySmall?.copyWith(color: AppColors.inkMuted),
+                  ),
+                ),
               const SizedBox(height: 10),
               OutlinedButton(
                 onPressed: () => setState(() => _salesOf = session.id),

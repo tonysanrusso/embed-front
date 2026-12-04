@@ -66,18 +66,30 @@ class AllergyTest {
   final String result;
 }
 
-/// Un documento que firmó: un consentimiento o su cuestionario de salud.
+/// Un documento que firmó en la tablet: un consentimiento o su cuestionario de salud. Su
+/// archivo es un PDF.
 class SignedDocument {
   const SignedDocument({
     required this.id,
     required this.consent,
     required this.signedAt,
-    required this.onPaper,
     this.serviceName,
     this.guardianName,
+    this.sealed = true,
+    this.appointmentId,
+    this.lineId,
   });
 
   final String id;
+
+  /// La cita en la que se firmó, y el servicio si es un consentimiento.
+  final String? appointmentId;
+  final String? lineId;
+
+  /// Está cerrado: un consentimiento se cierra cuando la profesional inicia su servicio.
+  /// Sin cerrar —aún no ha empezado, o no llegó a hacerse— se lee igual, en una copia que
+  /// lo dice.
+  final bool sealed;
 
   /// El servicio de la cita en el que se firmó un consentimiento.
   final String? serviceName;
@@ -86,10 +98,6 @@ class SignedDocument {
   final bool consent;
   final DateTime signedAt;
 
-  /// Se firmó en papel y se fotografió: su archivo es esa foto. Si no, se firmó en la
-  /// tablet y su archivo es un PDF.
-  final bool onPaper;
-
   /// Quien firmó con ella, si era menor de edad.
   final String? guardianName;
 }
@@ -97,12 +105,16 @@ class SignedDocument {
 /// Las notas que su profesional dejó de una sesión.
 class SessionNoteEntry {
   const SessionNoteEntry({
+    required this.lineId,
     required this.complete,
     required this.values,
     this.serviceName,
     this.writtenAt,
     this.observations,
   });
+
+  /// El servicio de la cita del que es.
+  final String lineId;
 
   /// De qué servicio es, con su variante si la llevaba.
   final String? serviceName;
@@ -124,12 +136,16 @@ class SessionPhoto {
   const SessionPhoto({
     required this.id,
     required this.appointmentId,
+    required this.lineId,
     required this.before,
     required this.takenAt,
   });
 
   final String id;
   final String appointmentId;
+
+  /// El servicio de la cita en el que se hizo.
+  final String lineId;
 
   /// Es de antes del servicio; si no, de después.
   final bool before;
@@ -143,11 +159,45 @@ class PhotoVisit {
   final List<SessionPhoto> before;
   final List<SessionPhoto> after;
 
+  /// La cita de la que son.
+  String get appointmentId => [...before, ...after].first.appointmentId;
+
   /// Cuándo se hizo la primera foto de la visita.
   DateTime get day => [
     ...before,
     ...after,
   ].map((photo) => photo.takenAt).reduce((a, b) => a.isBefore(b) ? a : b);
+}
+
+/// Qué respondió la clienta en una cita.
+enum VisitAnswersKind {
+  /// Rellenó el cuestionario de salud entero.
+  full,
+
+  /// Confirmó que nada había cambiado desde su cuestionario vigente.
+  noChange,
+
+  /// Las preguntas propias de un tratamiento.
+  treatment,
+}
+
+/// Lo que la clienta respondió en una cita, con cada pregunta tal y como se le hizo.
+class VisitAnswers {
+  const VisitAnswers({
+    required this.appointmentId,
+    required this.kind,
+    required this.answers,
+    this.lineId,
+  });
+
+  final String appointmentId;
+
+  /// El servicio de la cita, en las preguntas de un tratamiento.
+  final String? lineId;
+  final VisitAnswersKind kind;
+
+  /// Vacío al confirmar que nada había cambiado.
+  final List<HealthAnswer> answers;
 }
 
 /// La ficha clínica de una clienta. La lee quien tiene permiso clínico, y cada consulta
@@ -160,8 +210,12 @@ class ClinicalRecord {
     required this.allergyTests,
     required this.notes,
     required this.photos,
+    this.visitAnswers = const [],
     this.questionnaireValidUntil,
   });
+
+  /// Lo que respondió en cada cita, de lo más reciente a lo más antiguo.
+  final List<VisitAnswers> visitAnswers;
 
   /// Sus alertas activas.
   final List<ClinicalAlert> alerts;

@@ -1,3 +1,4 @@
+import 'package:embed_shared/ui/widgets/nudge.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -138,19 +139,21 @@ class _PinField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return TextField(
-      controller: controller,
-      enabled: enabled,
-      obscureText: true,
-      keyboardType: TextInputType.number,
-      inputFormatters: [
-        FilteringTextInputFormatter.digitsOnly,
-        LengthLimitingTextInputFormatter(maxLength),
-      ],
-      decoration: InputDecoration(
-        labelText: label,
-        helperText: helper,
-        errorText: error,
+    return FieldNudge(
+      child: TextField(
+        controller: controller,
+        enabled: enabled,
+        obscureText: true,
+        keyboardType: TextInputType.number,
+        inputFormatters: [
+          FilteringTextInputFormatter.digitsOnly,
+          LengthLimitingTextInputFormatter(maxLength),
+        ],
+        decoration: InputDecoration(
+          labelText: label,
+          helperText: helper,
+          errorText: error,
+        ),
       ),
     );
   }

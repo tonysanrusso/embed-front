@@ -42,6 +42,21 @@ final clientVisitsProvider = FutureProvider.autoDispose
           .visits(wanted.clientId, historyLimit: wanted.historyLimit),
     );
 
+/// Una cita de una ficha, mientras se ve su detalle.
+final clientVisitProvider = FutureProvider.autoDispose
+    .family<ClientVisit, ({String clientId, String appointmentId})>(
+      (ref, wanted) => ref
+          .watch(clientsGatewayProvider)
+          .visit(wanted.clientId, wanted.appointmentId),
+    );
+
+/// Lo cobrado de una cita, mientras se ve su detalle.
+final visitSalesProvider = FutureProvider.autoDispose
+    .family<List<VisitSale>, String>(
+      (ref, appointmentId) =>
+          ref.watch(clientsGatewayProvider).visitSales(appointmentId),
+    );
+
 final clientAuthorizationsProvider = FutureProvider.autoDispose
     .family<List<ClientAuthorization>, String>(
       (ref, clientId) =>

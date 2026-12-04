@@ -590,6 +590,16 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String historyFromToDays(
+    String fromDay,
+    String from,
+    String toDay,
+    String to,
+  ) {
+    return 'Del $fromDay a las $from al $toDay a las $to';
+  }
+
+  @override
   String historyFromTo(String from, String to) {
     return 'De $from a $to';
   }
@@ -779,6 +789,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'No se ha podido abrir la venta. Inténtalo de nuevo.';
 
   @override
+  String get cashQuickSaleNoProducts =>
+      'Para vender productos sin cita, dalos de alta en Ajustes → Catálogo → Productos.';
+
+  @override
   String get saleEmpty => 'Aún no lleva nada.';
 
   @override
@@ -871,6 +885,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get saleBuyerNone => 'Sin datos de quien compra.';
+
+  @override
+  String get salePaidDocumentPending =>
+      'Emítelo fuera y anota su número en «Comprobantes sin número», en la Caja.';
 
   @override
   String get saleBuyerAdd => 'Poner sus datos';
@@ -994,6 +1012,15 @@ class AppLocalizationsEs extends AppLocalizations {
   String get clientsMissingData => 'Faltan datos';
 
   @override
+  String get clientsNextAppointment => 'PRÓXIMA CITA';
+
+  @override
+  String get clientsLastVisit => 'ÚLTIMA VISITA';
+
+  @override
+  String get clientsNeverCame => 'Aún no ha venido';
+
+  @override
   String get clientsLoadMore => 'Ver más';
 
   @override
@@ -1100,6 +1127,68 @@ class AppLocalizationsEs extends AppLocalizations {
   String get documentOpen => 'Ver';
 
   @override
+  String get documentUnsealed => 'Sin cerrar';
+
+  @override
+  String get visitTitle => 'Cita';
+
+  @override
+  String get visitBack => 'Volver a la ficha';
+
+  @override
+  String get visitGoTo => 'Ir a la cita';
+
+  @override
+  String get visitLoadError => 'No se ha podido cargar la cita.';
+
+  @override
+  String visitWith(String name) {
+    return 'con $name';
+  }
+
+  @override
+  String get visitServiceNotDone => 'No realizado';
+
+  @override
+  String get visitServiceNothing => 'De este servicio no hay nada apuntado.';
+
+  @override
+  String get visitConsent => 'CONSENTIMIENTO';
+
+  @override
+  String visitConsentSigned(String day) {
+    return 'Firmado el $day';
+  }
+
+  @override
+  String get visitTreatmentAnswers => 'PREGUNTAS DEL TRATAMIENTO';
+
+  @override
+  String get visitNote => 'NOTA DE SESIÓN';
+
+  @override
+  String get visitQuestionnaire => 'CUESTIONARIO DE SALUD';
+
+  @override
+  String get visitQuestionnaireFull => 'Lo rellenó entero en esta cita.';
+
+  @override
+  String get visitQuestionnaireNoChange =>
+      'Confirmó que nada había cambiado desde su último cuestionario.';
+
+  @override
+  String get visitQuestionnaireNone => 'En esta cita no se le pidió.';
+
+  @override
+  String get visitCharge => 'COBRO';
+
+  @override
+  String get visitChargeNone => 'No se ha cobrado nada de esta cita.';
+
+  @override
+  String get visitChargeDeposit => 'Adelanto';
+
+  @override
   String get documentClose => 'Cerrar el documento';
 
   @override
@@ -1110,12 +1199,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get documentQuestionnaire => 'Cuestionario de salud';
-
-  @override
-  String get documentOnTablet => 'en la tablet';
-
-  @override
-  String get documentOnPaper => 'en papel';
 
   @override
   String documentWithGuardian(String name) {
@@ -1144,6 +1227,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get completeDataAction => 'Completar sus datos';
 
   @override
+  String get completeDataFirst =>
+      'Antes de que firme, completa su documento y su fecha de nacimiento.';
+
+  @override
+  String get completeDataByReception =>
+      'Antes de que firme, recepción tiene que completar su documento y su fecha de nacimiento.';
+
+  @override
   String get completeDataStillMissing =>
       'Guardado. A su ficha le sigue faltando el documento o la fecha de nacimiento.';
 
@@ -1152,7 +1243,42 @@ class AppLocalizationsEs extends AppLocalizations {
       'Sus datos están guardados, pero el paso de la cita no se ha podido cerrar. Ábrela de nuevo.';
 
   @override
-  String get clientEdit => 'Editar sus datos';
+  String get clientEdit => 'Editar';
+
+  @override
+  String get clientBook => 'Nueva cita';
+
+  @override
+  String clientBirthAge(String date, int age) {
+    return '$date · $age años';
+  }
+
+  @override
+  String get clientMaintenanceAction => 'Mantenimiento y derechos';
+
+  @override
+  String get clientMaintenanceClose => 'Cerrar';
+
+  @override
+  String get clientGlanceVisits => 'VISITAS';
+
+  @override
+  String get clientGlanceLast => 'ÚLTIMA VISITA';
+
+  @override
+  String get clientGlanceNever => 'Nunca';
+
+  @override
+  String get clientGlanceNext => 'PRÓXIMA CITA';
+
+  @override
+  String get clientGlanceNone => 'Sin cita';
+
+  @override
+  String get clientGlanceCredit => 'SALDO A FAVOR';
+
+  @override
+  String get clientGlanceMissed => 'FALTAS';
 
   @override
   String get clientFormEditTitle => 'Editar sus datos';
@@ -1332,7 +1458,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get clientAlertsTitle => 'ALERTAS DE SU FICHA';
 
   @override
-  String get clientNoAlerts => 'Sin alertas.';
+  String get clientNoAlerts => 'Sin alertas en su ficha';
 
   @override
   String get clientAlertsHidden =>
@@ -1405,7 +1531,18 @@ class AppLocalizationsEs extends AppLocalizations {
   String get myDayYesterday => 'Ayer';
 
   @override
-  String get myDayEmpty => 'Hoy no tienes citas.';
+  String get myDayEmpty => 'Hoy no tienes citas';
+
+  @override
+  String get myDayEmptyHint => 'En cuanto te reserven una, saldrá aquí.';
+
+  @override
+  String get myDayNext => 'A CONTINUACIÓN';
+
+  @override
+  String myDayProgress(int done, int total) {
+    return '$done de $total hechos';
+  }
 
   @override
   String get myDayOpen => 'Abrir la cita';
@@ -2421,9 +2558,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get skipSuggestNoTime => 'No dio tiempo';
 
   @override
-  String get skipSuggestOnPaper => 'Se hizo en papel';
-
-  @override
   String get skipSuggestNotNeeded => 'No hacía falta esta vez';
 
   @override
@@ -2450,7 +2584,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get catalogRequiresCard => 'QUÉ PIDE';
+  String get catalogRequiresSection => 'Qué pide';
 
   @override
   String get catalogRequiresHint =>
@@ -2499,7 +2633,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String catalogHealthWith(String name) {
-    return 'Con «$name»';
+    return 'El del centro + preguntas de «$name»';
   }
 
   @override
@@ -2666,26 +2800,162 @@ class AppLocalizationsEs extends AppLocalizations {
   String get catalogProducts => 'Productos';
 
   @override
-  String get catalogServicesCard => 'LO QUE HACE EL CENTRO';
+  String get catalogBasicsCard => 'LO ESENCIAL';
 
   @override
-  String get catalogProductsCard => 'LO QUE VENDE EL CENTRO';
+  String get catalogNewService => 'Nuevo servicio';
 
   @override
-  String get catalogServiceCard => 'SERVICIO';
-
-  @override
-  String get catalogProductCard => 'PRODUCTO';
-
-  @override
-  String get catalogNoCategories =>
-      'Todavía no hay categorías: crea la primera aquí abajo.';
+  String get catalogNewProduct => 'Nuevo producto';
 
   @override
   String get catalogAddService => 'Añadir un servicio';
 
   @override
   String get catalogAddProduct => 'Añadir un producto';
+
+  @override
+  String get catalogFirstService => 'Añadir el primer servicio';
+
+  @override
+  String get catalogFirstProduct => 'Añadir el primer producto';
+
+  @override
+  String get catalogEmptyServicesTitle => 'Todavía no hay servicios';
+
+  @override
+  String get catalogEmptyServicesBody =>
+      'Añade lo que hace el centro, con su precio y lo que dura. En cuanto tenga quién lo haga, se puede reservar.';
+
+  @override
+  String get catalogEmptyProductsTitle => 'Todavía no hay productos';
+
+  @override
+  String get catalogEmptyProductsBody =>
+      'Añade lo que vende el centro, con su precio, para cobrarlo en la caja.';
+
+  @override
+  String catalogServicesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count servicios',
+      one: '1 servicio',
+      zero: 'Sin servicios',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String catalogProductsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count productos',
+      one: '1 producto',
+      zero: 'Sin productos',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get catalogSearchServices => 'Buscar un servicio';
+
+  @override
+  String get catalogSearchProducts => 'Buscar un producto';
+
+  @override
+  String catalogSearchNone(String text) {
+    return 'Nada con «$text».';
+  }
+
+  @override
+  String catalogCategoryEdit(String name) {
+    return 'Cambiar la categoría $name';
+  }
+
+  @override
+  String get catalogCategoryName => 'Nombre de la categoría';
+
+  @override
+  String get catalogCategoryRemove => 'Quitar la categoría';
+
+  @override
+  String get catalogCategoryKeep =>
+      'Para quitarla, pasa antes lo que tiene a otra categoría, o retíralo.';
+
+  @override
+  String get catalogCategoryAdd => 'Nueva categoría';
+
+  @override
+  String get catalogCategoryCreate => 'Crear';
+
+  @override
+  String get catalogCategoryRequired => 'Elige su categoría.';
+
+  @override
+  String get catalogCategoryCreateFirst =>
+      'Escribe su categoría y pulsa Crear.';
+
+  @override
+  String get catalogCategoryFirstHint =>
+      'Las categorías ordenan el catálogo: «Faciales», «Manos y pies», «Cabello».';
+
+  @override
+  String get catalogMoreHint =>
+      'Guárdalo y podrás ponerle variantes, tiempos, adelanto y lo que pide.';
+
+  @override
+  String get catalogSumNoVariants => 'Sin variantes';
+
+  @override
+  String get catalogSumSamePrice => 'El mismo para todo el equipo';
+
+  @override
+  String catalogSumOwnPrices(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count precios distintos',
+      one: '1 precio distinto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String catalogSumPhased(int minutes) {
+    return 'Por fases, $minutes min';
+  }
+
+  @override
+  String catalogSumCleanup(int minutes) {
+    return 'limpieza de $minutes min';
+  }
+
+  @override
+  String catalogSumMinDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days días entre sesiones',
+      one: '1 día entre sesiones',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String catalogSumDepositPercent(String value) {
+    return '$value % del precio';
+  }
+
+  @override
+  String get catalogSumNoResources => 'No ocupa espacio ni máquinas';
+
+  @override
+  String get catalogSumOr => 'o';
+
+  @override
+  String get catalogSumNothing => 'No pide nada';
 
   @override
   String catalogShowRetired(int count) {
@@ -2762,13 +3032,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get catalogNote => 'Nota interna (opcional)';
 
   @override
-  String get catalogRetire => 'Ya no se ofrece';
+  String get catalogRetire => 'Retirar del catálogo';
 
   @override
-  String get catalogOfferAgain => 'Vuelve a ofrecerse';
+  String get catalogOfferAgain => 'Volver a ofrecer';
 
   @override
-  String get catalogVariantsCard => 'VARIANTES';
+  String get catalogVariantsSection => 'Variantes';
 
   @override
   String get catalogVariantsHint =>
@@ -2790,7 +3060,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get catalogVariantInherits => 'Como el servicio';
 
   @override
-  String get catalogPricesCard => 'PRECIO SEGÚN QUIÉN LO HACE';
+  String get catalogPricesSection => 'Precio según quién lo hace';
 
   @override
   String get catalogPricesHint =>
@@ -2812,7 +3082,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get catalogTimingCard => 'TIEMPOS';
+  String get catalogTimingSection => 'Tiempos';
 
   @override
   String get catalogTimingFlow => 'Cómo transcurre';
@@ -2875,7 +3145,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get catalogMinDaysInvalid => 'De 1 día en adelante, o vacío.';
 
   @override
-  String get catalogDepositCard => 'ADELANTO';
+  String get catalogDepositSection => 'Adelanto';
 
   @override
   String get catalogDepositHint =>
@@ -2905,7 +3175,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get catalogDepositShareInvalid => 'Más de 0 y hasta 100.';
 
   @override
-  String get catalogResourcesCard => 'DÓNDE Y CON QUÉ';
+  String get catalogResourcesSection => 'Dónde y con qué';
 
   @override
   String get catalogRooms => 'Dónde se hace';
@@ -3100,6 +3370,32 @@ class AppLocalizationsEs extends AppLocalizations {
   String get agendaToday => 'Hoy';
 
   @override
+  String get agendaViewDay => 'Día';
+
+  @override
+  String get agendaViewWeek => 'Semana';
+
+  @override
+  String get agendaPreviousWeek => 'Semana anterior';
+
+  @override
+  String get agendaNextWeek => 'Semana siguiente';
+
+  @override
+  String get agendaWeekClosed => 'Cerrado';
+
+  @override
+  String get agendaWeekOff => 'Sin turno';
+
+  @override
+  String get agendaWeekEmpty => 'Nadie tiene turno esta semana.';
+
+  @override
+  String agendaWeekOpenDay(String day) {
+    return 'Ver el $day';
+  }
+
+  @override
   String get agendaEmpty => 'No hay profesionales en turno este día.';
 
   @override
@@ -3216,9 +3512,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get statusOpen => 'Abierta';
-
-  @override
-  String get stateVisitNotPerformed => 'No realizada';
 
   @override
   String get stateNotPerformed => 'No realizado';
@@ -3484,53 +3777,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get cameraFailed =>
       'No se ha podido usar la cámara. Sal y vuelve a intentarlo.';
-
-  @override
-  String get paperAction => 'Firmado en papel';
-
-  @override
-  String get paperChoose => '¿De qué servicio es el papel?';
-
-  @override
-  String paperTitle(String service) {
-    return 'Consentimiento en papel · $service';
-  }
-
-  @override
-  String get paperIntro => 'Haz una foto del consentimiento firmado.';
-
-  @override
-  String get paperTaken => 'Comprueba que se lee bien.';
-
-  @override
-  String get paperBody =>
-      'La foto queda en la cita como su consentimiento, registrada como firma en papel. El documento se queda en el centro.';
-
-  @override
-  String get paperEmpty => 'Aquí verás la foto del documento.';
-
-  @override
-  String get paperShoot => 'Hacer la foto';
-
-  @override
-  String get paperRetake => 'Repetir la foto';
-
-  @override
-  String get paperSave => 'Guardar el consentimiento';
-
-  @override
-  String get paperSaving => 'Guardando…';
-
-  @override
-  String get paperGuardian =>
-      'Es menor de edad: apunta quién ha firmado también en el papel.';
-
-  @override
-  String get paperError =>
-      'No se ha podido guardar. Repite la foto o inténtalo de nuevo.';
-
-  @override
-  String get paperDone => 'Consentimiento en papel guardado.';
 
   @override
   String get serviceConsentMissing => 'Falta firma';
@@ -3814,6 +4060,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get clientSaveError => 'No se ha podido guardar. Inténtalo de nuevo.';
+
+  @override
+  String get clientRecordIncomplete =>
+      'Antes de firmar hay que completar tus datos en recepción. Devuelve la tablet, por favor.';
 
   @override
   String get clientBackToAgenda => 'Volver a la agenda';
@@ -4864,13 +5114,20 @@ class AppLocalizationsEs extends AppLocalizations {
   String get remindersTomorrow => 'Mañana';
 
   @override
-  String get remindersPreviousDay => 'El día anterior';
+  String get remindersNone => 'No hay citas por llegar ese día';
 
   @override
-  String get remindersNextDay => 'El día siguiente';
+  String get remindersNoneHint =>
+      'Las que se reserven para entonces saldrán aquí.';
 
   @override
-  String get remindersNone => 'No hay citas por llegar ese día.';
+  String get remindersFilterNone => 'Ninguna así: en eso está todo en orden.';
+
+  @override
+  String get remindersStatAll => 'Por llegar';
+
+  @override
+  String get remindersStatSettle => 'Por resolver';
 
   @override
   String get remindersWhatsapp => 'Enviar WhatsApp';
@@ -4910,33 +5167,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get remindersNotConfirmed => 'Sin confirmar';
 
   @override
-  String remindersSummary(int count, int unsent, int settle) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count citas por llegar',
-      one: '1 cita por llegar',
-    );
-    String _temp1 = intl.Intl.pluralLogic(
-      unsent,
-      locale: localeName,
-      other: '$unsent sin avisar',
-      one: '1 sin avisar',
-      zero: 'todas avisadas',
-    );
-    String _temp2 = intl.Intl.pluralLogic(
-      settle,
-      locale: localeName,
-      other: ' · $settle con algo que resolver',
-      one: ' · 1 con algo que resolver',
-      zero: '',
-    );
-    return '$_temp0 · $_temp1$_temp2';
-  }
-
-  @override
   String get remindersHint =>
-      'Avisa a cada una por WhatsApp y deja listo lo que falte antes de que llegue.';
+      'Avisa por WhatsApp y deja listo lo que falte antes de que lleguen.';
 
   @override
   String get remindersFirstVisit => 'Primera visita';
@@ -5832,10 +6064,26 @@ class AppLocalizationsEs extends AppLocalizations {
       'No se ha podido añadir el servicio. Uno con consentimiento hay que reservarlo y firmarlo antes de hacerlo.';
 
   @override
-  String get saleNoClient => 'Esta venta no es de ninguna ficha.';
+  String get saleClientCard => 'CLIENTA';
 
   @override
-  String get saleClientAssign => 'Ponerla a nombre de alguien';
+  String get saleClientWalkIn => 'De paso';
+
+  @override
+  String get saleClientWalkInHint =>
+      'Ponla a nombre de alguien para que cuente en su historial.';
+
+  @override
+  String get saleClientAssign => 'Elegir clienta';
+
+  @override
+  String get saleClientChange => 'Cambiar';
+
+  @override
+  String get saleClientRemove => 'Quitar';
+
+  @override
+  String get saleClientCancel => 'Cancelar';
 
   @override
   String get saleClientTitle => '¿DE QUIÉN ES?';
@@ -5850,7 +6098,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get saleClientSearchError => 'No se ha podido buscar.';
 
   @override
-  String get saleClientError => 'No se ha podido poner la venta a su nombre.';
+  String get saleClientError =>
+      'No se ha podido cambiar de quién es la venta. Inténtalo de nuevo.';
 
   @override
   String get settingsGroupReports => 'CÓMO VA EL CENTRO';
@@ -6159,10 +6408,28 @@ class AppLocalizationsEs extends AppLocalizations {
   String get reportCash => 'Caja';
 
   @override
+  String get reportSpanDay => 'Día';
+
+  @override
+  String get reportSpanWeek => 'Semana';
+
+  @override
+  String get reportSpanMonth => 'Mes';
+
+  @override
+  String get reportSpanRange => 'Fechas';
+
+  @override
   String get reportToday => 'Hoy';
 
   @override
+  String get reportYesterday => 'Ayer';
+
+  @override
   String get reportWeek => 'Esta semana';
+
+  @override
+  String get reportLastWeek => 'La semana pasada';
 
   @override
   String get reportMonth => 'Este mes';
@@ -6171,14 +6438,37 @@ class AppLocalizationsEs extends AppLocalizations {
   String get reportLastMonth => 'El mes pasado';
 
   @override
-  String reportRange(String from, String to) {
-    return 'Del $from al $to';
+  String get reportEarlier => 'El periodo anterior';
+
+  @override
+  String get reportLater => 'El periodo siguiente';
+
+  @override
+  String reportVersus(String previous) {
+    return 'comparado con $previous';
   }
 
   @override
-  String reportCompared(String period, String previous) {
-    return '$period · comparado con $previous';
+  String reportUp(String value) {
+    return 'Sube un $value %';
   }
+
+  @override
+  String reportDown(String value) {
+    return 'Baja un $value %';
+  }
+
+  @override
+  String get reportDetails => 'MÁS CIFRAS';
+
+  @override
+  String get reportNow => 'Ahora';
+
+  @override
+  String get reportBefore => 'Antes';
+
+  @override
+  String get reportQuiet => 'Nada más que contar de este periodo.';
 
   @override
   String reportPrevious(String value) {
@@ -6349,20 +6639,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get clientVisitsTitle => 'CITAS';
-
-  @override
-  String get clientVisitsNever => 'Todavía no ha venido';
-
-  @override
-  String clientVisitsCount(int count, String day) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Ha venido $count veces · la última el $day',
-      one: 'Ha venido 1 vez · el $day',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get clientVisitsUpcoming => 'POR DELANTE';

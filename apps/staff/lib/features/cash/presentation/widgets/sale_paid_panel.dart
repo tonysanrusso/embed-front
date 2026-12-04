@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:embed_shared/ui/app_colors.dart';
+import 'package:embed_shared/ui/widgets/status_tag.dart';
 
 import '../../../../core/ui/money_text.dart';
 import '../../../../core/ui/widgets/flow_top_bar.dart';
@@ -14,6 +15,7 @@ import '../../application/cash_desk.dart';
 import '../../application/cash_ports.dart';
 import '../../domain/model/cash_failure.dart';
 import '../../domain/model/sale.dart';
+import '../../domain/model/sale_document.dart';
 import '../../domain/model/ticket_delivery.dart';
 import 'cash_failure_text.dart';
 
@@ -119,6 +121,10 @@ class _SalePaidPanelState extends ConsumerState<SalePaidPanel> {
               ],
             ),
           ],
+          for (final document in sale.documents) ...[
+            const SizedBox(height: 18),
+            _DocumentCard(document: document),
+          ],
           const SizedBox(height: 22),
           OutlinedButton(
             onPressed: widget.onTicket,
@@ -188,6 +194,63 @@ class _SalePaidPanelState extends ConsumerState<SalePaidPanel> {
               onPressed: onVoid,
               style: TextButton.styleFrom(foregroundColor: AppColors.danger),
               child: Text(l10n.saleVoidAction),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// El comprobante que se pidió al cobrar: cuál, a nombre de quién y su número o, si aún
+/// se emite fuera, que falta anotarlo.
+class _DocumentCard extends StatelessWidget {
+  const _DocumentCard({required this.document});
+
+  final ChargedDocument document;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final muted = text.bodyMedium?.copyWith(color: AppColors.inkSoft);
+    final buyer = document.buyer;
+    final number = document.number;
+    final who = buyer == null
+        ? l10n.saleBuyerNone
+        : [
+            if (buyer.name.isNotEmpty) buyer.name,
+            if (buyer.identified)
+              '${buyer.documentType} ${buyer.documentNumber}',
+          ].join(' · ');
+    return Container(
+      padding: const EdgeInsets.fromLTRB(18, 14, 18, 14),
+      decoration: const BoxDecoration(
+        color: AppColors.stone,
+        borderRadius: BorderRadius.all(Radius.circular(14)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(l10n.saleDocument, style: text.labelSmall),
+          const SizedBox(height: 6),
+          Row(
+            children: [
+              Expanded(child: Text(document.typeName, style: text.titleMedium)),
+              const SizedBox(width: 10),
+              if (number == null)
+                StatusTag(l10n.documentUnnumbered, tone: StatusTone.attention)
+              else
+                Text(number, style: text.titleMedium),
+            ],
+          ),
+          const SizedBox(height: 2),
+          Text(who, style: muted),
+          if (number == null) ...[
+            const SizedBox(height: 8),
+            Text(
+              l10n.salePaidDocumentPending,
+              style: text.bodySmall?.copyWith(color: AppColors.inkMuted),
             ),
           ],
         ],

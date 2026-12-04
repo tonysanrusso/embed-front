@@ -189,10 +189,8 @@ void main() {
         isTrue,
       );
 
-      // Un documento firmado en la tablet se descarga como PDF; uno firmado en papel es
-      // la foto del documento.
-      final onTablet = documents.firstWhere((document) => !document.onPaper);
-      final pdf = await clients.document(onTablet.id);
+      // Un documento firmado se descarga como PDF.
+      final pdf = await clients.document(documents.first.id);
       expect(String.fromCharCodes(pdf.take(4)), '%PDF');
 
       // El saldo es cosa de quien lleva la caja: a una profesional no se le da.

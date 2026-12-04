@@ -47,14 +47,7 @@ class CatalogApiGateway implements CatalogGateway {
     return Catalog(
       categories: [
         for (final category in categories)
-          if (category.active)
-            CatalogCategory(
-              id: category.id,
-              kind: category.kind == dto.CategoryKind.SERVICE
-                  ? CatalogKind.service
-                  : CatalogKind.product,
-              name: category.name,
-            ),
+          if (category.active) _toCategory(category),
       ],
       services: [
         for (final service in services)
@@ -406,39 +399,40 @@ class CatalogApiGateway implements CatalogGateway {
       }, reasons: _reasons);
 
   @override
-  Future<void> addCategory(CatalogKind kind, String name) =>
-      guardSettings(() async {
-        final dtoKind = kind == CatalogKind.service
-            ? dto.CategoryKind.SERVICE
-            : dto.CategoryKind.PRODUCT;
-        final all = (await _allCategories())
-            .where((category) => category.kind == dtoKind)
-            .toList();
-        // Una categoría quitada conserva su nombre: añadirla otra vez es volver a usarla.
-        final retired = all
-            .where((category) => !category.active)
-            .where(
-              (category) => category.name.toLowerCase() == name.toLowerCase(),
-            )
-            .firstOrNull;
-        if (retired != null) {
-          await _putCategory(retired, name: name, active: true);
-          return;
-        }
-        final last = all.fold(
-          0,
-          (top, category) => math.max(top, category.sortOrder),
-        );
-        await _client.send(
-          (api) => api.getAppCatalogApi().createCategory(
-            categoryCreateRequest: dto.CategoryCreateRequest(
-              kind: dtoKind,
-              name: name,
-              sortOrder: math.min(last + 1, 999),
-            ),
+  Future<CatalogCategory> addCategory(
+    CatalogKind kind,
+    String name,
+  ) => guardSettings(() async {
+    final dtoKind = kind == CatalogKind.service
+        ? dto.CategoryKind.SERVICE
+        : dto.CategoryKind.PRODUCT;
+    final all = (await _allCategories())
+        .where((category) => category.kind == dtoKind)
+        .toList();
+    // Una categoría quitada conserva su nombre: añadirla otra vez es volver a usarla.
+    final retired = all
+        .where((category) => !category.active)
+        .where((category) => category.name.toLowerCase() == name.toLowerCase())
+        .firstOrNull;
+    if (retired != null) {
+      return _toCategory(await _putCategory(retired, name: name, active: true));
+    }
+    final last = all.fold(
+      0,
+      (top, category) => math.max(top, category.sortOrder),
+    );
+    return _toCategory(
+      await _client.send(
+        (api) => api.getAppCatalogApi().createCategory(
+          categoryCreateRequest: dto.CategoryCreateRequest(
+            kind: dtoKind,
+            name: name,
+            sortOrder: math.min(last + 1, 999),
           ),
-        );
-      }, reasons: _reasons);
+        ),
+      ),
+    );
+  }, reasons: _reasons);
 
   @override
   Future<void> renameCategory(String id, String name) => guardSettings(
@@ -459,7 +453,7 @@ class CatalogApiGateway implements CatalogGateway {
       (await _allCategories()).firstWhere((category) => category.id == id);
 
   /// Una categoría se guarda entera: lo que no cambia se reenvía como está.
-  Future<void> _putCategory(
+  Future<dto.CategoryResponse> _putCategory(
     dto.CategoryResponse category, {
     required String name,
     required bool active,
@@ -473,6 +467,15 @@ class CatalogApiGateway implements CatalogGateway {
       ),
     ),
   );
+
+  static CatalogCategory _toCategory(dto.CategoryResponse category) =>
+      CatalogCategory(
+        id: category.id,
+        kind: category.kind == dto.CategoryKind.SERVICE
+            ? CatalogKind.service
+            : CatalogKind.product,
+        name: category.name,
+      );
 
   static ProductItem _product(dto.ProductResponse product) => ProductItem(
     id: product.id,

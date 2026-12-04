@@ -1,4 +1,6 @@
+import 'package:embed_shared/ui/widgets/nudge.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/ui/amount_text.dart';
@@ -16,7 +18,6 @@ import '../../application/clients_ports.dart';
 import '../../domain/model/client_credit.dart';
 import '../../domain/model/clients_failure.dart';
 import 'clients_failure_text.dart';
-import 'day_text.dart';
 
 /// El saldo a favor de una clienta: cuánto tiene, de dónde vino cada parte y en qué se
 /// gastó. Una administradora puede devolvérselo en dinero, entero o en parte.
@@ -112,7 +113,13 @@ class _ClientCreditBlockState extends ConsumerState<ClientCreditBlock> {
               children: [
                 SizedBox(
                   width: 120,
-                  child: Text(dayText(movement.at), style: muted),
+                  // Con el mismo formato que las fechas del resto de la ficha.
+                  child: Text(
+                    DateFormat.yMMMd(
+                      Localizations.localeOf(context).toLanguageTag(),
+                    ).format(movement.at),
+                    style: muted,
+                  ),
                 ),
                 Expanded(
                   child: Text(
@@ -150,17 +157,19 @@ class _ClientCreditBlockState extends ConsumerState<ClientCreditBlock> {
               children: [
                 SizedBox(
                   width: 160,
-                  child: TextField(
-                    controller: _amount,
-                    onChanged: (_) => setState(() => _failure = null),
-                    keyboardType: const TextInputType.numberWithOptions(
-                      decimal: true,
-                    ),
-                    decoration: InputDecoration(
-                      labelText: l10n.creditRefundAmount,
-                      errorText: amount != null && amount > credit.balance
-                          ? l10n.creditRefundTooMuch
-                          : null,
+                  child: FieldNudge(
+                    child: TextField(
+                      controller: _amount,
+                      onChanged: (_) => setState(() => _failure = null),
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      decoration: InputDecoration(
+                        labelText: l10n.creditRefundAmount,
+                        errorText: amount != null && amount > credit.balance
+                            ? l10n.creditRefundTooMuch
+                            : null,
+                      ),
                     ),
                   ),
                 ),

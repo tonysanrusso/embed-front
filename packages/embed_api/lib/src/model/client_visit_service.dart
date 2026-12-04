@@ -18,12 +18,27 @@ class ClientVisitService {
   /// Returns a new [ClientVisitService] instance.
   ClientVisitService({
 
+    required  this.lineId,
+
     required  this.name,
 
     required  this.professionalName,
 
     required  this.performed,
   });
+
+      /// El servicio dentro de la cita. Con el van su nota de sesion, su consentimiento, sus fotos y sus respuestas 
+  @JsonKey(
+    
+    name: r'lineId',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final String lineId;
+
+
 
       /// El servicio y, si la tiene, su variante
   @JsonKey(
@@ -67,12 +82,14 @@ class ClientVisitService {
 
     @override
     bool operator ==(Object other) => identical(this, other) || other is ClientVisitService &&
+      other.lineId == lineId &&
       other.name == name &&
       other.professionalName == professionalName &&
       other.performed == performed;
 
     @override
     int get hashCode =>
+        lineId.hashCode +
         name.hashCode +
         professionalName.hashCode +
         performed.hashCode;

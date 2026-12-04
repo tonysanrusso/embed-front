@@ -100,7 +100,6 @@ class _SkipReasonsCardState extends ConsumerState<SkipReasonsCard> {
               suggestions: [
                 l10n.skipSuggestDeclined,
                 l10n.skipSuggestNoTime,
-                l10n.skipSuggestOnPaper,
                 l10n.skipSuggestNotNeeded,
               ],
               onAdd: (description) => editor.add(SkipStep.any, description),

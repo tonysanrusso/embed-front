@@ -114,6 +114,20 @@ class Buyer {
   };
 }
 
+/// El comprobante que se pidió al cobrar una venta: cuál, a nombre de quién y su número.
+class ChargedDocument {
+  const ChargedDocument({required this.typeName, this.buyer, this.number});
+
+  /// Boleta de venta, Factura…
+  final String typeName;
+
+  /// A nombre de quién va; `null` si no se pusieron sus datos.
+  final Buyer? buyer;
+
+  /// Su serie y número, «F001-00000045»; `null` mientras se emite fuera y no se anota.
+  final String? number;
+}
+
 /// El comprobante elegido para un cobro y, si se ponen, los datos de quien compra.
 class SaleDocument {
   const SaleDocument({required this.typeCode, this.buyer});

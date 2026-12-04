@@ -69,6 +69,7 @@ searchClients
 getClient
 getClientAttendance
 listClientVisits
+getClientVisit
 updateClient
 listClientDocumentTypes
 listClientTags
@@ -94,8 +95,6 @@ getSessionNote
 saveSessionNote
 addSessionPhoto
 
-# Agenda: el consentimiento firmado en papel, con foto del documento
-registerPaperConsent
 # Caja
 getCurrentCashSession
 openCashSession
@@ -117,6 +116,7 @@ sendSaleTicket
 listPendingDocuments
 registerDocumentNumber
 listCashSessionSales
+listAppointmentSales
 voidSale
 getAppointmentDeposit
 listUndecidedDeposits
@@ -247,9 +247,10 @@ extendDepositDeadline
 # Ficha: justificar una falta y apuntar lo que dice de una autorización
 justifyAttendanceIncident
 recordClientAuthorization
-# Caja: un servicio que se hizo sin estar reservado, y una venta sin ficha que pasa a ser de alguien
+# Caja: un servicio que se hizo sin estar reservado, y de quién es una venta rápida
 addSaleExtraService
 assignSaleClient
+removeSaleClient
 # Ajustes: los informes y el registro de accesos a las fichas clínicas
 getReport
 exportReport

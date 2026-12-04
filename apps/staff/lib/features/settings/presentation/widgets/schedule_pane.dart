@@ -1,3 +1,4 @@
+import 'package:embed_shared/ui/widgets/inline_error.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -174,10 +175,7 @@ class _WeekFormState extends ConsumerState<_WeekForm> {
           if (!_week.dayValid(day))
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
-              child: Text(
-                l10n.scheduleSlotInvalid,
-                style: text.bodyMedium?.copyWith(color: AppColors.danger),
-              ),
+              child: InlineError(l10n.scheduleSlotInvalid),
             ),
         ],
         const SizedBox(height: 8),

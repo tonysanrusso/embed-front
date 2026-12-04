@@ -1,3 +1,5 @@
+import 'package:embed_shared/ui/widgets/nudge.dart';
+
 import 'dart:async';
 
 import 'package:flutter/services.dart';
@@ -102,6 +104,9 @@ class _ClientFormViewState extends ConsumerState<ClientFormView> {
 
   /// Ya se ha intentado guardar: desde entonces se dice lo que falta.
   bool _tried = false;
+
+  /// Las veces que se ha intentado guardar: lo que siga mal vuelve a avisar.
+  int _attempts = 0;
   bool _saving = false;
   ClientsFailure? _failure;
 
@@ -206,6 +211,7 @@ class _ClientFormViewState extends ConsumerState<ClientFormView> {
     final draft = _draft(defaultType);
     setState(() {
       _tried = true;
+      _attempts++;
       _failure = null;
     });
     // El primero que esté mal, en el orden en que se leen.
@@ -305,39 +311,45 @@ class _ClientFormViewState extends ConsumerState<ClientFormView> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Expanded(
-                              child: TextField(
-                                controller: _name,
-                                focusNode: _nameFocus,
-                                onChanged: (_) => setState(() {}),
-                                textCapitalization: TextCapitalization.words,
-                                textInputAction: TextInputAction.next,
-                                decoration: InputDecoration(
-                                  labelText: l10n.clientFormName,
-                                  errorText: _tried && draft.nameMissing
-                                      ? l10n.clientFormNameMissing
-                                      : null,
+                              child: FieldNudge(
+                                attempt: _attempts,
+                                child: TextField(
+                                  controller: _name,
+                                  focusNode: _nameFocus,
+                                  onChanged: (_) => setState(() {}),
+                                  textCapitalization: TextCapitalization.words,
+                                  textInputAction: TextInputAction.next,
+                                  decoration: InputDecoration(
+                                    labelText: l10n.clientFormName,
+                                    errorText: _tried && draft.nameMissing
+                                        ? l10n.clientFormNameMissing
+                                        : null,
+                                  ),
                                 ),
                               ),
                             ),
                             const SizedBox(width: 14),
                             Expanded(
-                              child: TextField(
-                                controller: _phone,
-                                focusNode: _phoneFocus,
-                                onChanged: _phoneTyped,
-                                keyboardType: TextInputType.phone,
-                                textInputAction: TextInputAction.next,
-                                inputFormatters: [
-                                  FilteringTextInputFormatter.allow(
-                                    RegExp(r'[0-9+\s().-]'),
+                              child: FieldNudge(
+                                attempt: _attempts,
+                                child: TextField(
+                                  controller: _phone,
+                                  focusNode: _phoneFocus,
+                                  onChanged: _phoneTyped,
+                                  keyboardType: TextInputType.phone,
+                                  textInputAction: TextInputAction.next,
+                                  inputFormatters: [
+                                    FilteringTextInputFormatter.allow(
+                                      RegExp(r'[0-9+\s().-]'),
+                                    ),
+                                  ],
+                                  decoration: InputDecoration(
+                                    labelText: l10n.clientFormPhone,
+                                    hintText: l10n.clientFormPhoneHint,
+                                    errorText: _tried && draft.phoneInvalid
+                                        ? l10n.clientFormPhoneInvalid
+                                        : null,
                                   ),
-                                ],
-                                decoration: InputDecoration(
-                                  labelText: l10n.clientFormPhone,
-                                  hintText: l10n.clientFormPhoneHint,
-                                  errorText: _tried && draft.phoneInvalid
-                                      ? l10n.clientFormPhoneInvalid
-                                      : null,
                                 ),
                               ),
                             ),
@@ -370,50 +382,58 @@ class _ClientFormViewState extends ConsumerState<ClientFormView> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Expanded(
-                              child: TextField(
-                                controller: _number,
-                                focusNode: _numberFocus,
-                                keyboardType:
-                                    types.any(
-                                      (type) =>
-                                          type.code == selected &&
-                                          type.digitsOnly,
-                                    )
-                                    ? TextInputType.number
-                                    : TextInputType.text,
-                                onChanged: (_) =>
-                                    setState(() => _failure = null),
-                                textCapitalization:
-                                    TextCapitalization.characters,
-                                textInputAction: TextInputAction.next,
-                                decoration: InputDecoration(
-                                  labelText: l10n.clientFormNumber,
-                                  errorText:
-                                      failure?.reason ==
-                                          ClientsFailureReason.documentInvalid
-                                      ? l10n.clientFormDocumentInvalid
-                                      : null,
+                              child: FieldNudge(
+                                attempt: _attempts,
+                                child: TextField(
+                                  controller: _number,
+                                  focusNode: _numberFocus,
+                                  keyboardType:
+                                      types.any(
+                                        (type) =>
+                                            type.code == selected &&
+                                            type.digitsOnly,
+                                      )
+                                      ? TextInputType.number
+                                      : TextInputType.text,
+                                  onChanged: (_) =>
+                                      setState(() => _failure = null),
+                                  textCapitalization:
+                                      TextCapitalization.characters,
+                                  textInputAction: TextInputAction.next,
+                                  decoration: InputDecoration(
+                                    labelText: l10n.clientFormNumber,
+                                    errorText:
+                                        failure?.reason ==
+                                            ClientsFailureReason.documentInvalid
+                                        ? l10n.clientFormDocumentInvalid
+                                        : null,
+                                  ),
                                 ),
                               ),
                             ),
                             const SizedBox(width: 14),
                             Expanded(
-                              child: TextField(
-                                controller: _birth,
-                                focusNode: _birthFocus,
-                                onChanged: (_) => setState(() {}),
-                                keyboardType: TextInputType.datetime,
-                                inputFormatters: const [DayInputFormatter()],
-                                textInputAction: TextInputAction.next,
-                                decoration: InputDecoration(
-                                  labelText: l10n.clientFormBirth,
-                                  hintText: l10n.clientFormBirthHint,
-                                  errorText: switch (dayProblem(_birth.text)) {
-                                    final problem?
-                                        when _tried && _birthInvalid =>
-                                      dayProblemText(l10n, problem),
-                                    _ => null,
-                                  },
+                              child: FieldNudge(
+                                attempt: _attempts,
+                                child: TextField(
+                                  controller: _birth,
+                                  focusNode: _birthFocus,
+                                  onChanged: (_) => setState(() {}),
+                                  keyboardType: TextInputType.datetime,
+                                  inputFormatters: const [DayInputFormatter()],
+                                  textInputAction: TextInputAction.next,
+                                  decoration: InputDecoration(
+                                    labelText: l10n.clientFormBirth,
+                                    hintText: l10n.clientFormBirthHint,
+                                    errorText: switch (dayProblem(
+                                      _birth.text,
+                                    )) {
+                                      final problem?
+                                          when _tried && _birthInvalid =>
+                                        dayProblemText(l10n, problem),
+                                      _ => null,
+                                    },
+                                  ),
                                 ),
                               ),
                             ),
@@ -422,17 +442,20 @@ class _ClientFormViewState extends ConsumerState<ClientFormView> {
                         const SizedBox(height: 26),
                         Text(l10n.clientFormOptional, style: text.labelSmall),
                         const SizedBox(height: 12),
-                        TextField(
-                          controller: _email,
-                          focusNode: _emailFocus,
-                          onChanged: (_) => setState(() {}),
-                          keyboardType: TextInputType.emailAddress,
-                          textInputAction: TextInputAction.next,
-                          decoration: InputDecoration(
-                            labelText: l10n.clientFormEmail,
-                            errorText: _tried && draft.emailInvalid
-                                ? l10n.clientFormEmailInvalid
-                                : null,
+                        FieldNudge(
+                          attempt: _attempts,
+                          child: TextField(
+                            controller: _email,
+                            focusNode: _emailFocus,
+                            onChanged: (_) => setState(() {}),
+                            keyboardType: TextInputType.emailAddress,
+                            textInputAction: TextInputAction.next,
+                            decoration: InputDecoration(
+                              labelText: l10n.clientFormEmail,
+                              errorText: _tried && draft.emailInvalid
+                                  ? l10n.clientFormEmailInvalid
+                                  : null,
+                            ),
                           ),
                         ),
                         const SizedBox(height: 14),

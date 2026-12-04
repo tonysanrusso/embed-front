@@ -1,3 +1,4 @@
+import 'package:embed_shared/ui/widgets/inline_error.dart';
 import 'package:embed_shared/ui/app_colors.dart';
 import 'package:embed_shared/ui/widgets/notice_banner.dart';
 import 'package:flutter/services.dart';
@@ -346,18 +347,13 @@ class _BaseCatalogEditorViewState extends ConsumerState<BaseCatalogEditorView> {
               // Qué falta para poder guardar, solo cuando se ha tocado algo.
               if (_dirty && problem != null) ...[
                 const SizedBox(height: 8),
-                Text(
-                  switch (problem) {
-                    CatalogProblem.missingName => l10n.catalogMissingName,
-                    CatalogProblem.badDuration => l10n.catalogBadDuration,
-                    CatalogProblem.repeatedService =>
-                      l10n.catalogRepeatedService,
-                    CatalogProblem.repeatedCategory =>
-                      l10n.catalogRepeatedCategory,
-                  },
-                  textAlign: TextAlign.end,
-                  style: text.bodyMedium?.copyWith(color: AppColors.danger),
-                ),
+                InlineError(switch (problem) {
+                  CatalogProblem.missingName => l10n.catalogMissingName,
+                  CatalogProblem.badDuration => l10n.catalogBadDuration,
+                  CatalogProblem.repeatedService => l10n.catalogRepeatedService,
+                  CatalogProblem.repeatedCategory =>
+                    l10n.catalogRepeatedCategory,
+                }, textAlign: TextAlign.end),
               ],
               if (failure != null) ...[
                 const SizedBox(height: 10),

@@ -36,8 +36,8 @@ class NewAppointmentFlow extends StatefulWidget {
   /// para más tarde.
   final bool walkIn;
 
-  /// La clienta para la que se reserva, si ya se sabe: viene de la lista de espera y se
-  /// va derecho a elegir el servicio y la hora.
+  /// La clienta para la que se reserva, si ya se sabe: viene de la lista de espera o de
+  /// su ficha, y se va derecho a elegir el servicio y la hora.
   final ClientSummary? client;
 
   /// La entrada de la lista de espera para la que se reserva.

@@ -102,6 +102,51 @@ void main() {
 
     expect(violations, isEmpty);
   });
+
+  test(
+    'lo que un campo tiene mal se dice también con un toque de atención',
+    () {
+      // Un campo que puede decir lo que tiene mal va envuelto en `FieldNudge` (o en
+      // `Nudge`, si no es un `TextField`): así avisa igual en toda la app. Un campo propio
+      // que ya lo lleva dentro, como `AmountField`, no hace falta envolverlo otra vez.
+      final field = RegExp(r'\b(TextField|TextFormField|AmountField)\(');
+      final violations = <String>[];
+      for (final file
+          in Directory('lib')
+              .listSync(recursive: true)
+              .whereType<File>()
+              .where((file) => file.path.endsWith('.dart'))) {
+        final path = file.path.replaceAll(r'\', '/');
+        if (path.contains('/l10n/')) {
+          continue;
+        }
+        final source = file.readAsStringSync();
+        for (final error in RegExp(r'\berrorText:').allMatches(source)) {
+          final owner = field
+              .allMatches(source, 0)
+              .lastWhere(
+                (match) => match.start < error.start,
+                orElse: () => throw StateError('$path: errorText sin campo'),
+              );
+          if (owner.group(1) == 'AmountField') {
+            continue;
+          }
+          final before = source.substring(
+            owner.start < 160 ? 0 : owner.start - 160,
+            owner.start,
+          );
+          if (!before.contains('Nudge(')) {
+            final line = '\n'
+                .allMatches(source.substring(0, error.start))
+                .length;
+            violations.add('$path:${line + 1}');
+          }
+        }
+      }
+
+      expect(violations, isEmpty);
+    },
+  );
 }
 
 // El cliente generado, la librería HTTP y los fallos de la API del paquete común: solo los

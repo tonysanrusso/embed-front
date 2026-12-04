@@ -1,18 +1,25 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:embed_shared/ui/app_colors.dart';
 
+import '../../../core/ui/widgets/initials_avatar.dart';
+import '../../../core/ui/widgets/segments.dart';
 import '../../../l10n/app_localizations.dart';
 import '../application/agenda_controller.dart';
 import '../application/agenda_state.dart';
+import '../application/agenda_week_provider.dart';
 import '../domain/model/agenda_appointment.dart';
 import '../domain/model/appointment_status.dart';
 import '../domain/model/visit_action.dart';
 import '../domain/model/agenda_day.dart';
 import '../domain/model/agenda_failure.dart';
 import '../domain/model/agenda_viewer.dart';
+import '../domain/model/agenda_week.dart';
+import '../domain/model/professional.dart';
 import '../domain/model/appointment_service.dart';
 import 'session_task.dart';
 import 'widgets/now_strip.dart';
@@ -24,8 +31,10 @@ import 'widgets/offline_banner.dart';
 import 'widgets/day_grid.dart';
 import 'widgets/day_notice.dart';
 import 'widgets/visit_announcement.dart';
+import 'widgets/week_grid.dart';
 
-/// La agenda del día, por profesional. Se pone al día sola cuando otra tablet cambia algo.
+/// La agenda: el día, por profesional, o la semana de una de ellas. Se pone al día sola
+/// cuando otra tablet cambia algo.
 class AgendaScreen extends ConsumerStatefulWidget {
   const AgendaScreen({
     required this.active,
@@ -85,7 +94,7 @@ class AgendaScreen extends ConsumerStatefulWidget {
   final ValueChanged<AgendaAppointment>? onDepositLeft;
 
   /// Abre, a pantalla completa, lo que se hace con la sesión de un servicio de una cita:
-  /// sus fotos de antes, su cierre o su consentimiento en papel.
+  /// sus fotos de antes o su cierre.
   final void Function(
     SessionTask task,
     AgendaAppointment appointment,
@@ -107,6 +116,34 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
 
   /// El rato libre que se ha tocado, mientras se elige qué hacer con él.
   ({String professionalId, int minute})? _free;
+
+  /// Se ve la semana y no el día. La semana es la del día que se ve.
+  bool _week = false;
+
+  /// De quién es la semana que se ve; `null` mientras no se elige: la de quien mira, si
+  /// atiende, o la de la primera.
+  String? _weekOf;
+
+  /// En un rato libre se reserva o se bloquea. Bloquear es cosa de recepción y de
+  /// administración: quien solo puede reservar va derecho a la cita.
+  void _tapFree(String professionalId, int minute) {
+    final bookAt = widget.onBookAt;
+    if (!widget.viewer.frontDesk) {
+      bookAt?.call(professionalId, minute);
+      return;
+    }
+    setState(() {
+      if (bookAt == null) {
+        _block = (
+          professionalId: professionalId,
+          startMinute: minute,
+          blockId: null,
+        );
+      } else {
+        _free = (professionalId: professionalId, minute: minute);
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -148,13 +185,16 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
               children: [
                 _DayBar(
                   state: state,
+                  week: _week,
+                  onWeek: (week) => setState(() => _week = week),
                   onNewAppointment: widget.onNewAppointment,
                   onAttendNow: widget.onAttendNow,
                   onWaitlist: widget.onWaitlist,
                 ),
                 const OfflineBanner(),
                 // A recepción, hoy: quién espera y a quién le falta pagar.
-                if (schedule != null &&
+                if (!_week &&
+                    schedule != null &&
                     state.showingToday &&
                     widget.viewer.frontDesk &&
                     (schedule.waiting.isNotEmpty ||
@@ -165,7 +205,12 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
                     onOpen: (appointmentId) =>
                         setState(() => _openId = appointmentId),
                   ),
-                Expanded(child: _body(context, state)),
+                Expanded(
+                  // Sin día todavía, o si no se pudo arrancar, lo dice el cuerpo del día.
+                  child: _week && day != null
+                      ? _weekBody(context, state, day)
+                      : _body(context, state),
+                ),
               ],
             ),
             if (blocking != null &&
@@ -322,30 +367,102 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
     );
   }
 
+  /// La semana del día que se ve, de una profesional: se elige cuál si hay varias.
+  Widget _weekBody(BuildContext context, AgendaState state, DateTime day) {
+    final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final controller = ref.read(agendaControllerProvider.notifier);
+    final monday = AgendaWeek.mondayOf(day);
+    final loaded = ref.watch(agendaWeekProvider(monday));
+    // Mientras se vuelve a pedir se sigue viendo la que había.
+    final week = loaded.value;
+    if (week == null) {
+      final error = loaded.error;
+      return Center(
+        child: loaded.hasError
+            ? Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    error is AgendaFailure &&
+                            error.reason == AgendaFailureReason.unreachable
+                        ? l10n.errorUnreachable
+                        : l10n.agendaLoadError,
+                    style: text.bodyLarge,
+                  ),
+                  const SizedBox(height: 16),
+                  OutlinedButton(
+                    onPressed: () => ref.invalidate(agendaWeekProvider(monday)),
+                    child: Text(l10n.retry),
+                  ),
+                ],
+              )
+            : const CircularProgressIndicator(),
+      );
+    }
+    final people = week.professionals;
+    if (people.isEmpty) {
+      return Center(child: Text(l10n.agendaWeekEmpty, style: text.bodyLarge));
+    }
+    bool among(String? id) => people.any((person) => person.id == id);
+    final chosen = among(_weekOf)
+        ? _weekOf!
+        : among(widget.viewer.employeeId)
+        ? widget.viewer.employeeId
+        : people.first.id;
+    final canTapFree = widget.onBookAt != null || widget.viewer.frontDesk;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // Con una sola persona no hay nada que elegir.
+        if (people.length > 1)
+          _WeekPeople(
+            people: people,
+            selected: chosen,
+            onSelected: (id) => setState(() => _weekOf = id),
+          ),
+        Expanded(
+          child: WeekGrid(
+            week: week,
+            professionalId: chosen,
+            today: state.today,
+            nowMinute: state.nowMinute,
+            // La cita se abre sobre la semana: su día pasa a ser el que se ve.
+            onOpen: (date, appointmentId) {
+              setState(() => _openId = appointmentId);
+              if (date != state.day) {
+                unawaited(controller.showDay(date));
+              }
+            },
+            onOpenDay: (date) {
+              setState(() => _week = false);
+              unawaited(controller.showDay(date));
+            },
+            onTapFree: canTapFree
+                ? (date, minute) async {
+                    // Reservar y bloquear son del día que se ve: primero se va a él.
+                    if (date != state.day || state.schedule == null) {
+                      await controller.showDay(date);
+                    }
+                    if (mounted) {
+                      _tapFree(chosen, minute);
+                    }
+                  }
+                : null,
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget _grid(AgendaState state, AgendaDay schedule) {
     return DayGrid(
       schedule: schedule,
       nowMinute: state.showingToday ? state.nowMinute : null,
       onOpen: (appointmentId) => setState(() => _openId = appointmentId),
-      // En un rato libre se reserva o se bloquea. Bloquear es cosa de recepción y de
-      // administración: quien solo puede reservar va derecho a la cita.
-      onTapFree: switch ((widget.onBookAt, widget.viewer.frontDesk)) {
-        (null, false) => null,
-        (null, true) => (column, minute) => setState(() {
-          _block = (
-            professionalId: column.professional.id,
-            startMinute: minute,
-            blockId: null,
-          );
-        }),
-        (final bookAt?, false) => (column, minute) => bookAt(
-          column.professional.id,
-          minute,
-        ),
-        (_?, true) => (column, minute) => setState(() {
-          _free = (professionalId: column.professional.id, minute: minute);
-        }),
-      },
+      onTapFree: widget.onBookAt == null && !widget.viewer.frontDesk
+          ? null
+          : (column, minute) => _tapFree(column.professional.id, minute),
       onTapBlock: widget.viewer.frontDesk
           ? (column, block) => setState(() {
               _block = (
@@ -359,16 +476,23 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
   }
 }
 
-/// Barra superior: el día que se ve, cómo moverse a otro y la acción principal.
+/// Barra superior: el día o la semana que se ve, cómo moverse a otro y la acción
+/// principal.
 class _DayBar extends ConsumerWidget {
   const _DayBar({
     required this.state,
+    required this.week,
+    required this.onWeek,
     required this.onNewAppointment,
     required this.onAttendNow,
     required this.onWaitlist,
   });
 
   final AgendaState state;
+
+  /// Se ve la semana y no el día.
+  final bool week;
+  final ValueChanged<bool> onWeek;
   final VoidCallback? onNewAppointment;
   final VoidCallback? onAttendNow;
   final VoidCallback? onWaitlist;
@@ -379,6 +503,25 @@ class _DayBar extends ConsumerWidget {
     final controller = ref.read(agendaControllerProvider.notifier);
     final locale = Localizations.localeOf(context).toLanguageTag();
     final day = state.day;
+    final today = state.today;
+    // «Hoy» sobra si ya se está en hoy; en la semana, si es la de hoy.
+    final onToday = week
+        ? day != null &&
+              today != null &&
+              AgendaWeek.mondayOf(day) == AgendaWeek.mondayOf(today)
+        : state.showingToday;
+    final String title;
+    if (day == null) {
+      title = '';
+    } else if (week) {
+      final monday = AgendaWeek.mondayOf(day);
+      final dates = DateFormat.MMMd(locale);
+      title =
+          '${dates.format(monday)} – '
+          '${dates.format(monday.add(const Duration(days: AgendaWeek.length - 1)))}';
+    } else {
+      title = DateFormat.MMMMEEEEd(locale).format(day);
+    }
     return Container(
       height: 72,
       padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -388,31 +531,46 @@ class _DayBar extends ConsumerWidget {
       child: Row(
         children: [
           IconButton.outlined(
-            onPressed: day == null ? null : controller.showPreviousDay,
-            tooltip: l10n.agendaPreviousDay,
+            onPressed: day == null
+                ? null
+                : week
+                ? controller.showPreviousWeek
+                : controller.showPreviousDay,
+            tooltip: week ? l10n.agendaPreviousWeek : l10n.agendaPreviousDay,
             icon: const Icon(Icons.chevron_left),
           ),
           const SizedBox(width: 8),
           IconButton.outlined(
-            onPressed: day == null ? null : controller.showNextDay,
-            tooltip: l10n.agendaNextDay,
+            onPressed: day == null
+                ? null
+                : week
+                ? controller.showNextWeek
+                : controller.showNextDay,
+            tooltip: week ? l10n.agendaNextWeek : l10n.agendaNextDay,
             icon: const Icon(Icons.chevron_right),
           ),
           const SizedBox(width: 16),
           Expanded(
             child: Text(
-              day == null ? '' : DateFormat.MMMMEEEEd(locale).format(day),
+              title,
               style: Theme.of(context).textTheme.headlineMedium
                   ?.copyWith(fontSize: 22),
               overflow: TextOverflow.ellipsis,
             ),
           ),
-          if (day != null && !state.showingToday)
+          if (day != null && !onToday) ...[
             OutlinedButton(
               onPressed: controller.showToday,
               style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
               child: Text(l10n.agendaToday),
             ),
+            const SizedBox(width: 12),
+          ],
+          Segments<bool>(
+            selected: week,
+            labels: {false: l10n.agendaViewDay, true: l10n.agendaViewWeek},
+            onSelected: onWeek,
+          ),
           if (onWaitlist != null) ...[
             const SizedBox(width: 12),
             OutlinedButton(
@@ -439,6 +597,92 @@ class _DayBar extends ConsumerWidget {
             ),
           ],
         ],
+      ),
+    );
+  }
+}
+
+/// De quién es la semana que se ve: una persona de las que tienen algo en ella.
+class _WeekPeople extends StatelessWidget {
+  const _WeekPeople({
+    required this.people,
+    required this.selected,
+    required this.onSelected,
+  });
+
+  final List<Professional> people;
+  final String selected;
+  final ValueChanged<String> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    const radius = BorderRadius.all(Radius.circular(22));
+    return Container(
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: AppColors.mist)),
+      ),
+      // Si son muchas, la fila se desliza: no crece ni le quita sitio a la semana.
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
+        child: Row(
+          children: [
+            for (final person in people)
+              Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: Semantics(
+                  button: true,
+                  inMutuallyExclusiveGroup: true,
+                  checked: person.id == selected,
+                  child: Material(
+                    color: person.id == selected
+                        ? AppColors.accentSoft
+                        : AppColors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: radius,
+                      side: BorderSide(
+                        color: person.id == selected
+                            ? AppColors.accent
+                            : AppColors.line,
+                        width: person.id == selected ? 1.5 : 1,
+                      ),
+                    ),
+                    clipBehavior: Clip.antiAlias,
+                    child: InkWell(
+                      onTap: () => onSelected(person.id),
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(6, 6, 16, 6),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            InitialsAvatar(
+                              name: person.fullName,
+                              size: 32,
+                              color: switch (person.color) {
+                                null => null,
+                                final color => Color(color),
+                              },
+                            ),
+                            const SizedBox(width: 10),
+                            Text(
+                              person.fullName,
+                              style: TextStyle(
+                                fontSize: 15,
+                                fontWeight: person.id == selected
+                                    ? FontWeight.w600
+                                    : FontWeight.w500,
+                                color: AppColors.ink,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }

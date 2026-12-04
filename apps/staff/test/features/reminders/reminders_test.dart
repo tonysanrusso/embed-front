@@ -1,5 +1,4 @@
 import 'package:embed_staff/core/links/link_opener.dart';
-import 'package:embed_shared/ui/widgets/option_button.dart';
 import 'package:embed_shared/ui/widgets/status_tag.dart';
 import 'package:embed_staff/features/reminders/application/reminders_ports.dart';
 import 'package:embed_staff/features/reminders/domain/model/reminder.dart';
@@ -193,27 +192,22 @@ void main() {
   ) async {
     await pumpReminders(tester);
     expect(find.text('Preparar el día'), findsOneWidget);
-    expect(
-      tester
-          .widget<OptionButton>(find.widgetWithText(OptionButton, 'Mañana'))
-          .selected,
-      isTrue,
-    );
-    expect(find.text('sábado, 21 de noviembre'), findsOneWidget);
+    expect(find.text('Mañana · sábado, 21 de noviembre'), findsOneWidget);
     expect(gateway.asked, [DateTime(2026, 11, 21)]);
-    expect(
-      find.text('3 citas por llegar · 2 sin avisar · 1 con algo que resolver'),
-      findsOneWidget,
-    );
+    // Cómo va el día, en cifras: las tres por llegar, y lo que queda por hacer.
+    expect(statOf(tester, 'Por llegar'), '3');
+    expect(statOf(tester, 'Sin avisar'), '2');
+    expect(statOf(tester, 'Sin confirmar'), '2');
+    expect(statOf(tester, 'Por resolver'), '1');
     expect(find.text('09:30'), findsOneWidget);
     expect(find.text('Ana Torres'), findsOneWidget);
     expect(find.text('Hola, Ana. Te recordamos tu cita.'), findsOneWidget);
 
     // El estado se lee como estado: si se le ha avisado y si ha dicho que viene.
-    expect(find.text('Aviso enviado a las 17:05'), findsOneWidget);
-    expect(find.text('Sin avisar'), findsNWidgets(2));
-    expect(find.text('Confirmada'), findsOneWidget);
-    expect(find.text('Sin confirmar'), findsNWidgets(2));
+    expect(tag('Aviso enviado a las 17:05'), findsOneWidget);
+    expect(tag('Sin avisar'), findsNWidgets(2));
+    expect(tag('Confirmada'), findsOneWidget);
+    expect(tag('Sin confirmar'), findsNWidgets(2));
     // Con las etiquetas de estado de toda la app: lo avisado y lo confirmado, asegurado;
     // lo que aún no, en espera.
     expect(toneOf(tester, 'Aviso enviado a las 17:05'), StatusTone.info);
@@ -237,6 +231,43 @@ void main() {
     );
   });
 
+  testWidgets('cada cifra deja a la vista solo sus citas', (tester) async {
+    await pumpReminders(tester);
+
+    await tester.tap(find.text('Por resolver'));
+    await tester.pumpAndSettle();
+    expect(find.text('María Quispe'), findsOneWidget);
+    expect(find.text('Ana Torres'), findsNothing);
+    expect(find.text('Luz Vega'), findsNothing);
+
+    await tester.tap(find.text('Sin avisar').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Luz Vega'), findsOneWidget);
+    expect(find.text('María Quispe'), findsOneWidget);
+    expect(find.text('Ana Torres'), findsNothing);
+
+    // Lo que se hace con una la saca de su cifra, y se sigue con las demás.
+    await tester.tap(
+      find.widgetWithText(FilledButton, 'Enviar WhatsApp').first,
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Luz Vega'), findsNothing);
+    expect(statOf(tester, 'Sin avisar'), '1');
+    await tester.tap(find.widgetWithText(FilledButton, 'Enviar WhatsApp'));
+    await tester.pumpAndSettle();
+    // Sin ninguna así, se dice; no queda la lista en blanco.
+    expect(statOf(tester, 'Sin avisar'), '0');
+    expect(
+      find.text('Ninguna así: en eso está todo en orden.'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text('Por llegar'));
+    await tester.pumpAndSettle();
+    expect(find.text('Ana Torres'), findsOneWidget);
+    expect(find.text('Luz Vega'), findsOneWidget);
+  });
+
   testWidgets(
     'lo que falta antes de que llegue se dice con el botón que lo resuelve',
     (tester) async {
@@ -252,49 +283,60 @@ void main() {
 
       final complete = find.widgetWithText(OutlinedButton, 'Completar ficha');
       await tester.ensureVisible(complete);
+      await tester.pumpAndSettle();
       await tester.tap(complete);
       await tester.pumpAndSettle();
       expect(completing, [('3', 'c3')]);
       final charge = find.widgetWithText(OutlinedButton, 'Cobrar adelanto');
       await tester.ensureVisible(charge);
+      await tester.pumpAndSettle();
       await tester.tap(charge);
       await tester.pumpAndSettle();
       expect(charging, [('3', 'María Quispe')]);
     },
   );
 
-  testWidgets(
-    'hoy y mañana están a un toque, y con las flechas se va a otro día',
-    (tester) async {
-      await pumpReminders(tester);
-      final next = find.byTooltip('El día siguiente');
-      await tester.tap(next);
-      await tester.pumpAndSettle();
-      expect(find.text('domingo, 22 de noviembre'), findsOneWidget);
-      expect(find.text('No hay citas por llegar ese día.'), findsOneWidget);
-      await tester.tap(next);
-      await tester.pumpAndSettle();
-      expect(find.text('lunes, 23 de noviembre'), findsOneWidget);
-      expect(find.text('Rosa Huamán'), findsOneWidget);
-      expect(find.text('1 cita por llegar · 1 sin avisar'), findsOneWidget);
+  testWidgets('cada día de las dos semanas que vienen está a un toque', (
+    tester,
+  ) async {
+    await pumpReminders(tester);
+    // De hoy, viernes 20, al viernes 4: quince días.
+    expect(find.text('HOY'), findsOneWidget);
+    expect(find.bySemanticsLabel('viernes, 4 de diciembre'), findsOneWidget);
+    expect(find.bySemanticsLabel('sábado, 5 de diciembre'), findsNothing);
 
-      // «Hoy» lleva a hoy, y de ahí no se va más atrás.
-      await tester.tap(find.widgetWithText(OptionButton, 'Hoy'));
-      await tester.pumpAndSettle();
-      expect(find.text('viernes, 20 de noviembre'), findsOneWidget);
-      expect(
-        tester
-            .widget<IconButton>(
-              find.widgetWithIcon(IconButton, Icons.chevron_left),
-            )
-            .onPressed,
-        isNull,
-      );
-      await tester.tap(find.widgetWithText(OptionButton, 'Mañana'));
-      await tester.pumpAndSettle();
-      expect(find.text('sábado, 21 de noviembre'), findsOneWidget);
-    },
-  );
+    await tester.tap(find.bySemanticsLabel('domingo, 22 de noviembre'));
+    await tester.pumpAndSettle();
+    expect(find.text('domingo, 22 de noviembre'), findsOneWidget);
+    expect(find.text('No hay citas por llegar ese día'), findsOneWidget);
+    // Sin citas no hay cifras que enseñar.
+    expect(find.text('Por llegar'), findsNothing);
+
+    await tester.tap(find.bySemanticsLabel('lunes, 23 de noviembre'));
+    await tester.pumpAndSettle();
+    expect(find.text('lunes, 23 de noviembre'), findsOneWidget);
+    expect(find.text('Rosa Huamán'), findsOneWidget);
+    expect(statOf(tester, 'Por llegar'), '1');
+
+    await tester.tap(find.text('HOY'));
+    await tester.pumpAndSettle();
+    expect(find.text('Hoy · viernes, 20 de noviembre'), findsOneWidget);
+    expect(gateway.asked.last, DateTime(2026, 11, 20));
+  });
+
+  testWidgets('al cambiar de día se vuelven a ver todas sus citas', (
+    tester,
+  ) async {
+    await pumpReminders(tester);
+    await tester.tap(find.text('Por resolver'));
+    await tester.pumpAndSettle();
+    expect(find.text('Ana Torres'), findsNothing);
+
+    await tester.tap(find.bySemanticsLabel('lunes, 23 de noviembre'));
+    await tester.pumpAndSettle();
+    // La del lunes no tiene nada que resolver, y sale.
+    expect(find.text('Rosa Huamán'), findsOneWidget);
+  });
 
   testWidgets('al enviar el WhatsApp se abre con su mensaje y queda avisada', (
     tester,
@@ -306,8 +348,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(opened.single.toString(), 'https://wa.me/51987654322?text=Hola');
     expect(gateway.sent, ['2']);
-    expect(find.textContaining('· 1 sin avisar'), findsOneWidget);
-    expect(find.text('Sin avisar'), findsOneWidget);
+    expect(statOf(tester, 'Sin avisar'), '1');
+    expect(tag('Sin avisar'), findsOneWidget);
     expect(reopen, findsNWidgets(2));
     // Avisada, lo que toca es apuntar si confirma: pasa a ser el botón relleno.
     expect(
@@ -321,8 +363,10 @@ void main() {
     expect(opened, hasLength(2));
     expect(gateway.sent, ['2']);
 
-    // Si el dispositivo no puede abrir WhatsApp, se dice y no se apunta nada.
+    // Si el dispositivo no puede abrir WhatsApp, se dice en su cita y no se apunta nada.
     canOpen = false;
+    await tester.ensureVisible(send);
+    await tester.pumpAndSettle();
     await tester.tap(send);
     await tester.pumpAndSettle();
     expect(gateway.sent, ['2']);
@@ -336,9 +380,16 @@ void main() {
     gateway.failure = const RemindersFailure(
       RemindersFailureReason.appointmentGone,
     );
+    await tester.ensureVisible(send);
+    await tester.pumpAndSettle();
     await tester.tap(send);
     await tester.pumpAndSettle();
     expect(find.textContaining('ya no está para recordar'), findsOneWidget);
+    // Lo anterior ya no se dice: es otro intento.
+    expect(
+      find.text('No se ha podido abrir WhatsApp en este dispositivo.'),
+      findsNothing,
+    );
   });
 
   testWidgets('si la clienta responde que viene, se marca su cita', (
@@ -350,8 +401,9 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(gateway.confirmed, ['2']);
-    expect(find.text('Confirmada'), findsNWidgets(2));
-    expect(find.text('Sin confirmar'), findsOneWidget);
+    expect(tag('Confirmada'), findsNWidgets(2));
+    expect(tag('Sin confirmar'), findsOneWidget);
+    expect(statOf(tester, 'Sin confirmar'), '1');
     // Confirmada, ya no se ofrece marcarla.
     expect(
       find.widgetWithText(OutlinedButton, 'Marcar confirmada'),
@@ -370,7 +422,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(gateway.unconfirmed, ['1']);
-    expect(find.text('Confirmada'), findsNothing);
+    expect(tag('Confirmada'), findsNothing);
     expect(find.text('Quitar confirmación'), findsNothing);
     // Y se puede volver a confirmar.
     expect(find.text('Marcar confirmada'), findsNWidgets(3));
@@ -385,10 +437,11 @@ void main() {
     expect(gateway.asked.length, greaterThan(reads));
   });
 
-  test('de un día se sabe cuántas faltan por avisar y cuántas tienen algo que resolver', () {
+  test('de un día se sabe cuántas piden cada cosa, y cuáles son', () {
     Reminder reminder(
       String id, {
       required bool sent,
+      bool confirmed = false,
       Set<ReminderPending> pending = const {},
     }) => Reminder(
       appointmentId: id,
@@ -396,16 +449,16 @@ void main() {
       clientName: 'Ana Torres',
       startsAt: DateTime(2026, 11, 21, 9),
       services: const [],
-      confirmed: false,
+      confirmed: confirmed,
       message: '',
       whatsappLink: Uri.parse('https://wa.me/51987654321'),
       sent: sent,
       sentAt: null,
       pending: pending,
     );
-    expect(const DayReminders([]).unsent, 0);
+    expect(const DayReminders([]).count(ReminderFilter.unsent), 0);
     final day = DayReminders([
-      reminder('a', sent: true),
+      reminder('a', sent: true, confirmed: true),
       reminder('b', sent: false, pending: const {ReminderPending.firstVisit}),
       reminder(
         'c',
@@ -416,11 +469,40 @@ void main() {
         },
       ),
     ]);
-    expect(day.unsent, 2);
+    expect(day.count(ReminderFilter.all), 3);
+    expect(day.count(ReminderFilter.unsent), 2);
+    expect(day.count(ReminderFilter.unconfirmed), 2);
     // Que sea su primera visita no es algo que resolver; dos cosas en una cita, una cita.
-    expect(day.toSettle, 1);
+    expect(day.count(ReminderFilter.toSettle), 1);
+    expect(day.only(ReminderFilter.toSettle).single.appointmentId, 'c');
+    // Por hora, como llegan.
+    expect(day.only(ReminderFilter.unsent).map((one) => one.appointmentId), [
+      'b',
+      'c',
+    ]);
   });
 }
+
+/// La etiqueta de estado con ese texto: el mismo texto puede ser también el rótulo de una
+/// cifra del día.
+Finder tag(String label) => find.widgetWithText(StatusTag, label);
+
+/// La cifra del día con ese rótulo, que es la que lleva su número al lado.
+String statOf(WidgetTester tester, String label) => tester
+    .widget<Text>(
+      find
+          .descendant(
+            of: find
+                .ancestor(
+                  of: find.text(label).first,
+                  matching: find.byType(InkWell),
+                )
+                .first,
+            matching: find.byType(Text),
+          )
+          .first,
+    )
+    .data!;
 
 /// El tono de la etiqueta de estado con ese texto (la primera, si hay varias).
 StatusTone toneOf(WidgetTester tester, String label) =>

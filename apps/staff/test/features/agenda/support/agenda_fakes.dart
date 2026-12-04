@@ -9,6 +9,7 @@ import 'package:embed_staff/features/agenda/domain/model/agenda_day.dart';
 import 'package:embed_staff/features/agenda/domain/model/agenda_entry.dart';
 import 'package:embed_staff/features/agenda/domain/model/agenda_entry_state.dart';
 import 'package:embed_staff/features/agenda/domain/model/agenda_failure.dart';
+import 'package:embed_staff/features/agenda/domain/model/agenda_week.dart';
 import 'package:embed_staff/features/agenda/domain/model/appointment_service.dart';
 import 'package:embed_staff/features/agenda/domain/model/appointment_status.dart';
 import 'package:embed_staff/features/agenda/domain/model/branch_moment.dart';
@@ -293,6 +294,61 @@ class FakeAgendaGateway implements AgendaGateway {
         ),
       ],
     );
+  }
+
+  /// Los lunes de las semanas que se han pedido, en orden.
+  final loadedWeeks = <DateTime>[];
+
+  /// Lo que falla la siguiente carga de una semana, si se pone.
+  AgendaFailure? weekFailure;
+
+  /// Los días en los que Carla no tiene turno, del 1 (lunes) al 7 (domingo).
+  Set<int> carlaDaysOff = const {DateTime.sunday};
+
+  /// La semana: la cita de Ana es del miércoles 18, y la de Marta, de cada día. Los
+  /// demás días tienen sus turnos y nada más.
+  @override
+  Future<AgendaWeek> loadWeek(DateTime monday) async {
+    final failure = weekFailure;
+    if (failure != null) {
+      weekFailure = null;
+      throw failure;
+    }
+    loadedWeeks.add(monday);
+    final days = <AgendaDay>[];
+    for (var index = 0; index < AgendaWeek.length; index++) {
+      final date = DateTime.utc(monday.year, monday.month, monday.day + index);
+      final day = await loadDay(date);
+      loadedDays.removeLast();
+      final ana = date == wednesday;
+      days.add(
+        AgendaDay(
+          opening: date.weekday == DateTime.sunday
+              ? const DayOpening(kind: DayOpeningKind.closed, hours: [])
+              : day.opening,
+          appointments: [
+            for (final appointment in day.appointments)
+              if (ana || appointment.id != anaId) appointment,
+          ],
+          columns: [
+            for (final column in day.columns)
+              if (column.professional.id != 'carla')
+                column
+              else if (!carlaDaysOff.contains(date.weekday))
+                AgendaColumn(
+                  professional: column.professional,
+                  shifts: column.shifts,
+                  blocks: column.blocks,
+                  entries: [
+                    for (final entry in column.entries)
+                      if (ana || entry.appointmentId != anaId) entry,
+                  ],
+                ),
+          ],
+        ),
+      );
+    }
+    return AgendaWeek(monday: monday, days: days);
   }
 
   /// Citas cuyos datos de la clienta se han dado por completos.

@@ -1,14 +1,16 @@
+import 'package:embed_shared/ui/app_colors.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:embed_shared/ui/app_colors.dart';
-
+import '../../../../core/ui/widgets/initials_avatar.dart';
 import '../../../../l10n/app_localizations.dart';
 
 /// Un servicio de una cita, al reservarla o al cambiarla: qué es, con quién, cuánto cuesta
-/// y cómo cambiarlo o quitarlo.
+/// y cómo cambiarlo o quitarlo. Quien lo hace va delante, con sus iniciales: es lo que se
+/// busca al repasar una cita de varios servicios.
 class LineCard extends StatelessWidget {
   const LineCard({
     required this.name,
+    required this.professional,
     required this.detail,
     required this.price,
     required this.removeTooltip,
@@ -19,6 +21,9 @@ class LineCard extends StatelessWidget {
 
   /// El servicio, con su variante si la tiene.
   final String name;
+
+  /// Quien lo hace.
+  final String professional;
 
   /// Con quién y, si ya se sabe, a qué hora.
   final String detail;
@@ -40,51 +45,54 @@ class LineCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final price = this.price;
-    return Container(
-      padding: const EdgeInsets.fromLTRB(20, 14, 8, 14),
-      decoration: const BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.all(Radius.circular(20)),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(name, style: text.titleMedium),
-                const SizedBox(height: 3),
-                Text(detail, style: text.bodyMedium),
-              ],
-            ),
-          ),
-          if (price != null) ...[
-            const SizedBox(width: 16),
-            Text(
-              price,
-              style: text.headlineMedium?.copyWith(
-                fontSize: 20,
-                fontWeight: FontWeight.w500,
-                fontFeatures: const [FontFeature.tabularFigures()],
+    return Material(
+      color: AppColors.white,
+      borderRadius: const BorderRadius.all(Radius.circular(16)),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(18, 14, 6, 14),
+        child: Row(
+          children: [
+            InitialsAvatar(name: professional, size: 44),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    name,
+                    style: text.titleMedium,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    detail,
+                    style: text.bodyMedium?.copyWith(color: AppColors.inkMuted),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
               ),
             ),
-          ],
-          const SizedBox(width: 16),
-          OutlinedButton(
-            onPressed: onChange,
-            style: OutlinedButton.styleFrom(
-              minimumSize: const Size(0, 48),
-              padding: const EdgeInsets.symmetric(horizontal: 18),
-              side: const BorderSide(color: AppColors.line),
+            if (price != null) ...[
+              const SizedBox(width: 16),
+              Text(
+                price,
+                style: text.titleMedium?.copyWith(
+                  fontSize: 18,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+            ],
+            const SizedBox(width: 8),
+            // Lo que se hace con él, discreto: lo que pesa es el servicio.
+            TextButton(onPressed: onChange, child: Text(l10n.bookingChange)),
+            IconButton(
+              onPressed: onRemove,
+              tooltip: removeTooltip,
+              color: AppColors.inkMuted,
+              icon: const Icon(Icons.close, size: 20),
             ),
-            child: Text(l10n.bookingChange),
-          ),
-          IconButton(
-            onPressed: onRemove,
-            tooltip: removeTooltip,
-            icon: const Icon(Icons.close),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

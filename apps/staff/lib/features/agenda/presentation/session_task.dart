@@ -7,7 +7,4 @@ enum SessionTask {
   /// Cerrarla: finalizar el servicio con sus notas y sus fotos de después, o completar lo
   /// que quedó pendiente si ya se finalizó.
   close,
-
-  /// Registrar su consentimiento firmado en papel, con foto del documento.
-  paperConsent,
 }

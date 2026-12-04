@@ -2,7 +2,7 @@
     xmlns:tools="http://schemas.android.com/tools">
     <!-- La app trabaja conectada al servidor. -->
     <uses-permission android:name="android.permission.INTERNET"/>
-    <!-- La cámara, para las fotos de sesión y los consentimientos en papel. El permiso lo
+    <!-- La cámara, para las fotos de sesión. El permiso lo
          declara el plugin; aquí se quitan los otros que trae y que la app no usa: no graba
          sonido, y las fotos van al servidor, nunca al almacenamiento de la tablet. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" tools:node="remove"/>

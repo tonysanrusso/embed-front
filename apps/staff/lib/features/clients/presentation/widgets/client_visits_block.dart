@@ -10,16 +10,24 @@ import '../../../../l10n/app_localizations.dart';
 import '../../application/clients_ports.dart';
 import '../../domain/model/client_visits.dart';
 import 'record_block.dart';
+import 'visit_state_tag.dart';
 
-/// Las citas de la ficha: las veces que ha venido, lo que tiene por delante y sus citas
-/// anteriores, con las canceladas y las faltas. Solo se lee: una cita se cambia en la
-/// agenda.
+/// Las citas de la ficha: lo que tiene por delante y sus citas anteriores, con las
+/// canceladas y las faltas. Tocar una abre su detalle. Solo se lee: una cita se cambia
+/// en la agenda.
 class ClientVisitsBlock extends ConsumerStatefulWidget {
   const ClientVisitsBlock({
     required this.clientId,
     required this.currency,
+    required this.onOpen,
     super.key,
   });
+
+  /// Abre el detalle de esa cita.
+  final ValueChanged<String> onOpen;
+
+  /// Cuántas anteriores se enseñan de entrada; con cada «Ver más», bastantes más.
+  static const firstHistory = 3;
 
   final String clientId;
 
@@ -31,11 +39,9 @@ class ClientVisitsBlock extends ConsumerStatefulWidget {
 }
 
 class _ClientVisitsBlockState extends ConsumerState<ClientVisitsBlock> {
-  /// Cuántas anteriores se enseñan de entrada, y cuántas más con cada «Ver más».
-  static const _first = 3;
   static const _step = 15;
 
-  int _historyLimit = _first;
+  int _historyLimit = ClientVisitsBlock.firstHistory;
 
   /// Lo último que se cargó: mientras llegan más, sigue a la vista.
   ClientVisits? _shown;
@@ -72,37 +78,19 @@ class _ClientVisitsBlockState extends ConsumerState<ClientVisitsBlock> {
           visit.state == VisitState.cancelled ||
           visit.state == VisitState.noShow ||
           visit.state == VisitState.notPerformed;
-      // En qué está la cita; la reservada que aún está por llegar no la lleva.
-      final (String, StatusTone)? state = switch (visit.state) {
-        VisitState.awaitingDeposit => (
-          l10n.clientVisitAwaitingDeposit,
-          StatusTone.attention,
-        ),
-        VisitState.inCenter => (l10n.clientVisitInCenter, StatusTone.highlight),
-        VisitState.cancelled => (l10n.clientVisitCancelled, StatusTone.inactive),
-        VisitState.noShow => (l10n.clientVisitNoShow, StatusTone.critical),
-        VisitState.notPerformed => (
-          l10n.clientVisitNothingDone,
-          StatusTone.inactive,
-        ),
-        // Reservada y ya pasada: nadie dijo si vino.
-        VisitState.reserved when !upcoming => (
-          l10n.clientVisitUnclosed,
-          StatusTone.attention,
-        ),
-        VisitState.reserved => null,
-        VisitState.attended => (l10n.stateDone, StatusTone.positive),
-      };
+      final state = visitStateTag(l10n, visit);
       // El importe, solo en la que está por llegar y en la que se hizo.
       final showTotal =
           visit.state == VisitState.attended ||
           (visit.state == VisitState.reserved && upcoming);
-      return DecoratedBox(
+      // Tocarla abre su detalle: lo que se hizo, lo que firmó, sus fotos y su cobro.
+      return InkWell(
         key: ValueKey(visit.appointmentId),
-        decoration: const BoxDecoration(
-          border: Border(top: BorderSide(color: AppColors.mist)),
-        ),
-        child: Padding(
+        onTap: () => widget.onOpen(visit.appointmentId),
+        child: Container(
+          decoration: const BoxDecoration(
+            border: Border(top: BorderSide(color: AppColors.mist)),
+          ),
           padding: const EdgeInsets.symmetric(vertical: 10),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -139,15 +127,18 @@ class _ClientVisitsBlockState extends ConsumerState<ClientVisitsBlock> {
               ),
               if (showTotal) ...[
                 const SizedBox(width: 12),
-                Text(
-                  moneyText(visit.total, widget.currency),
-                  style: muted,
-                ),
+                Text(moneyText(visit.total, widget.currency), style: muted),
               ],
               if (state case (final label, final tone)) ...[
                 const SizedBox(width: 12),
                 StatusTag(label, tone: tone),
               ],
+              const SizedBox(width: 4),
+              const Icon(
+                Icons.chevron_right,
+                size: 20,
+                color: AppColors.inkMuted,
+              ),
             ],
           ),
         ),
@@ -161,14 +152,7 @@ class _ClientVisitsBlockState extends ConsumerState<ClientVisitsBlock> {
       builder: (visits) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(switch (visits.lastCompletedOn) {
-            null => l10n.clientVisitsNever,
-            final last => l10n.clientVisitsCount(
-              visits.completed,
-              when(last, withTime: false),
-            ),
-          }, style: text.bodyLarge?.copyWith(color: AppColors.ink)),
-          const SizedBox(height: 14),
+          // Las veces que ha venido y la última están en el vistazo de arriba.
           Text(l10n.clientVisitsUpcoming, style: text.labelSmall),
           const SizedBox(height: 6),
           if (visits.upcoming.isEmpty)

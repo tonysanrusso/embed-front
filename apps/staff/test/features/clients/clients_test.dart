@@ -12,7 +12,9 @@ import 'package:embed_staff/features/clients/presentation/client_merge_view.dart
 import 'package:embed_staff/features/clients/presentation/client_tags_view.dart';
 import 'package:embed_staff/features/clients/presentation/clients_screen.dart';
 import 'package:embed_staff/features/clients/presentation/widgets/client_attendance_block.dart';
+import 'package:embed_staff/features/clients/presentation/widgets/client_clinical_view.dart';
 import 'package:embed_staff/features/clients/presentation/widgets/client_record_view.dart';
+import 'package:embed_staff/features/clients/presentation/widgets/client_visit_view.dart';
 import 'package:embed_staff/features/clients/presentation/widgets/client_visits_block.dart';
 import 'package:embed_staff/features/clients/presentation/widgets/tag_color.dart';
 import 'package:embed_staff/core/ui/widgets/tag_chips.dart';
@@ -34,6 +36,9 @@ void main() {
 
   /// Las veces que se ha pedido ir a la copia de los datos.
   var seenExports = 0;
+
+  /// Las fichas desde las que se ha pedido reservar una cita.
+  final booked = <String>[];
 
   group('la búsqueda', () {
     late ProviderContainer container;
@@ -154,6 +159,7 @@ void main() {
                 currency: 'PEN',
               ),
               onSeeExports: () => seenExports++,
+              onBook: (profile) => booked.add(profile.id),
             ),
             noun: noun,
           ),
@@ -181,7 +187,8 @@ void main() {
 
         expect(find.text('3 CLIENTAS'), findsOneWidget);
         expect(find.text('Ana Torres'), findsNothing);
-        expect(find.text('+51987654321 · 45678912'), findsOneWidget);
+        // El teléfono, en grupos de tres para leerlo de corrido.
+        expect(find.text('+51 987 654 321 · 45678912'), findsOneWidget);
         // Solo Mariana: Camila tiene documento y fecha de nacimiento.
         expect(find.text('Faltan datos'), findsOneWidget);
         expect(toneOf(tester, 'Faltan datos'), StatusTone.attention);
@@ -240,7 +247,9 @@ void main() {
 
         expect(find.text('Clienta desde marzo de 2025'), findsOneWidget);
         expect(find.text('DNI 45678912'), findsOneWidget);
-        expect(find.text('14 de mayo de 1994'), findsOneWidget);
+        // Su nacimiento, con los años que tiene.
+        expect(find.textContaining('14 de mayo de 1994 · '), findsOneWidget);
+        expect(find.textContaining(' años'), findsOneWidget);
         expect(find.text('Piel sensible'), findsOneWidget);
         expect(find.text('Suele llegar diez minutos antes.'), findsOneWidget);
         // Quien tiene permiso clínico lee lo que dicen las alertas.
@@ -269,6 +278,17 @@ void main() {
       },
     );
 
+    testWidgets('desde su ficha se le reserva una cita', (tester) async {
+      await pumpClients(tester);
+      booked.clear();
+      await tester.tap(find.text('Camila Paredes Ríos'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Nueva cita'));
+      await tester.pumpAndSettle();
+      expect(booked, ['camila']);
+    });
+
     testWidgets('sin permiso clínico se sabe que hay alertas, no qué dicen', (
       tester,
     ) async {
@@ -296,12 +316,13 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('ALERTAS DE SU FICHA'), findsNothing);
+        expect(find.text('Sin alertas en su ficha'), findsNothing);
         expect(find.text('Ficha clínica'), findsNothing);
         expect(find.text('Fotos'), findsNothing);
         // Ni se le pregunta al servidor por lo que el centro no tiene.
         expect(gateway.clinicalReads, 0);
-        // Lo que vale para cualquier negocio sigue ahí.
-        expect(find.text('FALTAS'), findsOneWidget);
+        // Lo que vale para cualquier negocio sigue ahí: arriba, de un vistazo, y su bloque.
+        expect(find.text('FALTAS'), findsNWidgets(2));
         expect(find.text('LO QUE HA AUTORIZADO'), findsOneWidget);
         // De lo que autoriza, todo menos las fotos que este centro no hace.
         expect(find.text('Recibir novedades y ofertas'), findsOneWidget);
@@ -340,7 +361,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.textContaining('le falta el documento'), findsOneWidget);
-        expect(find.text('Sin alertas.'), findsOneWidget);
+        expect(find.text('Sin alertas en su ficha'), findsOneWidget);
         expect(
           find.text('Ninguna: nunca ha faltado ni cancelado tarde.'),
           findsOneWidget,
@@ -432,9 +453,14 @@ void main() {
         await tester.tap(find.text('Ficha clínica'));
         await tester.pumpAndSettle();
 
-        // Dos alertas, y solo la anotada a mano se puede retirar.
-        expect(find.text('Alergia al látex'), findsOneWidget);
-        expect(find.text('Toma isotretinoína'), findsOneWidget);
+        // Dos alertas, y solo la anotada a mano se puede retirar. Siguen también a la
+        // vista en la columna de sus datos: aquí se cuentan las de la ficha clínica.
+        Finder inClinical(Finder finder) => find.descendant(
+          of: find.byType(ClientClinicalView),
+          matching: finder,
+        );
+        expect(inClinical(find.text('Alergia al látex')), findsOneWidget);
+        expect(inClinical(find.text('Toma isotretinoína')), findsOneWidget);
         expect(find.text('De su cuestionario de salud'), findsOneWidget);
         expect(find.text('Retirar'), findsOneWidget);
 
@@ -474,7 +500,10 @@ void main() {
         final added = gateway.camilaAlerts!.last;
         expect(added.kind, AlertKind.contraindication);
         expect(added.description, 'No usar láser en la zona tatuada');
-        expect(find.text('No usar láser en la zona tatuada'), findsOneWidget);
+        expect(
+          inClinical(find.text('No usar láser en la zona tatuada')),
+          findsOneWidget,
+        );
         expect(find.text('Anotar una alerta'), findsOneWidget);
 
         // En el resumen salen las que quedan.
@@ -533,41 +562,45 @@ void main() {
       );
     });
 
-    testWidgets('un documento firmado se abre: el PDF, o la foto del papel', (
-      tester,
-    ) async {
+    testWidgets('un documento firmado se abre: su PDF', (tester) async {
       await pumpClients(tester);
       await tester.tap(find.text('Camila Paredes Ríos'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Documentos'));
       await tester.pumpAndSettle();
-      expect(find.text('Ver'), findsNWidgets(2));
+      expect(find.text('Ver'), findsNWidgets(3));
       // Un consentimiento se reconoce por su servicio; el cuestionario, por sí.
       expect(find.text('Depilación láser axilas'), findsOneWidget);
       expect(
-        find.text(
-          'Consentimiento · 19 nov 2026 · en papel · firma también Rosa Paredes',
-        ),
+        find.text('Consentimiento · 19 nov 2026 · firma también Rosa Paredes'),
         findsOneWidget,
       );
       expect(find.text('Cuestionario de salud'), findsOneWidget);
       // Hasta que se abre uno no se descarga ninguno: cada descarga queda registrada.
       expect(gateway.documentsRead, isEmpty);
 
-      // El más reciente es el consentimiento en papel: se ve su foto.
+      // El más reciente es el consentimiento.
       await tester.ensureVisible(find.text('Ver').first);
       await tester.tap(find.text('Ver').first);
       await tester.pumpAndSettle();
-      expect(gateway.documentsRead, ['doc-papel']);
-      expect(find.byTooltip('Cerrar el documento'), findsOneWidget);
-      expect(find.text('PDF de mentira'), findsNothing);
+      expect(gateway.documentsRead, ['doc-consentimiento']);
+      expect(find.text('PDF de mentira'), findsOneWidget);
       await tester.tap(find.byTooltip('Cerrar el documento'));
       await tester.pumpAndSettle();
 
-      // El cuestionario se firmó en la tablet: es un PDF.
       await tester.tap(find.text('Ver').last);
       await tester.pumpAndSettle();
-      expect(gateway.documentsRead.last, 'doc-tablet');
+      expect(gateway.documentsRead.last, 'doc-cuestionario');
+      expect(find.text('PDF de mentira'), findsOneWidget);
+      await tester.tap(find.byTooltip('Cerrar el documento'));
+      await tester.pumpAndSettle();
+
+      // Uno cuyo servicio no llegó a iniciarse dice que está sin cerrar, y se lee igual.
+      expect(find.text('Sin cerrar'), findsOneWidget);
+      expect(toneOf(tester, 'Sin cerrar'), StatusTone.neutral);
+      await tester.tap(find.text('Ver').at(1));
+      await tester.pumpAndSettle();
+      expect(gateway.documentsRead.last, 'doc-sin-cerrar');
       expect(find.text('PDF de mentira'), findsOneWidget);
 
       await tester.tap(find.byTooltip('Cerrar el documento'));
@@ -580,8 +613,9 @@ void main() {
       await pumpClients(tester);
       await tester.tap(find.text('Camila Paredes Ríos'));
       await tester.pumpAndSettle();
-      expect(find.text('SALDO A FAVOR'), findsOneWidget);
-      expect(find.textContaining('40.00'), findsOneWidget);
+      // Arriba, de un vistazo, y en su bloque.
+      expect(find.text('SALDO A FAVOR'), findsNWidgets(2));
+      expect(find.textContaining('40.00'), findsNWidgets(2));
 
       await tester.tap(find.byTooltip('Volver a Clientas'));
       await tester.pumpAndSettle();
@@ -675,7 +709,8 @@ void main() {
         methodId: 'yape',
       ));
       // El saldo baja y la devolución queda entre sus movimientos.
-      expect(find.text('S/ 24.50'), findsOneWidget);
+      // También en el vistazo de arriba.
+      expect(find.text('S/ 24.50'), findsNWidgets(2));
       expect(find.text('Devuelto en dinero'), findsOneWidget);
       expect(find.text('− S/ 15.50'), findsOneWidget);
       expect(find.widgetWithText(TextField, 'Importe'), findsNothing);
@@ -711,7 +746,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('SALDO A FAVOR'), findsNothing);
-      expect(find.text('FALTAS'), findsOneWidget);
+      expect(find.text('FALTAS'), findsNWidgets(2));
     });
 
     testWidgets('una clienta sin nada en su ficha clínica lo dice', (
@@ -925,12 +960,41 @@ void main() {
       ) async {
         await openCamilaRecord(tester);
 
+        // De un vistazo: las veces que ha venido, la última y la próxima.
+        Finder figure(String label) => find.descendant(
+          // En la ficha: la lista de detrás también dice «PRÓXIMA CITA».
+          of: find
+              .ancestor(
+                of: find.descendant(
+                  of: find.byType(ClientRecordView),
+                  matching: find.text(label),
+                ),
+                matching: find.byType(Column),
+              )
+              .first,
+          matching: find.byType(Text),
+        );
+        expect(tester.widgetList<Text>(figure('VISITAS')).map((t) => t.data), [
+          'VISITAS',
+          '4',
+        ]);
         expect(
-          find.text('Ha venido 4 veces · la última el 3 nov 2025'),
+          tester.widgetList<Text>(figure('ÚLTIMA VISITA')).map((t) => t.data),
+          ['ÚLTIMA VISITA', '3 nov 2025'],
+        );
+        // Lo de este año, con su día de la semana y su hora; sin el año. Arriba, de un
+        // vistazo, y en sus citas.
+        expect(
+          tester.widgetList<Text>(figure('PRÓXIMA CITA')).map((t) => t.data),
+          ['PRÓXIMA CITA', '26 nov · 10:00'],
+        );
+        expect(
+          find.descendant(
+            of: find.byType(ClientVisitsBlock),
+            matching: find.text('jue, 26 nov · 10:00'),
+          ),
           findsOneWidget,
         );
-        // Lo de este año, con su día de la semana y su hora; sin el año.
-        expect(find.textContaining('26 nov · 10:00'), findsOneWidget);
         expect(
           find.text('Limpieza facial profunda · Carla Rojas'),
           findsNWidgets(2),
@@ -945,7 +1009,8 @@ void main() {
       ) async {
         await openCamilaRecord(tester);
 
-        expect(find.text('3 nov 2025'), findsOneWidget);
+        // En sus citas, y arriba como su última visita.
+        expect(find.text('3 nov 2025'), findsNWidgets(2));
         // La que se hizo, finalizada y con su importe.
         expect(visitTone(tester, 'Finalizada'), StatusTone.positive);
         expect(find.text('S/ 165.00'), findsOneWidget);
@@ -989,9 +1054,254 @@ void main() {
         await tester.tap(find.text('Mariana Paredes Luna'));
         await tester.pumpAndSettle();
 
-        expect(find.text('Todavía no ha venido'), findsOneWidget);
+        expect(find.text('Nunca'), findsOneWidget);
+        expect(find.text('Sin cita'), findsOneWidget);
         expect(find.text('Sin citas por delante'), findsOneWidget);
         expect(find.text('ANTERIORES'), findsNothing);
+      });
+    });
+
+    group('el detalle de una cita', () {
+      /// Lo que se ve en el detalle de la cita, no en la ficha que queda detrás.
+      Finder inVisit(Finder finder) =>
+          find.descendant(of: find.byType(ClientVisitView), matching: finder);
+
+      Future<void> openCamila(
+        WidgetTester tester, {
+        bool frontDesk = true,
+        bool clinicalPermission = true,
+        String? tab,
+      }) async {
+        await pumpClients(
+          tester,
+          frontDesk: frontDesk,
+          clinicalPermission: clinicalPermission,
+        );
+        await tester.tap(find.text('Camila Paredes Ríos'));
+        await tester.pumpAndSettle();
+        if (tab != null) {
+          await tester.tap(find.text(tab));
+          await tester.pumpAndSettle();
+        }
+      }
+
+      Future<void> reach(WidgetTester tester, Finder target) async {
+        await tester.ensureVisible(target);
+        await tester.pumpAndSettle();
+        await tester.tap(target);
+        await tester.pumpAndSettle();
+      }
+
+      testWidgets('una cita del historial se abre, con sus servicios', (
+        tester,
+      ) async {
+        await openCamila(tester);
+
+        await reach(tester, find.byKey(const ValueKey('cita-ultima')));
+
+        expect(gateway.visitsOpened, ['cita-ultima']);
+        expect(find.byType(ClientVisitView), findsOneWidget);
+        expect(
+          inVisit(find.text('Lunes, 3 de noviembre de 2025')),
+          findsOneWidget,
+        );
+        expect(
+          toneOf(tester, 'Finalizada', within: ClientVisitView),
+          StatusTone.positive,
+        );
+        expect(inVisit(find.text('Limpieza facial profunda')), findsOneWidget);
+        expect(inVisit(find.text('con Carla Rojas')), findsOneWidget);
+        // El que no se hizo, se dice.
+        expect(inVisit(find.text('Manicura')), findsOneWidget);
+        expect(
+          toneOf(tester, 'No realizado', within: ClientVisitView),
+          StatusTone.inactive,
+        );
+        // De esta no se guardó nada clínico, ni se cobró: se dice, para que no parezca
+        // que falta.
+        expect(
+          inVisit(find.text('De este servicio no hay nada apuntado.')),
+          findsNWidgets(2),
+        );
+        expect(
+          inVisit(find.text('En esta cita no se le pidió.')),
+          findsOneWidget,
+        );
+        expect(
+          inVisit(find.text('No se ha cobrado nada de esta cita.')),
+          findsOneWidget,
+        );
+        // Lo clínico sale de la ficha ya pedida: abrir una cita no la pide otra vez.
+        expect(gateway.clinicalReads, 1);
+
+        await tester.tap(find.byTooltip('Volver a la ficha'));
+        await tester.pumpAndSettle();
+        expect(find.byType(ClientVisitView), findsNothing);
+        expect(find.text('ANTERIORES'), findsOneWidget);
+      });
+
+      testWidgets(
+        'desde sus fotos se va a la cita, con todo lo de ese día junto',
+        (tester) async {
+          await openCamila(tester, tab: 'Fotos');
+
+          // La más reciente, la del 19.
+          await reach(tester, find.text('Ir a la cita').first);
+          expect(gateway.visitsOpened, ['cita-19']);
+
+          // Del láser: lo que firmó, lo que respondió, la nota y las fotos.
+          expect(inVisit(find.text('Depilación láser axilas')), findsOneWidget);
+          expect(inVisit(find.text('con Lucía Fernández')), findsOneWidget);
+          expect(inVisit(find.text('CONSENTIMIENTO')), findsOneWidget);
+          expect(
+            inVisit(
+              find.text('Firmado el 19 nov 2026 · firma también Rosa Paredes'),
+            ),
+            findsOneWidget,
+          );
+          expect(
+            inVisit(find.text('PREGUNTAS DEL TRATAMIENTO')),
+            findsOneWidget,
+          );
+          expect(
+            inVisit(find.text('¿Ha tomado el sol esta semana?')),
+            findsOneWidget,
+          );
+          expect(inVisit(find.text('NOTA DE SESIÓN')), findsOneWidget);
+          expect(
+            inVisit(find.text('Fototipo: III · Zona: Axilas')),
+            findsOneWidget,
+          );
+          expect(inVisit(find.text('FOTOS DE ANTES')), findsOneWidget);
+          expect(inVisit(find.text('FOTOS DE DESPUÉS')), findsOneWidget);
+          expect(inVisit(find.bySemanticsLabel('Foto 1')), findsNWidgets(2));
+          // Del otro servicio de esa cita no se guardó nada.
+          expect(inVisit(find.text('Diseño de cejas')), findsOneWidget);
+          expect(
+            inVisit(find.text('De este servicio no hay nada apuntado.')),
+            findsOneWidget,
+          );
+          // Su cuestionario seguía vigente: confirmó que nada había cambiado.
+          expect(
+            inVisit(
+              find.text(
+                'Confirmó que nada había cambiado desde su último cuestionario.',
+              ),
+            ),
+            findsOneWidget,
+          );
+          // El cobro: la venta, con su boleta, y el adelanto, aún sin número.
+          expect(gateway.salesAsked, ['cita-19']);
+          expect(inVisit(find.text('Ticket 0058')), findsOneWidget);
+          expect(
+            inVisit(find.text('Yape + Efectivo · cobró Rita Paz')),
+            findsOneWidget,
+          );
+          expect(
+            inVisit(find.text('Boleta de venta · B001-00000031')),
+            findsOneWidget,
+          );
+          expect(inVisit(find.text('Ticket 0051 · Adelanto')), findsOneWidget);
+          expect(
+            inVisit(find.text('Boleta de venta · Sin número')),
+            findsOneWidget,
+          );
+          expect(gateway.clinicalReads, 1);
+
+          // El consentimiento se lee desde ahí, y al cerrarlo se sigue en la cita.
+          await reach(tester, inVisit(find.text('Ver')));
+          expect(gateway.documentsRead, ['doc-consentimiento']);
+          expect(find.text('PDF de mentira'), findsOneWidget);
+          await tester.tap(find.byTooltip('Cerrar el documento'));
+          await tester.pumpAndSettle();
+          expect(find.byType(ClientVisitView), findsOneWidget);
+
+          // Y sus fotos se abren igual.
+          await reach(tester, inVisit(find.bySemanticsLabel('Foto 1')).first);
+          expect(find.byTooltip('Cerrar la foto'), findsOneWidget);
+        },
+      );
+
+      testWidgets(
+        'desde lo que firmó se va a la cita en la que rellenó el cuestionario',
+        (tester) async {
+          await openCamila(tester, tab: 'Documentos');
+
+          // El cuestionario es el último; cada documento lleva a su cita.
+          expect(find.text('Ir a la cita'), findsNWidgets(3));
+          await reach(tester, find.text('Ir a la cita').last);
+          expect(gateway.visitsOpened, ['cita-12']);
+
+          expect(
+            inVisit(find.text('Lo rellenó entero en esta cita.')),
+            findsOneWidget,
+          );
+          expect(inVisit(find.text('Isotretinoína')), findsOneWidget);
+          // La nota quedó a medias, y su venta se anuló.
+          expect(
+            toneOf(tester, 'Sin terminar', within: ClientVisitView),
+            StatusTone.attention,
+          );
+          expect(
+            toneOf(tester, 'Anulada', within: ClientVisitView),
+            StatusTone.critical,
+          );
+
+          // Su PDF se abre desde ahí.
+          await reach(tester, inVisit(find.text('Ver')));
+          expect(gateway.documentsRead, ['doc-cuestionario']);
+        },
+      );
+
+      testWidgets(
+        'una profesional ve lo clínico de la cita, pero no su cobro',
+        (tester) async {
+          await openCamila(tester, frontDesk: false, tab: 'Fotos');
+          await reach(tester, find.text('Ir a la cita').first);
+
+          expect(inVisit(find.text('NOTA DE SESIÓN')), findsOneWidget);
+          expect(inVisit(find.text('COBRO')), findsNothing);
+          expect(gateway.salesAsked, isEmpty);
+        },
+      );
+
+      testWidgets(
+        'sin permiso clínico se ve la cita y su cobro, y nada de lo clínico',
+        (tester) async {
+          await openCamila(tester, clinicalPermission: false);
+          await reach(tester, find.byKey(const ValueKey('cita-ultima')));
+
+          expect(
+            inVisit(find.text('Limpieza facial profunda')),
+            findsOneWidget,
+          );
+          expect(inVisit(find.text('COBRO')), findsOneWidget);
+          expect(inVisit(find.text('CUESTIONARIO DE SALUD')), findsNothing);
+          // No puede ver nada de eso: no se le dice que no hay nada.
+          expect(
+            inVisit(find.text('De este servicio no hay nada apuntado.')),
+            findsNothing,
+          );
+          expect(gateway.clinicalReads, 0);
+        },
+      );
+
+      testWidgets('si la cita no se puede cargar, se dice y se reintenta', (
+        tester,
+      ) async {
+        await openCamila(tester);
+        gateway.failure = const ClientsFailure(ClientsFailureReason.unexpected);
+        await reach(tester, find.byKey(const ValueKey('cita-ultima')));
+
+        expect(find.text('No se ha podido cargar la cita.'), findsOneWidget);
+        await tester.tap(
+          find.descendant(
+            of: find.byType(ClientVisitView),
+            matching: find.text('Reintentar'),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(inVisit(find.text('Limpieza facial profunda')), findsOneWidget);
       });
     });
 
@@ -1399,6 +1709,7 @@ void main() {
                   currency: 'PEN',
                 ),
                 onSeeExports: () => seenExports++,
+                onBook: null,
               ),
             ),
           ),
@@ -1406,11 +1717,10 @@ void main() {
         await tester.pumpAndSettle();
         await tester.tap(find.text('Camila Paredes Ríos'));
         await tester.pumpAndSettle();
-        await tester.scrollUntilVisible(
-          find.text('Suprimir sus datos'),
-          300,
-          scrollable: recordScroll(),
-        );
+        // Se usa poco: está aparte, detrás de su botón en la columna de sus datos.
+        await tester.ensureVisible(find.text('Mantenimiento y derechos'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Mantenimiento y derechos'));
         await tester.pumpAndSettle();
       }
 
@@ -1426,6 +1736,8 @@ void main() {
         (tester) async {
           await openMaintenance(tester);
           expect(find.text('MANTENIMIENTO Y DERECHOS'), findsOneWidget);
+          // Quien no puede reservar no tiene «Nueva cita».
+          expect(find.text('Nueva cita'), findsNothing);
 
           await press(tester, find.text('Preparar el archivo'));
           expect(gateway.exportsRequested, ['camila']);
@@ -1535,6 +1847,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text('LO QUE HA AUTORIZADO'), findsOneWidget);
         expect(find.text('MANTENIMIENTO Y DERECHOS'), findsNothing);
+        expect(find.text('Mantenimiento y derechos'), findsNothing);
       });
 
       testWidgets('fusionar propone la ficha con su mismo teléfono', (
@@ -1548,13 +1861,13 @@ void main() {
         expect(find.byType(ClientMergeView), findsOneWidget);
         expect(find.text('CON SU MISMO TELÉFONO'), findsOneWidget);
         // Ella misma no se propone.
-        await tester.tap(find.text('Camila Paredes · +51987654321'));
+        await tester.tap(find.text('Camila Paredes · +51 987 654 321'));
         await tester.pumpAndSettle();
 
         expect(find.text('SE CONSERVA'), findsOneWidget);
         expect(find.text('SE ABSORBE Y DEJA DE USARSE'), findsOneWidget);
-        expect(find.text('+51987654321 · 45678912'), findsOneWidget);
-        expect(find.text('+51987654321 · sin documento'), findsOneWidget);
+        expect(find.text('+51 987 654 321 · DNI 45678912'), findsOneWidget);
+        expect(find.text('+51 987 654 321 · sin documento'), findsOneWidget);
         // Comparten teléfono: no se pierde ninguno.
         expect(find.textContaining('de la otra no se guarda'), findsNothing);
 
@@ -1605,14 +1918,14 @@ void main() {
         await tester.pumpAndSettle();
         // Sale Mariana, y no la propia Camila.
         expect(
-          find.text('Camila Paredes Ríos · +51987654321 · 45678912'),
+          find.text('Camila Paredes Ríos · +51 987 654 321 · 45678912'),
           findsNothing,
         );
-        await tester.tap(find.text('Mariana Paredes Luna · +51955120334'));
+        await tester.tap(find.text('Mariana Paredes Luna · +51 955 120 334'));
         await tester.pumpAndSettle();
         expect(
           find.textContaining(
-            'El teléfono +51955120334 de la otra no se guarda.',
+            'El teléfono +51 955 120 334 de la otra no se guarda.',
           ),
           findsOneWidget,
         );
@@ -1622,7 +1935,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(
           find.textContaining(
-            'El teléfono +51987654321 de la otra no se guarda.',
+            'El teléfono +51 987 654 321 de la otra no se guarda.',
           ),
           findsOneWidget,
         );
@@ -1649,7 +1962,7 @@ void main() {
           setup: (gateway) => gateway.clients.add(twin),
         );
         await press(tester, find.text('Buscar la otra ficha'));
-        await tester.tap(find.text('Camila Paredes · +51987654321'));
+        await tester.tap(find.text('Camila Paredes · +51 987 654 321'));
         await tester.pumpAndSettle();
         await tester.tap(find.text('Elegir otra ficha'));
         await tester.pumpAndSettle();

@@ -58,21 +58,78 @@ void main() {
     const morning = OpeningSlot(opens: 9 * 60, closes: 13 * 60);
     const afternoon = OpeningSlot(opens: 16 * 60, closes: 20 * 60);
 
-    test('los periodos de un informe salen del día de hoy', () {
-      // Domingo 1 de marzo de 2026: la semana empezó el lunes 23 de febrero.
+    test('los periodos de un informe: su día, su semana o su mes', () {
+      // Miércoles 18 de noviembre de 2026.
+      final today = DateTime(2026, 11, 18);
+      ReportPeriod of(ReportSpan span, DateTime day) =>
+          ReportPeriod.of(span, day, today: today);
+
+      // El de hoy se mira hasta hoy: lo que queda aún no ha pasado.
+      final week = of(ReportSpan.week, today);
+      expect(
+        (week.from, week.end, week.to),
+        (DateTime(2026, 11, 16), DateTime(2026, 11, 22), today),
+      );
+      final month = of(ReportSpan.month, today);
+      expect(
+        (month.from, month.end, month.to),
+        (DateTime(2026, 11), DateTime(2026, 11, 30), today),
+      );
+      expect(of(ReportSpan.day, today).to, today);
+      expect(week.ago(today: today), 0);
+      // Y no tiene siguiente.
+      expect(week.later(today: today), isNull);
+
+      // El anterior está entero, y de él se vuelve al de hoy.
+      final lastWeek = week.earlier(today: today)!;
+      expect(
+        (lastWeek.from, lastWeek.to),
+        (DateTime(2026, 11, 9), DateTime(2026, 11, 15)),
+      );
+      expect(lastWeek.ago(today: today), 1);
+      expect(lastWeek.later(today: today), week);
+      expect(lastWeek.earlier(today: today)!.ago(today: today), isNull);
+
+      // En enero, el mes anterior es diciembre del año pasado, entero.
+      final january = ReportPeriod.of(
+        ReportSpan.month,
+        DateTime(2026, 1, 15),
+        today: DateTime(2026, 1, 15),
+      );
+      final december = january.earlier(today: DateTime(2026, 1, 15))!;
+      expect(
+        (december.from, december.to),
+        (DateTime(2025, 12), DateTime(2025, 12, 31)),
+      );
+
+      // Un domingo, la semana empezó el lunes y ya está entera.
       final sunday = DateTime(2026, 3);
-      expect(ReportSpan.today.around(sunday), (from: sunday, to: sunday));
-      expect(ReportSpan.week.around(sunday).from, DateTime(2026, 2, 23));
-      expect(ReportSpan.month.around(sunday), (from: sunday, to: sunday));
-      expect(ReportSpan.lastMonth.around(sunday), (
-        from: DateTime(2026, 2),
-        to: DateTime(2026, 2, 28),
-      ));
-      // En enero, el mes pasado es diciembre del año anterior.
-      expect(ReportSpan.lastMonth.around(DateTime(2026, 1, 15)), (
-        from: DateTime(2025, 12),
-        to: DateTime(2025, 12, 31),
-      ));
+      final ended = ReportPeriod.of(ReportSpan.week, sunday, today: sunday);
+      expect((ended.from, ended.to), (DateTime(2026, 2, 23), sunday));
+
+      // Unas fechas sueltas no acaban antes de empezar, ni pasan de un año.
+      final range = ReportPeriod.range(today, DateTime(2026, 11));
+      expect((range.from, range.to), (today, today));
+      expect(range.earlier(today: today), isNull);
+      expect(range.ago(today: today), isNull);
+      expect(
+        ReportPeriod.range(DateTime(2024, 1), today).to,
+        DateTime(2024, 12, 31),
+      );
+    });
+
+    test('una cifra dice cuánto ha cambiado, si hay con qué comparar', () {
+      ReportMetric metric(double value, double previous) => ReportMetric(
+        label: 'Ventas',
+        unit: ReportUnit.count,
+        value: value,
+        previous: previous,
+      );
+      expect(metric(125, 100).change, 25);
+      expect(metric(50, 100).change, -50);
+      // De nada a algo no hay tanto por ciento que valga; ni si sigue igual.
+      expect(metric(40, 0).change, isNull);
+      expect(metric(40, 40).change, isNull);
     });
 
     test(
@@ -1458,8 +1515,10 @@ void main() {
       'el catálogo sale por categorías, con lo que dura y lo que cuesta',
       (tester) async {
         await openCatalog(tester);
-        expect(find.text('LO QUE HACE EL CENTRO'), findsOneWidget);
+        // Una tarjeta por categoría, con cuántos se ofrecen en ella.
         expect(find.text('Faciales'), findsOneWidget);
+        expect(find.text('2 servicios'), findsOneWidget);
+        expect(find.text('1 servicio'), findsOneWidget);
         expect(find.text('Limpieza facial'), findsOneWidget);
         expect(find.text('60 min'), findsOneWidget);
         expect(find.text(moneyText(120, 'PEN')), findsOneWidget);
@@ -1475,8 +1534,8 @@ void main() {
         expect(find.text('Peeling antiguo'), findsOneWidget);
 
         await reach(tester, find.text('Productos'));
-        expect(find.text('LO QUE VENDE EL CENTRO'), findsOneWidget);
         expect(find.text('Cosmética'), findsOneWidget);
+        expect(find.text('1 producto'), findsOneWidget);
         expect(find.text('Sérum de vitamina C'), findsOneWidget);
         expect(find.text('Limpieza facial'), findsNothing);
       },
@@ -1486,8 +1545,16 @@ void main() {
       'dar de alta un servicio: nombre, categoría, precio, duración y quién lo hace',
       (tester) async {
         await openCatalog(tester);
-        await reach(tester, find.text('Añadir un servicio'));
-        expect(find.text('SERVICIO'), findsOneWidget);
+        await reach(tester, find.text('Nuevo servicio'));
+        expect(find.text('LO ESENCIAL'), findsOneWidget);
+        // Lo que solo tiene un servicio guardado todavía no sale, y se dice por qué.
+        expect(find.text('Variantes'), findsNothing);
+        expect(
+          find.text(
+            'Guárdalo y podrás ponerle variantes, tiempos, adelanto y lo que pide.',
+          ),
+          findsOneWidget,
+        );
         expect(canSave(tester), isFalse);
 
         await tester.enterText(
@@ -1495,7 +1562,10 @@ void main() {
           ' Masaje relajante ',
         );
         await tester.pump();
+        // La categoría falta, y se dice como lo demás.
+        expect(find.text('Elige su categoría.'), findsOneWidget);
         await reach(tester, find.text('Faciales'));
+        expect(find.text('Elige su categoría.'), findsNothing);
         // Precio y duración faltan todavía, y se dice.
         expect(find.text('Escribe el precio: 120 o 120,50.'), findsOneWidget);
         expect(find.text('Di cuánto dura, en minutos.'), findsOneWidget);
@@ -1532,9 +1602,14 @@ void main() {
           ),
         );
         expect(catalogChanged, 1);
-        // Ya existe: su ficha enseña ahora lo que solo tiene un servicio guardado.
-        expect(find.text('VARIANTES'), findsOneWidget);
-        expect(find.text('PRECIO SEGÚN QUIÉN LO HACE'), findsOneWidget);
+        // Ya existe: su ficha lleva su nombre y enseña lo que solo tiene un servicio
+        // guardado, plegado y con lo que tiene puesto cada parte.
+        // (El nombre sale dos veces: en el título y en su campo.)
+        expect(find.text('Masaje relajante'), findsNWidgets(2));
+        expect(find.text('Variantes'), findsOneWidget);
+        expect(find.text('Sin variantes'), findsOneWidget);
+        expect(find.text('Precio según quién lo hace'), findsOneWidget);
+        expect(find.text('El mismo para todo el equipo'), findsOneWidget);
         expect(
           tester
               .widget<TextField>(find.widgetWithText(TextField, 'Nombre'))
@@ -1592,9 +1667,15 @@ void main() {
         expect(catalog.serviceNamed('Limpieza facial').active, isTrue);
 
         // Se retira como está guardado, no con lo que había a medio escribir.
-        await reach(tester, find.widgetWithText(TextButton, 'Ya no se ofrece'));
+        await reach(
+          tester,
+          find.widgetWithText(TextButton, 'Retirar del catálogo'),
+        );
         expect(catalog.serviceNamed('Limpieza facial').active, isFalse);
-        await reach(tester, find.text('Vuelve a ofrecerse'));
+        // Que está retirado es un estado, junto a su nombre; el botón dice lo que hace.
+        expect(find.text('Retirado'), findsOneWidget);
+        await reach(tester, find.text('Volver a ofrecer'));
+        expect(find.text('Retirado'), findsNothing);
         expect(catalog.serviceNamed('Limpieza facial').active, isTrue);
         expect(catalogChanged, 2);
       },
@@ -1605,7 +1686,9 @@ void main() {
     ) async {
       await openCatalog(tester);
       await reach(tester, find.text('Depilación láser'));
-      expect(find.text('VARIANTES'), findsOneWidget);
+      // Cerrada dice las que tiene; se abre para cambiarlas.
+      expect(find.text('Axilas · Piernas'), findsOneWidget);
+      await reach(tester, find.text('Variantes'));
       expect(find.text('Axilas'), findsOneWidget);
       expect(find.text('20 min'), findsOneWidget);
       expect(find.text(moneyText(250, 'PEN')), findsOneWidget);
@@ -1653,7 +1736,7 @@ void main() {
     testWidgets('el precio cambia por nivel y por persona', (tester) async {
       await openCatalog(tester);
       await reach(tester, find.text('Limpieza facial'));
-      expect(find.text('PRECIO SEGÚN QUIÉN LO HACE'), findsOneWidget);
+      await reach(tester, find.text('Precio según quién lo hace'));
       // El campo de cada cual está en su fila; el nombre de quien lo hace sale también
       // arriba, en «Quién lo hace»: la fila de precios es la última.
       Finder priceOf(String name) => find.descendant(
@@ -1662,7 +1745,7 @@ void main() {
             .first,
         matching: find.byType(TextField),
       );
-      // En la ficha, el segundo botón de guardar es el de los precios.
+      // Con su parte abierta, el segundo botón de guardar es el de los precios.
       final savePrices = find.widgetWithText(FilledButton, 'Guardar').at(1);
       expect(tester.widget<FilledButton>(savePrices).onPressed, isNull);
 
@@ -1686,6 +1769,10 @@ void main() {
       await reach(tester, savePrices);
       expect(catalog.sheetOf('s1').levelPrices, isEmpty);
       expect(catalog.sheetOf('s1').professionalPrices, {'pr1': 150.0});
+
+      // Al cerrarla dice cuántos precios propios tiene.
+      await reach(tester, find.text('Precio según quién lo hace'));
+      expect(find.text('1 precio distinto'), findsOneWidget);
     });
 
     testWidgets(
@@ -1693,9 +1780,10 @@ void main() {
       (tester) async {
         await openCatalog(tester);
         await reach(tester, find.text('Limpieza facial'));
-        expect(find.text('TIEMPOS'), findsOneWidget);
-        // En la ficha, el tercer botón de guardar es el de los tiempos.
-        final saveTiming = find.widgetWithText(FilledButton, 'Guardar').at(2);
+        expect(find.text('De un tirón'), findsOneWidget);
+        await reach(tester, find.text('Tiempos'));
+        // Con su parte abierta, el segundo botón de guardar es el de los tiempos.
+        final saveTiming = find.widgetWithText(FilledButton, 'Guardar').at(1);
         expect(tester.widget<FilledButton>(saveTiming).onPressed, isNull);
 
         // Por fases nace con lo más corriente: trabajar, esperar y volver a trabajar.
@@ -1750,6 +1838,15 @@ void main() {
         expect(catalogChanged, 1);
         // Arriba, lo esencial ya no pide duración: es lo que suman las fases.
         expect(find.text('Va por fases: 90 minutos en total.'), findsOneWidget);
+        // Cerrada lo cuenta en una línea.
+        await reach(tester, find.text('Tiempos'));
+        expect(
+          find.text(
+            'Por fases, 90 min · limpieza de 10 min · 28 días entre sesiones',
+          ),
+          findsOneWidget,
+        );
+        await reach(tester, find.text('Tiempos'));
 
         // Y puede volver a ir de un tirón.
         await reach(tester, find.text('De un tirón'));
@@ -1764,9 +1861,10 @@ void main() {
     ) async {
       await openCatalog(tester);
       await reach(tester, find.text('Limpieza facial'));
-      expect(find.text('ADELANTO'), findsOneWidget);
-      // En la ficha, el cuarto botón de guardar es el del adelanto.
-      final saveDeposit = find.widgetWithText(FilledButton, 'Guardar').at(3);
+      expect(find.text('Sin adelanto'), findsOneWidget);
+      await reach(tester, find.text('Adelanto'));
+      // Con su parte abierta, el segundo botón de guardar es el del adelanto.
+      final saveDeposit = find.widgetWithText(FilledButton, 'Guardar').at(1);
       expect(tester.widget<FilledButton>(saveDeposit).onPressed, isNull);
 
       await reach(tester, find.text('Un porcentaje'));
@@ -1788,6 +1886,9 @@ void main() {
         catalog.sheetOf('s1').deposit,
         const ServiceDeposit(kind: DepositKind.percent, value: 30),
       );
+      await reach(tester, find.text('Adelanto'));
+      expect(find.text('30 % del precio'), findsOneWidget);
+      await reach(tester, find.text('Adelanto'));
 
       // El mismo número, ahora como importe.
       await reach(tester, find.text('Un importe'));
@@ -1936,10 +2037,47 @@ void main() {
       },
     );
 
+    testWidgets(
+      'las preguntas de un tratamiento se ofrecen como un añadido al cuestionario del centro',
+      (tester) async {
+        await openCatalog(tester);
+        documents.all.add(
+          CenterTemplate(
+            id: 't-coloracion',
+            kind: TemplateKind.treatmentQuestions,
+            name: 'Coloración',
+            active: true,
+            libraryUpdate: false,
+            current: TemplateVersion(
+              number: 1,
+              content: const TemplateContent(body: ''),
+              publishedOn: DateTime(2026, 11, 12),
+            ),
+          ),
+        );
+        await reach(tester, find.text('Limpieza facial'));
+        await reach(tester, find.text('Qué pide'));
+
+        // No parece un segundo cuestionario de salud: es el del centro, más esas preguntas.
+        expect(
+          find.widgetWithText(OptionButton, 'Solo el del centro'),
+          findsOneWidget,
+        );
+        expect(
+          find.widgetWithText(
+            OptionButton,
+            'El del centro + preguntas de «Coloración»',
+          ),
+          findsOneWidget,
+        );
+      },
+    );
+
     testWidgets('un servicio dice qué pide a la clienta', (tester) async {
       await openCatalog(tester);
       await reach(tester, find.text('Limpieza facial'));
-      expect(find.text('QUÉ PIDE'), findsOneWidget);
+      expect(find.text('No pide nada'), findsOneWidget);
+      await reach(tester, find.text('Qué pide'));
       final save = find.widgetWithText(FilledButton, 'Guardar').last;
       Finder option(String label) => find.widgetWithText(OptionButton, label);
       ServiceRequirements asked() => catalog.sheetOf('s1').requirements;
@@ -1978,6 +2116,16 @@ void main() {
       );
       expect(find.text('Guardado'), findsOneWidget);
       expect(catalogChanged, 1);
+      // Cerrada lo cuenta en una línea.
+      await reach(tester, find.text('Qué pide'));
+      expect(
+        find.text(
+          'Registro completo · Consentimiento · Cuestionario de salud · '
+          'Fotos de la sesión',
+        ),
+        findsOneWidget,
+      );
+      await reach(tester, find.text('Qué pide'));
 
       // Se le quita el consentimiento: el registro vuelve a elegirse.
       await reach(tester, option('Sin consentimiento'));
@@ -2001,6 +2149,7 @@ void main() {
           if (template.id == 't3') template,
       ];
       await reach(tester, find.text('Limpieza facial'));
+      await reach(tester, find.text('Qué pide'));
       expect(
         find.textContaining('No tienes ningún consentimiento publicado'),
         findsOneWidget,
@@ -2030,7 +2179,7 @@ void main() {
         await tester.tap(find.text('Catálogo'));
         await tester.pumpAndSettle();
         await reach(tester, find.text('Limpieza facial'));
-        expect(find.text('QUÉ PIDE'), findsOneWidget);
+        await reach(tester, find.text('Qué pide'));
         expect(find.text('Registro de la clienta'), findsOneWidget);
         // El consentimiento no es de la ficha: lo pide cualquier centro.
         expect(find.text('Sin consentimiento'), findsOneWidget);
@@ -2045,9 +2194,10 @@ void main() {
     ) async {
       await openCatalog(tester);
       await reach(tester, find.text('Limpieza facial'));
-      expect(find.text('DÓNDE Y CON QUÉ'), findsOneWidget);
-      // El último «Guardar» es el de lo que pide; este es el quinto.
-      final saveResources = find.widgetWithText(FilledButton, 'Guardar').at(4);
+      expect(find.text('No ocupa espacio ni máquinas'), findsOneWidget);
+      await reach(tester, find.text('Dónde y con qué'));
+      // Con su parte abierta, el segundo botón de guardar es el suyo.
+      final saveResources = find.widgetWithText(FilledButton, 'Guardar').at(1);
       expect(tester.widget<FilledButton>(saveResources).onPressed, isNull);
 
       await reach(tester, find.text('Cabina 1'));
@@ -2060,7 +2210,44 @@ void main() {
       expect(catalog.sheetOf('s1').roomIds, {'r1'});
       expect(catalog.sheetOf('s1').equipmentIds, {'q1'});
       expect(catalogChanged, 1);
+      await reach(tester, find.text('Dónde y con qué'));
+      expect(find.text('Cabina 1 · Láser diodo'), findsOneWidget);
     });
+
+    testWidgets(
+      'una parte cerrada conserva lo escrito, y al salir se pregunta por ello',
+      (tester) async {
+        await openCatalog(tester);
+        await reach(tester, find.text('Limpieza facial'));
+        await reach(tester, find.text('Adelanto'));
+        await reach(tester, find.text('Un porcentaje'));
+        await tester.enterText(
+          find.widgetWithText(TextField, 'Porcentaje (%)'),
+          '25',
+        );
+        await tester.pump();
+
+        // Se cierra sin guardar: no se ve, pero sigue ahí.
+        await reach(tester, find.text('Adelanto'));
+        expect(find.widgetWithText(TextField, 'Porcentaje (%)'), findsNothing);
+        await reach(tester, find.widgetWithText(TextButton, 'Catálogo'));
+        expect(find.text('Hay cambios sin guardar'), findsOneWidget);
+        await tester.tap(find.text('Seguir aquí'));
+        await tester.pumpAndSettle();
+
+        await reach(tester, find.text('Adelanto'));
+        expect(
+          tester
+              .widget<TextField>(
+                find.widgetWithText(TextField, 'Porcentaje (%)'),
+              )
+              .controller!
+              .text,
+          '25',
+        );
+        expect(catalog.sheetOf('s1').deposit, ServiceDeposit.none);
+      },
+    );
 
     testWidgets(
       'lo que se quedó sin categoría sale aparte, y para volver a ofrecerlo hay que darle una',
@@ -2101,7 +2288,7 @@ void main() {
         await reach(tester, find.text('Peeling antiguo'));
 
         // Sin categoría elegida no puede volver.
-        final again = find.widgetWithText(OutlinedButton, 'Vuelve a ofrecerse');
+        final again = find.widgetWithText(OutlinedButton, 'Volver a ofrecer');
         expect(tester.widget<OutlinedButton>(again).onPressed, isNull);
         await reach(tester, find.text('Depilación'));
         await reach(tester, again);
@@ -2114,33 +2301,48 @@ void main() {
       tester,
     ) async {
       await openCatalog(tester);
-      final add = find.widgetWithText(OutlinedButton, 'Añadir');
-      expect(tester.widget<OutlinedButton>(add).onPressed, isNull);
+      // El campo no está a la vista hasta que se pide una categoría nueva.
+      expect(find.widgetWithText(TextField, 'Categoría nueva'), findsNothing);
+      await reach(tester, find.text('Nueva categoría'));
+      final create = find.widgetWithText(OutlinedButton, 'Crear');
+      expect(tester.widget<OutlinedButton>(create).onPressed, isNull);
 
       await tester.enterText(
         find.widgetWithText(TextField, 'Categoría nueva'),
         ' Corporales ',
       );
       await tester.pump();
-      await reach(tester, add);
+      await reach(tester, create);
       expect(catalog.categories.last.name, 'Corporales');
       expect(catalog.categories.last.kind, CatalogKind.service);
       expect(find.text('Corporales'), findsOneWidget);
+      expect(find.text('Sin servicios'), findsOneWidget);
+      expect(find.widgetWithText(TextField, 'Categoría nueva'), findsNothing);
 
-      await reach(tester, find.text('Cambiar nombre').first);
+      // La que tiene servicios dentro no se puede quitar: se dice, en vez de dejar un
+      // botón que falla.
+      await reach(tester, find.byTooltip('Cambiar la categoría Faciales'));
+      expect(find.text('Quitar la categoría'), findsNothing);
+      expect(
+        find.text(
+          'Para quitarla, pasa antes lo que tiene a otra categoría, o retíralo.',
+        ),
+        findsOneWidget,
+      );
       await tester.enterText(
-        find.widgetWithText(TextField, 'Faciales'),
+        find.widgetWithText(TextField, 'Nombre de la categoría'),
         'Rostro',
       );
       await tester.pump();
       await reach(tester, find.widgetWithText(FilledButton, 'Guardar'));
       expect(catalog.categories.first.name, 'Rostro');
 
-      // La que tiene servicios dentro no se puede quitar, y se dice.
+      // Si aun así el servidor dice que está en uso, se dice en su tarjeta.
       catalog.failure = const SettingsFailure(
         SettingsFailureReason.categoryInUse,
       );
-      await reach(tester, find.text('Quitar').first);
+      await reach(tester, find.byTooltip('Cambiar la categoría Corporales'));
+      await reach(tester, find.text('Quitar la categoría'));
       expect(
         find.text(
           'Tiene servicios o productos dentro: quítalos o cámbialos de categoría antes.',
@@ -2150,27 +2352,184 @@ void main() {
       expect(catalog.categories.length, 4);
 
       // La vacía, sí. Y en la otra lista, las categorías son de productos.
-      await reach(tester, find.text('Quitar').last);
+      await reach(tester, find.text('Quitar la categoría'));
       expect(catalog.categories.map((category) => category.name), [
         'Rostro',
         'Depilación',
         'Cosmética',
       ]);
       await reach(tester, find.text('Productos'));
+      await reach(tester, find.text('Nueva categoría'));
       await tester.enterText(
         find.widgetWithText(TextField, 'Categoría nueva'),
         'Accesorios',
       );
       await tester.pump();
-      await reach(tester, add);
+      await reach(tester, create);
       expect(catalog.categories.last.kind, CatalogKind.product);
+    });
+
+    testWidgets(
+      'el catálogo vacío dice por dónde empezar, y la categoría se crea en la ficha',
+      (tester) async {
+        await pumpSettings(tester);
+        catalog
+          ..categories = const []
+          ..sheets = const []
+          ..products = const [];
+        await tester.tap(find.text('Catálogo'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Todavía no hay servicios'), findsOneWidget);
+        // La acción está en el propio aviso: arriba no se repite.
+        expect(find.text('Nuevo servicio'), findsNothing);
+        await reach(tester, find.text('Añadir el primer servicio'));
+
+        // Sin categorías, la ficha pide la primera sin tener que salir a crearla.
+        expect(find.textContaining('Las categorías ordenan'), findsOneWidget);
+        await tester.enterText(
+          find.widgetWithText(TextField, 'Nombre'),
+          'Corte',
+        );
+        await tester.pump();
+        expect(
+          find.text('Escribe su categoría y pulsa Crear.'),
+          findsOneWidget,
+        );
+        await tester.enterText(
+          find.widgetWithText(TextField, 'Categoría nueva'),
+          ' Cabello ',
+        );
+        await tester.pump();
+        await reach(tester, find.widgetWithText(OutlinedButton, 'Crear'));
+        expect(catalog.categories.single.name, 'Cabello');
+        // Queda elegida.
+        expect(
+          tester
+              .widget<OptionButton>(
+                find.widgetWithText(OptionButton, 'Cabello'),
+              )
+              .selected,
+          isTrue,
+        );
+
+        await tester.enterText(priceField, '35');
+        await tester.enterText(
+          find.widgetWithText(TextField, 'Duración (minutos)'),
+          '30',
+        );
+        await tester.pump();
+        await save(tester);
+        expect(
+          catalog.serviceNamed('Corte').categoryId,
+          catalog.categories.single.id,
+        );
+
+        // Un nombre de categoría repetido se dice junto al campo.
+        await reach(tester, find.text('Nueva categoría'));
+        catalog.failure = const SettingsFailure(
+          SettingsFailureReason.catalogNameTaken,
+        );
+        await tester.enterText(
+          find.widgetWithText(TextField, 'Categoría nueva'),
+          'Cabello',
+        );
+        await tester.pump();
+        await reach(tester, find.widgetWithText(OutlinedButton, 'Crear'));
+        expect(
+          find.text('Ya hay otro con ese nombre en esa categoría.'),
+          findsOneWidget,
+        );
+        expect(catalog.categories.length, 1);
+      },
+    );
+
+    testWidgets('lo que se añade desde una categoría nace en ella', (
+      tester,
+    ) async {
+      await openCatalog(tester);
+      // Cada tarjeta tiene su fila de añadir: la segunda es la de Depilación.
+      await reach(tester, find.text('Añadir un servicio').last);
+      expect(
+        tester
+            .widget<OptionButton>(
+              find.widgetWithText(OptionButton, 'Depilación'),
+            )
+            .selected,
+        isTrue,
+      );
+      // Elegida de entrada, no es todavía un cambio que se pueda perder.
+      await reach(tester, find.widgetWithText(TextButton, 'Catálogo'));
+      expect(find.text('Hay cambios sin guardar'), findsNothing);
+      expect(find.text('Nuevo servicio'), findsOneWidget);
+    });
+
+    testWidgets('con muchos servicios se puede buscar entre ellos', (
+      tester,
+    ) async {
+      await pumpSettings(tester);
+      // Con pocos no hay buscador: caben a la vista.
+      await tester.tap(find.text('Catálogo'));
+      await tester.pumpAndSettle();
+      expect(find.text('Buscar un servicio'), findsNothing);
+
+      final base = catalog.sheetOf('s1');
+      catalog.sheets = [
+        ...catalog.sheets,
+        for (final (index, name) in const [
+          'Hidratación',
+          'Dermapen',
+          'Peeling químico',
+          'Masaje',
+          'Drenaje',
+        ].indexed)
+          ServiceSheet(
+            id: 'x$index',
+            basics: ServiceBasics(
+              name: name,
+              categoryId: 'c1',
+              price: 90,
+              durationMinutes: 45,
+              professionalIds: const {'pr1'},
+              active: true,
+            ),
+            variants: base.variants,
+            timing: base.timing,
+            deposit: base.deposit,
+            levelPrices: base.levelPrices,
+            professionalPrices: base.professionalPrices,
+            roomIds: base.roomIds,
+            equipmentIds: base.equipmentIds,
+          ),
+      ];
+      // Al volver al apartado se lee otra vez.
+      await tester.tap(find.text('Equipo'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Catálogo'));
+      await tester.pumpAndSettle();
+      final search = find.widgetWithText(TextField, 'Buscar un servicio');
+      expect(search, findsOneWidget);
+
+      // Sin distinguir mayúsculas ni tildes; las categorías sin nada no salen.
+      await tester.enterText(search, 'QUIMICO');
+      await tester.pumpAndSettle();
+      expect(find.text('Peeling químico'), findsOneWidget);
+      expect(find.text('Limpieza facial'), findsNothing);
+      expect(find.text('Depilación'), findsNothing);
+      // Buscando solo se mira.
+      expect(find.text('Añadir un servicio'), findsNothing);
+      expect(find.text('Nueva categoría'), findsNothing);
+
+      await tester.enterText(search, 'zzz');
+      await tester.pumpAndSettle();
+      expect(find.text('Nada con «zzz».'), findsOneWidget);
     });
 
     testWidgets('un producto: nombre, categoría y precio', (tester) async {
       await openCatalog(tester);
       await reach(tester, find.text('Productos'));
-      await reach(tester, find.text('Añadir un producto'));
-      expect(find.text('PRODUCTO'), findsOneWidget);
+      await reach(tester, find.text('Nuevo producto'));
+      expect(find.text('LO ESENCIAL'), findsOneWidget);
       expect(canSave(tester), isFalse);
 
       await tester.enterText(
@@ -2200,8 +2559,12 @@ void main() {
       await tester.pump();
       await save(tester);
       expect(catalog.products.first.data.price, 149.9);
-      await reach(tester, find.widgetWithText(TextButton, 'Ya no se ofrece'));
+      await reach(
+        tester,
+        find.widgetWithText(TextButton, 'Retirar del catálogo'),
+      );
       expect(catalog.products.first.data.active, isFalse);
+      expect(find.text('Retirado'), findsOneWidget);
     });
 
     testWidgets('los turnos se añaden, se cambian y se quitan', (tester) async {
@@ -3154,13 +3517,13 @@ void main() {
         expect(skips.all.last.description, 'No dio tiempo');
         expect(find.bySemanticsLabel('Añadir «No dio tiempo»'), findsNothing);
         expect(
-          find.bySemanticsLabel('Añadir «Se hizo en papel»'),
+          find.bySemanticsLabel('Añadir «No hacía falta esta vez»'),
           findsOneWidget,
         );
 
         // Los de un paso concreto: como hay alguno, se ven abiertos en el primero que tiene.
         expect(find.text('1 motivo propio de un paso'), findsOneWidget);
-        expect(find.text('Lo rellenó en papel'), findsOneWidget);
+        expect(find.text('Lo contestó en su visita anterior'), findsOneWidget);
         expect(
           find.widgetWithText(OptionButton, 'Cuestionario de salud · 1'),
           findsOneWidget,
@@ -3177,7 +3540,7 @@ void main() {
           findsOneWidget,
         );
         // En un paso no se repite.
-        await tester.enterText(newReason, 'Lo rellenó en papel');
+        await tester.enterText(newReason, 'Lo contestó en su visita anterior');
         await reach(tester, find.widgetWithText(OutlinedButton, 'Añadir').last);
         expect(
           find.text('Ese paso ya tiene un motivo con ese nombre.'),
@@ -3186,7 +3549,7 @@ void main() {
 
         // Se pliegan.
         await reach(tester, find.text('Solo para un paso concreto'));
-        expect(find.text('Lo rellenó en papel'), findsNothing);
+        expect(find.text('Lo contestó en su visita anterior'), findsNothing);
         expect(find.text('La clienta tenía prisa'), findsOneWidget);
       },
     );
@@ -3202,7 +3565,7 @@ void main() {
       await tester.tap(find.text('Citas y reservas'));
       await tester.pumpAndSettle();
       // Los de los pasos que no hay no cuentan: se ve plegado.
-      expect(find.text('Lo rellenó en papel'), findsNothing);
+      expect(find.text('Lo contestó en su visita anterior'), findsNothing);
       await reach(tester, find.text('Solo para un paso concreto'));
       expect(
         find.widgetWithText(OptionButton, 'Datos de registro'),
@@ -3224,7 +3587,9 @@ void main() {
         await tester.tap(find.text('Citas y reservas'));
         await tester.pumpAndSettle();
         // Hay un motivo del cuestionario: lo de cada paso se ve desplegado.
-        await tester.ensureVisible(find.text('Lo rellenó en papel'));
+        await tester.ensureVisible(
+          find.text('Lo contestó en su visita anterior'),
+        );
         // El paso que tiene motivos lleva su cuenta.
         expect(
           find.widgetWithText(OptionButton, 'Cuestionario de salud · 1'),
@@ -3667,10 +4032,7 @@ void main() {
           find.textContaining('Último uso: el 8 nov 2026'),
           findsOneWidget,
         );
-        expect(
-          find.text('Tablet · Desde el 2 sept 2026'),
-          findsOneWidget,
-        );
+        expect(find.text('Tablet · Desde el 2 sept 2026'), findsOneWidget);
         // Solo se desvincula lo que tiene acceso.
         expect(
           find.widgetWithText(TextButton, 'Desvincular'),
@@ -4335,21 +4697,28 @@ void main() {
       // De entrada, las ventas de lo que va de mes.
       expect(reports.asked.single, (
         block: ReportBlock.sales,
+        span: ReportSpan.month,
         from: DateTime(2026, 11),
         to: DateTime(2026, 11, 18),
       ));
+      expect(find.text('Este mes'), findsOneWidget);
       expect(
-        find.text(
-          'Del 1 nov 2026 al 18 nov 2026 · comparado con Del 14 oct 2026 al '
-          '31 oct 2026',
-        ),
+        find.text('1 nov – 18 nov 2026 · comparado con 1 oct – 18 oct 2026'),
         findsOneWidget,
       );
+      // Arriba, las cifras principales, con cuánto han cambiado.
       expect(find.text('Facturación neta'), findsOneWidget);
       expect(find.text('S/\u00a04,250.00'), findsOneWidget);
       expect(find.text('Antes: S/\u00a03,900.50'), findsOneWidget);
+      expect(find.text('9 %'), findsOneWidget);
+      expect(find.bySemanticsLabel('Sube un 9 %'), findsOneWidget);
       expect(find.text('61'), findsOneWidget);
       expect(find.text('Antes: 58'), findsOneWidget);
+      // Debajo, las demás, en lista: lo de ahora y lo de antes.
+      expect(find.text('MÁS CIFRAS'), findsOneWidget);
+      expect(find.text('Descuentos'), findsOneWidget);
+      expect(find.text('S/\u00a0120.00'), findsOneWidget);
+      expect(find.text('S/\u00a0150.00'), findsOneWidget);
 
       // Las tablas: cada celda como dice su columna, y una raya donde no hay dato.
       expect(find.text('POR MÉTODO DE PAGO'), findsOneWidget);
@@ -4368,22 +4737,118 @@ void main() {
       await reach(tester, find.widgetWithText(OptionButton, 'Agenda'));
       expect(reports.asked.last.block, ReportBlock.agenda);
       expect(find.text('72,5 %'), findsOneWidget);
-      expect(find.text('Antes: 90,5 h'), findsOneWidget);
+      expect(find.text('Antes: 68 %'), findsOneWidget);
+      expect(find.text('90,5 h'), findsOneWidget);
 
-      await reach(tester, find.widgetWithText(OptionButton, 'El mes pasado'));
+      // La semana empieza en lunes, el 16, y se mira hasta hoy.
+      await reach(tester, find.text('Semana'));
       expect(reports.asked.last, (
         block: ReportBlock.agenda,
+        span: ReportSpan.week,
+        from: DateTime(2026, 11, 16),
+        to: DateTime(2026, 11, 18),
+      ));
+      expect(find.text('Esta semana'), findsOneWidget);
+      // Aún no hay siguiente.
+      final later = find.byTooltip('El periodo siguiente');
+      expect(
+        tester
+            .widget<IconButton>(
+              find.widgetWithIcon(IconButton, Icons.chevron_right),
+            )
+            .onPressed,
+        isNull,
+      );
+
+      // Con la flecha se va a la anterior, entera, y de ahí a las de antes.
+      await reach(tester, find.byTooltip('El periodo anterior'));
+      expect(reports.asked.last, (
+        block: ReportBlock.agenda,
+        span: ReportSpan.week,
+        from: DateTime(2026, 11, 9),
+        to: DateTime(2026, 11, 15),
+      ));
+      expect(find.text('La semana pasada'), findsOneWidget);
+      expect(
+        find.text('9 nov – 15 nov 2026 · comparado con 2 nov – 8 nov 2026'),
+        findsOneWidget,
+      );
+      await reach(tester, find.byTooltip('El periodo anterior'));
+      // Más atrás ya no tiene nombre: se dice con sus fechas, una sola vez.
+      expect(find.text('2 nov – 8 nov 2026'), findsOneWidget);
+      expect(find.text('comparado con 26 oct – 1 nov 2026'), findsOneWidget);
+      await reach(tester, later);
+      await reach(tester, later);
+      expect(find.text('Esta semana'), findsOneWidget);
+
+      await reach(tester, find.text('Día'));
+      expect(find.text('Hoy'), findsOneWidget);
+      expect(reports.asked.last.span, ReportSpan.day);
+      expect(
+        find.text(
+          '${dayLabel('es', DateTime(2026, 11, 18))} · comparado con '
+          '${dayLabel('es', DateTime(2026, 11, 11))}',
+        ),
+        findsOneWidget,
+      );
+      await reach(tester, find.byTooltip('El periodo anterior'));
+      expect(find.text('Ayer'), findsOneWidget);
+
+      await reach(tester, find.text('Mes'));
+      await reach(tester, find.byTooltip('El periodo anterior'));
+      expect(find.text('El mes pasado'), findsOneWidget);
+      expect(reports.asked.last, (
+        block: ReportBlock.agenda,
+        span: ReportSpan.month,
         from: DateTime(2026, 10),
         to: DateTime(2026, 10, 31),
       ));
-      await reach(tester, find.widgetWithText(OptionButton, 'Esta semana'));
-      // La semana empieza en lunes: el 16.
-      expect(reports.asked.last.from, DateTime(2026, 11, 16));
-      await reach(tester, find.widgetWithText(OptionButton, 'Hoy'));
-      expect(
-        find.text('18 nov 2026 · comparado con Del 14 oct 2026 al 31 oct 2026'),
-        findsOneWidget,
-      );
+      await reach(tester, find.byTooltip('El periodo anterior'));
+      expect(find.text('Septiembre de 2026'), findsOneWidget);
+    });
+
+    testWidgets('unas fechas sueltas se eligen con sus dos días', (
+      tester,
+    ) async {
+      await openReports(tester);
+      // De entrada, los últimos treinta días.
+      await reach(tester, find.text('Fechas'));
+      expect(reports.asked.last, (
+        block: ReportBlock.sales,
+        span: ReportSpan.range,
+        from: DateTime(2026, 10, 20),
+        to: DateTime(2026, 11, 18),
+      ));
+      // Sin flechas: aquí no hay «anterior».
+      expect(find.byTooltip('El periodo anterior'), findsNothing);
+
+      pickedDate = DateTime(2026, 11, 2);
+      await reach(tester, find.widgetWithText(OutlinedButton, 'Desde'));
+      expect(reports.asked.last.from, DateTime(2026, 11, 2));
+      // Un día que aún no ha pasado se queda en hoy.
+      pickedDate = DateTime(2026, 12, 24);
+      await reach(tester, find.widgetWithText(OutlinedButton, 'Hasta'));
+      expect(reports.asked.last.to, DateTime(2026, 11, 18));
+      pickedDate = DateTime(2026, 11, 8);
+      await reach(tester, find.widgetWithText(OutlinedButton, 'Hasta'));
+      expect(reports.asked.last, (
+        block: ReportBlock.sales,
+        span: ReportSpan.range,
+        from: DateTime(2026, 11, 2),
+        to: DateTime(2026, 11, 8),
+      ));
+    });
+
+    testWidgets('sin movimiento no hay una pared de ceros', (tester) async {
+      await pumpSettings(tester);
+      reports.quiet = true;
+      await openLower(tester, 'Informes');
+      // Las principales siguen arriba; de lo demás, una línea.
+      expect(find.text('Facturación neta'), findsOneWidget);
+      expect(find.text('S/\u00a00.00'), findsOneWidget);
+      expect(find.text('Nada más que contar de este periodo.'), findsOneWidget);
+      expect(find.text('MÁS CIFRAS'), findsNothing);
+      expect(find.text('Descuentos'), findsNothing);
     });
 
     testWidgets('un informe se guarda en Excel fuera de la app', (

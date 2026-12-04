@@ -1,6 +1,7 @@
 import 'package:cupertino_ui/cupertino_ui.dart'
     show GlobalCupertinoLocalizations;
 import 'package:embed_shared/ui/app_theme.dart';
+import 'package:embed_shared/ui/widgets/tap_outside_unfocus.dart';
 import 'package:flutter_localizations/flutter_localizations.dart'
     show GlobalWidgetsLocalizations;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -34,6 +35,8 @@ class PanelApp extends ConsumerWidget {
       theme: buildAppTheme(),
       localizationsDelegates: panelLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
+      // Tocar fuera de un campo le quita el foco, también en una pantalla táctil.
+      builder: (context, child) => TapOutsideUnfocus(child: child!),
       home: switch (session) {
         SignedIn(:final user) => PanelShell(
           user: user,
