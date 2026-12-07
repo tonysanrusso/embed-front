@@ -22,7 +22,11 @@ class FakeIdentityProvider implements IdentityProvider {
 
 /// La sesión del panel, en memoria.
 class FakeSessionGateway implements SessionGateway {
-  PanelUser user = const PanelUser(fullName: 'Marta Salas', superadmin: true);
+  PanelUser user = const PanelUser(
+    id: 'marta',
+    fullName: 'Marta Salas',
+    superadmin: true,
+  );
 
   /// Por qué no se abre la sesión.
   AccessFailure? failure;

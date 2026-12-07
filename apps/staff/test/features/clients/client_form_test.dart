@@ -34,7 +34,9 @@ void main() {
       expect(draft.email, isNull);
       expect(draft.documentNumber, '70112233');
       expect(draft.internalNotes, isNull);
-      expect(draft.valid, isTrue);
+      expect(draft.nameMissing, isFalse);
+      expect(draft.phoneInvalid, isFalse);
+      expect(draft.emailInvalid, isFalse);
     });
 
     test('el tipo de documento no va sin su número', () {
@@ -60,8 +62,8 @@ void main() {
       expect(with_(phone: '944781206').phoneInvalid, isTrue);
       expect(with_(phone: '+51').phoneInvalid, isTrue);
       expect(with_(email: 'rocio@').emailInvalid, isTrue);
-      expect(with_(email: 'rocio@correo.pe').valid, isTrue);
-      expect(with_().valid, isTrue);
+      expect(with_(email: 'rocio@correo.pe').emailInvalid, isFalse);
+      expect(with_().emailInvalid, isFalse);
     });
   });
 

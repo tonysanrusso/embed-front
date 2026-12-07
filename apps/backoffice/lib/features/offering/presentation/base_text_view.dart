@@ -8,7 +8,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/ui/widgets/panel_card.dart';
-import '../../../core/ui/widgets/side_panel.dart';
+import '../../../core/ui/widgets/panel_text_field.dart';
 import '../../../l10n/app_localizations.dart';
 import '../application/base_texts_editor.dart';
 import '../domain/model/base_text.dart';
@@ -77,11 +77,21 @@ class _BaseTextViewState extends ConsumerState<BaseTextView> {
     super.dispose();
   }
 
+  /// Lo escrito la última vez que cambió: los campos avisan también al mover el cursor.
+  late var _written = (_name.text, _body.text);
+
   // Lo que se dijo de lo anterior ya no vale para lo que se está escribiendo.
-  void _typed() => setState(() {
-    _notice = null;
-    _leaving = false;
-  });
+  void _typed() {
+    final written = (_name.text, _body.text);
+    if (written == _written) {
+      return;
+    }
+    _written = written;
+    setState(() {
+      _notice = null;
+      _leaving = false;
+    });
+  }
 
   /// Lo que se está viendo, tal como se publicaría.
   TemplateContent get _content => TemplateContent(
@@ -106,6 +116,9 @@ class _BaseTextViewState extends ConsumerState<BaseTextView> {
     });
     try {
       await change();
+      if (!mounted) {
+        return;
+      }
       if (close) {
         widget.onClose();
         return;
@@ -250,7 +263,6 @@ class _BaseTextViewState extends ConsumerState<BaseTextView> {
                       PanelTextField(
                         controller: _name,
                         label: l10n.baseTextName,
-                        onChanged: (_) {},
                         maxLength: 120,
                       ),
                     ],
@@ -412,7 +424,6 @@ class _BaseTextViewState extends ConsumerState<BaseTextView> {
                       PanelTextField(
                         controller: _name,
                         label: l10n.baseTextName,
-                        onChanged: (_) {},
                         maxLength: 120,
                       ),
                       OfferedSwitch(

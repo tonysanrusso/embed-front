@@ -1,12 +1,15 @@
 import 'package:embed_shared/ui/app_colors.dart';
 import 'package:embed_shared/ui/widgets/notice_banner.dart';
 import 'package:embed_shared/ui/widgets/status_tag.dart';
+import 'package:embed_shared/validation/email.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/ui/widgets/leading_tag.dart';
+import '../../../../core/ui/widgets/load_error_row.dart';
 import '../../../../core/ui/widgets/panel_card.dart';
-import '../../../../core/ui/widgets/side_panel.dart';
+import '../../../../core/ui/widgets/panel_text_field.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../application/center_editor.dart';
 import '../../application/centers_ports.dart';
@@ -14,7 +17,6 @@ import '../../domain/model/center_administrator.dart';
 import '../../domain/model/center_data.dart';
 import '../../domain/model/center_detail.dart';
 import '../../domain/model/centers_failure.dart';
-import '../../domain/model/email.dart';
 import 'centers_failure_text.dart';
 
 /// Quién entra a administrar el centro: con qué correo y cuándo fue la última vez. A quien
@@ -203,15 +205,6 @@ class _CenterAccessCardState extends ConsumerState<CenterAccessCard> {
       ];
     }
 
-    // La etiqueta va a su ancho, no al de la tarjeta.
-    Widget tag(String label, StatusTone tone) => Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Align(
-        alignment: AlignmentDirectional.centerStart,
-        child: StatusTag(label, tone: tone),
-      ),
-    );
-
     Widget person(CenterAdministrator administrator) => DecoratedBox(
       key: ValueKey(administrator.employeeId),
       decoration: const BoxDecoration(
@@ -230,12 +223,15 @@ class _CenterAccessCardState extends ConsumerState<CenterAccessCard> {
             ),
             Text(administrator.loginEmail, style: text.bodyMedium),
             if (!administrator.active) ...[
-              tag(l10n.centerAccessDisabled, StatusTone.inactive),
+              LeadingTag(l10n.centerAccessDisabled, tone: StatusTone.inactive),
               Text(l10n.centerAccessInactive, style: text.bodySmall),
             ] else
               switch (administrator.lastLoginAt) {
                 // Que no haya entrado nunca es la pista de que la invitación no llegó.
-                null => tag(l10n.centerAccessNever, StatusTone.attention),
+                null => LeadingTag(
+                  l10n.centerAccessNever,
+                  tone: StatusTone.attention,
+                ),
                 final last => Text(
                   l10n.centerAccessLast(when.format(last)),
                   style: text.bodySmall,
@@ -245,7 +241,10 @@ class _CenterAccessCardState extends ConsumerState<CenterAccessCard> {
             if (administrator.active &&
                 administrator.invitationPending &&
                 administrator.lastLoginAt != null)
-              tag(l10n.centerAccessPendingEmail, StatusTone.attention),
+              LeadingTag(
+                l10n.centerAccessPendingEmail,
+                tone: StatusTone.attention,
+              ),
             if (_changing == administrator.employeeId)
               ...changeForm(administrator)
             else if (widget.superadmin && administrator.active) ...[
@@ -297,15 +296,10 @@ class _CenterAccessCardState extends ConsumerState<CenterAccessCard> {
             Text(l10n.centerAccessSuperadminOnly, style: muted),
           ],
         ] else if (administrators.hasError)
-          Row(
-            children: [
-              Expanded(child: Text(l10n.centerAccessLoadError, style: muted)),
-              TextButton(
-                onPressed: () =>
-                    ref.invalidate(centerAdministratorsProvider(center.id)),
-                child: Text(l10n.retry),
-              ),
-            ],
+          LoadErrorRow(
+            text: l10n.centerAccessLoadError,
+            onRetry: () =>
+                ref.invalidate(centerAdministratorsProvider(center.id)),
           )
         else
           const Padding(

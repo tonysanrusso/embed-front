@@ -340,7 +340,7 @@ packages:
     source: hosted
     version: "1.2.0"
   oidc:
-    dependency: "direct main"
+    dependency: transitive
     description:
       name: oidc
       sha256: "46c894bc64423c13769e2b0b01f3446d79f08385b9c43c8fd1a51fbf62abf10e"

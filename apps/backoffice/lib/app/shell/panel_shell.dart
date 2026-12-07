@@ -9,6 +9,7 @@ import '../../features/offering/presentation/base_texts_screen.dart';
 import '../../features/offering/presentation/center_types_screen.dart';
 import '../../features/offering/presentation/vocabulary_screen.dart';
 import '../../features/platform/presentation/app_versions_screen.dart';
+import '../../features/platform/presentation/panel_team_screen.dart';
 import '../../l10n/app_localizations.dart';
 
 /// Una sección del panel. Tras los centros van las de lo que la plataforma les ofrece.
@@ -19,6 +20,9 @@ enum PanelSection {
   baseCatalog,
   baseTexts,
   appVersion,
+
+  /// Quién entra al panel: solo la ve un superadmin.
+  panelTeam,
 }
 
 /// El marco del panel: a la izquierda, sus secciones y quién tiene la sesión; a la derecha,
@@ -63,26 +67,31 @@ class _PanelShellState extends State<PanelShell> {
                     ),
                   ),
                 ),
-                for (final section in PanelSection.values) ...[
-                  // La primera de las que dicen qué se ofrece a los centros lleva el rótulo.
-                  if (section == PanelSection.centerTypes)
-                    NavGroupLabel(l10n.navOffered, onDark: true),
-                  // Y la última, la de la propia app.
-                  if (section == PanelSection.appVersion)
-                    NavGroupLabel(l10n.navApp, onDark: true),
-                  _NavItem(
-                    label: switch (section) {
-                      PanelSection.centers => l10n.sectionCenters,
-                      PanelSection.centerTypes => l10n.sectionCenterTypes,
-                      PanelSection.vocabulary => l10n.sectionVocabulary,
-                      PanelSection.baseCatalog => l10n.sectionBaseCatalog,
-                      PanelSection.baseTexts => l10n.sectionBaseTexts,
-                      PanelSection.appVersion => l10n.sectionAppVersion,
-                    },
-                    selected: _section == section,
-                    onTap: () => setState(() => _section = section),
-                  ),
-                ],
+                for (final section in PanelSection.values)
+                  if (section != PanelSection.panelTeam ||
+                      widget.user.superadmin) ...[
+                    // La primera de las que dicen qué se ofrece a los centros lleva el rótulo.
+                    if (section == PanelSection.centerTypes)
+                      NavGroupLabel(l10n.navOffered, onDark: true),
+                    // Y la última, la de la propia app.
+                    if (section == PanelSection.appVersion)
+                      NavGroupLabel(l10n.navApp, onDark: true),
+                    if (section == PanelSection.panelTeam)
+                      NavGroupLabel(l10n.navPanel, onDark: true),
+                    _NavItem(
+                      label: switch (section) {
+                        PanelSection.centers => l10n.sectionCenters,
+                        PanelSection.centerTypes => l10n.sectionCenterTypes,
+                        PanelSection.vocabulary => l10n.sectionVocabulary,
+                        PanelSection.baseCatalog => l10n.sectionBaseCatalog,
+                        PanelSection.baseTexts => l10n.sectionBaseTexts,
+                        PanelSection.appVersion => l10n.sectionAppVersion,
+                        PanelSection.panelTeam => l10n.sectionPanelTeam,
+                      },
+                      selected: _section == section,
+                      onTap: () => setState(() => _section = section),
+                    ),
+                  ],
                 const Spacer(),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -134,6 +143,9 @@ class _PanelShellState extends State<PanelShell> {
               PanelSection.baseTexts => const BaseTextsScreen(),
               PanelSection.appVersion => AppVersionsScreen(
                 superadmin: widget.user.superadmin,
+              ),
+              PanelSection.panelTeam => PanelTeamScreen(
+                currentUserId: widget.user.id,
               ),
             },
           ),

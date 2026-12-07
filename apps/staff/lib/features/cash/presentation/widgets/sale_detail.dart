@@ -9,6 +9,10 @@ import '../../domain/model/product.dart';
 import '../../domain/model/sale.dart';
 import '../../../../core/ui/amount_text.dart';
 import '../../domain/model/sale_content.dart';
+import '../../domain/model/sale_extras.dart';
+
+import 'package:embed_shared/ui/widgets/option_button.dart';
+
 import 'sale_discount_card.dart';
 
 /// Lo que se cobra: sus líneas, por lo que valían, los productos que se pueden añadir y
@@ -18,7 +22,9 @@ class SaleDetail extends StatefulWidget {
     required this.sale,
     required this.refunded,
     required this.products,
+    required this.sellers,
     required this.onProduct,
+    required this.onSeller,
     required this.onServiceDiscount,
     super.key,
   });
@@ -31,9 +37,16 @@ class SaleDetail extends StatefulWidget {
   /// Los productos que el centro vende; vacío mientras no se saben.
   final List<Product> products;
 
+  /// Quiénes pueden haber vendido un producto; vacío mientras no se saben.
+  final List<Named> sellers;
+
   /// Deja esa cantidad de ese producto en la venta; cero lo quita. `null` mientras no se
   /// puede tocar, o si la venta ya está cobrada.
   final void Function(String productId, double quantity)? onProduct;
+
+  /// Apunta quién vendió ese producto, o nadie en concreto con `null`. `null` mientras no
+  /// se puede tocar, o si la venta ya está cobrada.
+  final void Function(String productId, String? professionalId)? onSeller;
 
   /// Pone ese descuento en ese servicio de la cita, o se lo quita con `null`. `null`
   /// mientras no se puede tocar, o si la venta no admite descuentos.
@@ -61,6 +74,9 @@ class _SaleDetailState extends State<SaleDetail> {
   /// El servicio de la cita al que se le está escribiendo un descuento.
   String? _discounting;
 
+  /// El producto del que se está eligiendo quién lo vendió.
+  String? _choosingSeller;
+
   /// Cuánto hay ya de ese producto en la venta.
   double _quantityOf(String productId) => widget.sale.lines
       .where((line) => line.productId == productId)
@@ -76,6 +92,8 @@ class _SaleDetailState extends State<SaleDetail> {
       _productSearch.text,
     );
     final onProduct = widget.onProduct;
+    final sellers = widget.sellers;
+    final onSeller = widget.onSeller;
     final onServiceDiscount = widget.onServiceDiscount;
     String money(double amount) => moneyText(amount, sale.currency);
     final discount = sale.discount;
@@ -125,6 +143,27 @@ class _SaleDetailState extends State<SaleDetail> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(line.description, style: text.titleMedium),
+                            // De un producto se dice quién lo vendió, y se puede cambiar
+                            // mientras la venta sigue abierta.
+                            if (line.productId case final productId?
+                                when sellers.isNotEmpty)
+                              _Seller(
+                                name: sellers
+                                    .where(
+                                      (seller) =>
+                                          seller.id == line.professionalId,
+                                    )
+                                    .firstOrNull
+                                    ?.name,
+                                onChange: sale.open && onSeller != null
+                                    ? () => setState(
+                                        () => _choosingSeller =
+                                            _choosingSeller == productId
+                                            ? null
+                                            : productId,
+                                      )
+                                    : null,
+                              ),
                             // Su descuento propio; el del total va abajo, con los totales.
                             if (line.ownDiscount > 0)
                               Text(
@@ -201,6 +240,38 @@ class _SaleDetailState extends State<SaleDetail> {
                       ),
                     ],
                   ),
+                  if (line.productId case final productId?
+                      when _choosingSeller == productId &&
+                          sale.open &&
+                          onSeller != null) ...[
+                    const SizedBox(height: 6),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        for (final seller in sellers)
+                          OptionButton(
+                            label: seller.name,
+                            selected: seller.id == line.professionalId,
+                            pill: true,
+                            onTap: () {
+                              onSeller(productId, seller.id);
+                              setState(() => _choosingSeller = null);
+                            },
+                          ),
+                        OptionButton(
+                          label: l10n.saleSellerNobody,
+                          selected: line.professionalId == null,
+                          pill: true,
+                          onTap: () {
+                            onSeller(productId, null);
+                            setState(() => _choosingSeller = null);
+                          },
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                  ],
                   if (line.appointmentLineId case final lineId?
                       when _discounting == lineId && sale.open) ...[
                     const SizedBox(height: 10),
@@ -349,6 +420,47 @@ class _SaleDetailState extends State<SaleDetail> {
             ),
           ),
       ],
+    );
+  }
+}
+
+/// Quién vendió un producto: su nombre, o que no se ha dicho. Si se puede cambiar, se
+/// toca; si no, solo se lee, y sin nombre no se dice nada.
+class _Seller extends StatelessWidget {
+  const _Seller({required this.name, required this.onChange});
+
+  final String? name;
+
+  /// Abre o cierra la elección; `null` si ya no se puede cambiar.
+  final VoidCallback? onChange;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final name = this.name;
+    final label = name == null ? l10n.saleSellerAsk : l10n.saleSoldBy(name);
+    final onChange = this.onChange;
+    if (onChange == null) {
+      return name == null
+          ? const SizedBox.shrink()
+          : Text(
+              label,
+              style: text.bodyMedium?.copyWith(color: AppColors.inkMuted),
+            );
+    }
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: TextButton(
+        onPressed: onChange,
+        style: TextButton.styleFrom(
+          padding: EdgeInsets.zero,
+          minimumSize: const Size(0, 40),
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          foregroundColor: name == null ? AppColors.accent : AppColors.inkSoft,
+        ),
+        child: Text(label),
+      ),
     );
   }
 }

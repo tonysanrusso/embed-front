@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/links/link_opener.dart';
+import '../../../core/printing/ticket_printing.dart';
 import '../domain/model/cash_failure.dart';
 import '../domain/model/cash_session.dart';
 import '../domain/model/deposit.dart';
@@ -10,6 +12,7 @@ import '../domain/model/sale_document.dart';
 import '../domain/model/sale_origin.dart';
 import '../domain/model/sale_refund.dart';
 import '../domain/model/ticket_delivery.dart';
+import '../domain/model/ticket_printer.dart';
 import 'cash_ports.dart';
 
 // No se descarta al dejar de mirarlo: tras cobrar todavía tiene que poner al día la caja.
@@ -74,13 +77,34 @@ class CashDesk {
   Future<void> useCredit(SaleOrigin origin, Sale sale, double amount) =>
       _update(origin, sale.id, sale.content.withCredit(amount));
 
-  /// Deja en la venta esa cantidad de ese producto; con cero, lo quita.
+  /// Deja en la venta esa cantidad de ese producto; con cero, lo quita. Uno nuevo nace
+  /// vendido por quien hizo los servicios de la cita, si fue una sola persona.
   Future<void> setProduct(
     SaleOrigin origin,
     Sale sale,
     String productId,
     double quantity,
-  ) => _update(origin, sale.id, sale.content.withProduct(productId, quantity));
+  ) => _update(
+    origin,
+    sale.id,
+    sale.content.withProduct(
+      productId,
+      quantity,
+      seller: sale.soleProfessionalId,
+    ),
+  );
+
+  /// Apunta quién vendió ese producto de la venta, o nadie en concreto con `null`.
+  Future<void> setSeller(
+    SaleOrigin origin,
+    Sale sale,
+    String productId,
+    String? professionalId,
+  ) => _update(
+    origin,
+    sale.id,
+    sale.content.withSeller(productId, professionalId),
+  );
 
   /// Añade a la venta de una cita un servicio que se hizo en la sesión sin estar
   /// reservado, y la vuelve a pedir para verla como queda.
@@ -171,24 +195,24 @@ class CashDesk {
         .sendTicket(saleId, email: written.isEmpty ? null : written);
   }
 
-  /// Anota la serie y el número de un comprobante emitido fuera; deja de estar pendiente.
-  Future<void> registerNumber(
-    String documentId, {
-    required String series,
-    required String number,
-  }) async {
-    try {
-      await _ref
-          .read(cashGatewayProvider)
-          .registerNumber(
-            documentId,
-            series: series.trim(),
-            number: number.trim(),
-          );
-    } finally {
-      // Haya salido o no, la lista se pone al día: puede haberlo anotado otra tablet.
-      _ref.invalidate(pendingDocumentsProvider);
-    }
+  /// Abre WhatsApp con el ticket de una venta cobrada, listo para enviar: al número escrito
+  /// o, si no se ha escrito ninguno, al de la ficha de la clienta. Dice si se ha abierto.
+  Future<bool> sendTicketByWhatsapp(String saleId, String phone) async {
+    final written = phone.trim();
+    final link = await _ref
+        .read(cashGatewayProvider)
+        .ticketWhatsapp(saleId, phone: written.isEmpty ? null : written);
+    return _ref.read(linkOpenerProvider)(link);
+  }
+
+  /// Imprime el ticket de una venta cobrada en la impresora de tickets del centro. Lanza
+  /// `CashFailure` si no se consigue el ticket, y `TicketNotPrinted` si no llega a la
+  /// impresora.
+  Future<void> printTicket(String saleId, TicketPrinter printer) async {
+    final ticket = await _ref
+        .read(cashGatewayProvider)
+        .ticket(saleId, roll: printer.roll);
+    await _ref.read(ticketPrintingProvider).print(ticket, host: printer.host);
   }
 
   /// Anula una venta cobrada, con su motivo. Lo cobrado vuelve con ese método o queda
@@ -262,7 +286,6 @@ class CashDesk {
   void _changed() {
     _ref.invalidate(cashSessionProvider);
     _ref.invalidate(pendingChargesProvider);
-    _ref.invalidate(pendingDocumentsProvider);
     _ref.invalidate(undecidedDepositsProvider);
   }
 }

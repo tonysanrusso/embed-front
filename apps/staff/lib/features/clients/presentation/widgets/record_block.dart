@@ -13,7 +13,6 @@ class RecordBlock<T> extends StatelessWidget {
     required this.value,
     required this.builder,
     this.trailing,
-    this.tinted = false,
     super.key,
   });
 
@@ -24,9 +23,6 @@ class RecordBlock<T> extends StatelessWidget {
   /// Lo que acompaña al título, a su derecha: un estado, una fecha.
   final Widget? trailing;
 
-  /// Va sobre el color de aviso, y no sobre blanco.
-  final bool tinted;
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -34,23 +30,16 @@ class RecordBlock<T> extends StatelessWidget {
     final trailing = this.trailing;
     return Container(
       padding: const EdgeInsets.fromLTRB(22, 18, 22, 18),
-      decoration: BoxDecoration(
-        color: tinted ? AppColors.warningSoft : AppColors.white,
-        borderRadius: const BorderRadius.all(Radius.circular(16)),
+      decoration: const BoxDecoration(
+        color: AppColors.white,
+        borderRadius: BorderRadius.all(Radius.circular(16)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Expanded(
-                child: Text(
-                  title,
-                  style: text.labelSmall?.copyWith(
-                    color: tinted ? AppColors.warning : null,
-                  ),
-                ),
-              ),
+              Expanded(child: Text(title, style: text.labelSmall)),
               ?trailing,
             ],
           ),

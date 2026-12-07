@@ -69,6 +69,9 @@ class _DocumentFormState extends ConsumerState<DocumentForm> {
 
   /// Se ha pedido descartarlo y falta confirmarlo.
   bool _discarding = false;
+
+  /// Se está preguntando si de verdad se tiran los cambios guardados sin publicar.
+  bool _discardingDraft = false;
   bool _busy = false;
   SettingsFailure? _failure;
   _Done? _done;
@@ -120,6 +123,32 @@ class _DocumentFormState extends ConsumerState<DocumentForm> {
     }
     if (mounted) {
       setState(() => _busy = false);
+    }
+  }
+
+  /// Tira los cambios guardados de un texto ya publicado y vuelve a enseñar lo que está
+  /// en uso.
+  Future<void> _discardDraft(CenterTemplate template) async {
+    setState(() {
+      _busy = true;
+      _failure = null;
+    });
+    try {
+      await ref.read(documentsEditorProvider).discardDraft(template);
+      await ref.read(centerTemplatesProvider.future);
+      final inUse = template.current;
+      if (mounted && inUse != null) {
+        _show(inUse.content);
+      }
+    } on SettingsFailure catch (failure) {
+      _failure = failure;
+    }
+    if (mounted) {
+      setState(() {
+        _busy = false;
+        _discardingDraft = false;
+        _done = null;
+      });
     }
   }
 
@@ -338,6 +367,58 @@ class _DocumentFormState extends ConsumerState<DocumentForm> {
                   ),
                 ],
               ),
+              // Cambios guardados que aún no ve nadie: si al final no se quieren, se tiran
+              // y sigue en uso lo que estaba.
+              if (template != null &&
+                  current != null &&
+                  template.pendingChanges) ...[
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        _discardingDraft
+                            ? l10n.documentDiscardDraftAsk
+                            : l10n.documentDiscardDraftHint,
+                        style: _discardingDraft
+                            ? text.bodyMedium?.copyWith(color: AppColors.danger)
+                            : muted,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    if (_discardingDraft) ...[
+                      TextButton(
+                        onPressed: waiting
+                            ? null
+                            : () => setState(() => _discardingDraft = false),
+                        child: Text(l10n.cancel),
+                      ),
+                      const SizedBox(width: 4),
+                      FilledButton(
+                        style: FilledButton.styleFrom(
+                          backgroundColor: AppColors.danger,
+                        ),
+                        onPressed: waiting
+                            ? null
+                            : () => _discardDraft(template),
+                        child: Text(l10n.documentDiscardConfirm),
+                      ),
+                    ] else
+                      TextButton(
+                        style: TextButton.styleFrom(
+                          foregroundColor: AppColors.danger,
+                        ),
+                        onPressed: waiting
+                            ? null
+                            : () => setState(() {
+                                _discardingDraft = true;
+                                _failure = null;
+                              }),
+                        child: Text(l10n.documentDiscardDraft),
+                      ),
+                  ],
+                ),
+              ],
               if (template != null) ...[
                 const SizedBox(height: 14),
                 const Divider(height: 1, color: AppColors.line),

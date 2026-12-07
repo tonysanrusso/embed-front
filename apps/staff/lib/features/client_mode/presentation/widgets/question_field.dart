@@ -13,7 +13,7 @@ class QuestionField extends StatelessWidget {
     required this.question,
     required this.answer,
     required this.onChanged,
-    this.enabled = true,
+    required this.enabled,
     super.key,
   });
 

@@ -25,7 +25,6 @@ class ClientModeFlow extends ConsumerWidget {
     required this.clientId,
     required this.centerName,
     required this.onReturn,
-    required this.onAbort,
     super.key,
   });
 
@@ -33,12 +32,9 @@ class ClientModeFlow extends ConsumerWidget {
   final String clientId;
   final String centerName;
 
-  /// La tablet vuelve al personal después de haber estado en manos de la clienta: hay que
-  /// bloquearla.
+  /// Se sale del modo clienta: hay que bloquear la tablet. También si no se ha podido
+  /// preparar, porque la tablet ha podido cambiar de manos mientras cargaba.
   final VoidCallback onReturn;
-
-  /// No se ha llegado a entregar la tablet: se vuelve a la agenda sin más.
-  final VoidCallback onAbort;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -60,7 +56,7 @@ class ClientModeFlow extends ConsumerWidget {
                   ? l10n.errorUnreachable
                   : l10n.clientLoadError,
               onRetry: controller.retry,
-              onAbort: onAbort,
+              onLeave: onReturn,
             );
     }
     final step = state.step;
@@ -156,18 +152,18 @@ class ClientModeFlow extends ConsumerWidget {
   };
 }
 
-/// No se ha podido preparar la tablet para la clienta. Lo ve el personal, que aún la tiene
-/// en la mano: puede reintentar o volver a la agenda sin más.
+/// No se ha podido preparar la tablet para la clienta. Se puede reintentar o volver a la
+/// agenda, que pide el PIN: quien lo lee puede ser ya la clienta.
 class _LoadFailure extends StatelessWidget {
   const _LoadFailure({
     required this.message,
     required this.onRetry,
-    required this.onAbort,
+    required this.onLeave,
   });
 
   final String message;
   final VoidCallback onRetry;
-  final VoidCallback onAbort;
+  final VoidCallback onLeave;
 
   @override
   Widget build(BuildContext context) {
@@ -190,7 +186,7 @@ class _LoadFailure extends StatelessWidget {
               FilledButton(onPressed: onRetry, child: Text(l10n.retry)),
               const SizedBox(height: 12),
               OutlinedButton(
-                onPressed: onAbort,
+                onPressed: onLeave,
                 child: Text(l10n.clientBackToAgenda),
               ),
             ],

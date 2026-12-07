@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:embed_staff/core/files/file_picker.dart';
 import 'package:embed_staff/core/files/file_saver.dart';
 import 'package:embed_staff/core/files/image_picker.dart';
+import 'package:embed_staff/core/printing/ticket_printing.dart';
 import 'package:embed_staff/features/settings/application/settings_ports.dart';
 import 'package:embed_staff/features/settings/domain/model/screen_lock.dart';
 import 'package:embed_staff/features/settings/domain/model/accepted_method.dart';
@@ -25,6 +26,8 @@ import 'package:embed_staff/core/ui/pickers/time_picker.dart';
 import 'package:embed_shared/ui/widgets/option_button.dart';
 import 'package:embed_staff/features/settings/domain/model/distinct_day.dart';
 import 'package:embed_staff/features/settings/domain/model/report.dart';
+import 'package:embed_staff/features/settings/presentation/widgets/own_schedule.dart';
+import 'package:embed_staff/features/settings/presentation/widgets/team_roster.dart';
 import 'package:embed_staff/features/settings/presentation/widgets/team_services_form.dart';
 import 'package:embed_staff/features/settings/presentation/widgets/setup_pane.dart';
 import 'package:embed_staff/features/settings/presentation/widgets/schedule_text.dart';
@@ -34,6 +37,7 @@ import 'package:embed_staff/features/settings/domain/model/skip_reasons.dart';
 import 'package:embed_staff/features/settings/domain/model/staff_exception.dart';
 import 'package:embed_staff/features/settings/domain/model/staff_schedule.dart';
 import 'package:embed_staff/features/settings/domain/model/team_member.dart';
+import 'package:embed_staff/features/settings/domain/model/ticket_printer_setup.dart';
 import 'package:embed_staff/features/settings/domain/model/week_hours.dart';
 import 'package:embed_staff/features/settings/presentation/settings_screen.dart';
 import 'package:embed_staff/features/settings/presentation/widgets/data_exports_pane.dart';
@@ -45,6 +49,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:embed_shared/api/no_retry.dart';
 
 import '../../support/app_harness.dart';
+import '../../support/fake_ticket_printing.dart';
 import 'support/settings_fakes.dart';
 
 /// El interruptor de «Atiende», en la ficha de alguien del equipo.
@@ -295,12 +300,90 @@ void main() {
     });
 
     test('el único método que queda no se puede apagar', () {
-      const cash = AcceptedMethod(id: 'a', name: 'Efectivo', enabled: true);
-      const yape = AcceptedMethod(id: 'b', name: 'Yape', enabled: true);
-      const plin = AcceptedMethod(id: 'c', name: 'Plin', enabled: false);
+      const cash = AcceptedMethod(
+        id: 'a',
+        name: 'Efectivo',
+        enabled: true,
+        cash: true,
+      );
+      const yape = AcceptedMethod(
+        id: 'b',
+        name: 'Yape',
+        enabled: true,
+        cash: false,
+      );
+      const plin = AcceptedMethod(
+        id: 'c',
+        name: 'Plin',
+        enabled: false,
+        cash: false,
+      );
       expect([cash, plin].isLastEnabled(cash), isTrue);
       expect([cash, plin].isLastEnabled(plin), isFalse);
       expect([cash, yape, plin].isLastEnabled(cash), isFalse);
+    });
+
+    test(
+      'la comisión de un cobro: su porcentaje y su fijo, nunca más que él',
+      () {
+        const fee = MethodFee(percent: 3.99, fixed: 0.3);
+        expect(fee.of(100), closeTo(4.29, 0.0001));
+        // 3,99 % de 59 son 2,3541: 2,35.
+        expect(fee.of(59), closeTo(2.65, 0.0001));
+        expect(fee.of(0.2), 0.2);
+        expect(MethodFee.none.of(100), 0);
+        expect(MethodFee.none.isNone, isTrue);
+      },
+    );
+  });
+
+  group('la impresora de tickets', () {
+    test('su dirección es una IP o un nombre, sin puerto ni nada más', () {
+      expect(TicketPrinterSetup.isHost('192.168.1.50'), isTrue);
+      expect(TicketPrinterSetup.isHost('impresora-caja.local'), isTrue);
+      expect(TicketPrinterSetup.isHost('192.168.1.50:9100'), isFalse);
+      expect(TicketPrinterSetup.isHost('http://192.168.1.50'), isFalse);
+      expect(TicketPrinterSetup.isHost('192.168.1.50 '), isFalse);
+      expect(TicketPrinterSetup.isHost('-caja'), isFalse);
+      expect(TicketPrinterSetup.isHost(''), isFalse);
+      expect(TicketPrinterSetup.isHost('a' * 253), isTrue);
+      expect(TicketPrinterSetup.isHost('a' * 254), isFalse);
+    });
+
+    test('dos son la misma si coinciden en todo', () {
+      const printer = TicketPrinterSetup(
+        roll: PrinterRoll.mm80,
+        host: '192.168.1.50',
+        printOnCharge: false,
+      );
+      expect(
+        printer,
+        const TicketPrinterSetup(
+          roll: PrinterRoll.mm80,
+          host: '192.168.1.50',
+          printOnCharge: false,
+        ),
+      );
+      expect(
+        printer,
+        isNot(
+          const TicketPrinterSetup(
+            roll: PrinterRoll.mm58,
+            host: '192.168.1.50',
+            printOnCharge: false,
+          ),
+        ),
+      );
+      expect(
+        printer,
+        isNot(
+          const TicketPrinterSetup(
+            roll: PrinterRoll.mm80,
+            host: null,
+            printOnCharge: false,
+          ),
+        ),
+      );
     });
   });
 
@@ -353,22 +436,29 @@ void main() {
     /// Las veces que, desde otra sección, se ha pedido ver la copia de los datos.
     final dataExportsVisits = ValueNotifier(0);
     final setupVisits = ValueNotifier(0);
+    final accountVisits = ValueNotifier(0);
     var teamChanged = 0;
     var catalogChanged = 0;
+
+    /// Con qué imprime el dispositivo: como una tablet, o como un ordenador.
+    late FakeTicketPrinting printing;
 
     Future<void> pumpSettings(
       WidgetTester tester, {
       bool admin = true,
       bool clinicalRecord = true,
       bool clinicalPhotos = true,
+      bool computer = false,
+      List<TaxOption> taxes = const [],
     }) async {
       useTabletScreen(tester);
       gateway = FakeCashSettingsGateway();
+      printing = FakeTicketPrinting(needsHost: !computer);
       business = FakeBusinessGateway();
       schedule = FakeScheduleGateway();
       team = FakeTeamGateway();
       staff = FakeStaffScheduleGateway();
-      catalog = FakeCatalogGateway();
+      catalog = FakeCatalogGateway()..taxes = taxes;
       resources = FakeResourcesGateway();
       documents = FakeDocumentsGateway();
       notes = FakeSessionNotesGateway();
@@ -403,6 +493,7 @@ void main() {
           retry: noRetry,
           overrides: [
             cashSettingsGatewayProvider.overrideWithValue(gateway),
+            ticketPrintingProvider.overrideWithValue(printing),
             businessGatewayProvider.overrideWithValue(business),
             scheduleGatewayProvider.overrideWithValue(schedule),
             teamGatewayProvider.overrideWithValue(team),
@@ -466,10 +557,15 @@ void main() {
           child: inApp(
             Material(
               child: ListenableBuilder(
-                listenable: Listenable.merge([dataExportsVisits, setupVisits]),
+                listenable: Listenable.merge([
+                  dataExportsVisits,
+                  setupVisits,
+                  accountVisits,
+                ]),
                 builder: (context, _) => SettingsScreen(
                   dataExportsVisits: dataExportsVisits.value,
                   setupVisits: setupVisits.value,
+                  accountVisits: accountVisits.value,
                   admin: admin,
                   account: const Text('Lo de mi cuenta'),
                   onBusinessChanged: () => businessChanged++,
@@ -491,8 +587,15 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    Future<void> openCash(WidgetTester tester) async {
-      await pumpSettings(tester);
+    /// Abre «Caja y métodos de pago». Con [printer], el centro ya tiene esa impresora de
+    /// tickets.
+    Future<void> openCash(
+      WidgetTester tester, {
+      bool computer = false,
+      TicketPrinterSetup? printer,
+    }) async {
+      await pumpSettings(tester, computer: computer);
+      gateway.printerNow = printer;
       await tester.tap(find.text('Caja y métodos de pago'));
       await tester.pumpAndSettle();
     }
@@ -1153,6 +1256,119 @@ void main() {
       expect(methodsChanged, 0);
     });
 
+    testWidgets('cada método dice su comisión, menos el efectivo, y se cambia '
+        'ahí mismo', (tester) async {
+      await pumpSettings(tester);
+      gateway.fees['plin'] = const MethodFee(percent: 2.5);
+      await tester.tap(find.text('Caja y métodos de pago'));
+      await tester.pumpAndSettle();
+
+      // El efectivo ni la tiene ni la ofrece.
+      expect(find.text('Sin comisión'), findsOneWidget);
+      expect(find.text('Comisión 2,5 %'), findsOneWidget);
+      expect(find.text('Cambiar'), findsNWidgets(2));
+
+      // La de Yape, que no tiene: se abren sus dos campos, vacíos.
+      await tester.tap(find.text('Cambiar').first);
+      await tester.pumpAndSettle();
+      expect(find.text('Cambiar'), findsOneWidget);
+      final feeSave = find.widgetWithText(FilledButton, 'Guardar').first;
+      bool canSaveFee() =>
+          tester.widget<FilledButton>(feeSave).onPressed != null;
+      expect(canSaveFee(), isFalse);
+      expect(
+        find.text('Sin comisión: te llega todo lo que cobras.'),
+        findsOneWidget,
+      );
+
+      // El ejemplo se calcula mientras se escribe.
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Porcentaje'),
+        '3.99',
+      );
+      await tester.pump();
+      expect(
+        find.text('De un cobro de S/ 100.00 te llegan S/ 96.01.'),
+        findsOneWidget,
+      );
+      expect(canSaveFee(), isTrue);
+
+      // Fuera de rango no se guarda, y lo dice.
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Porcentaje'),
+        '31',
+      );
+      await tester.pump();
+      expect(find.text('De 0 a 30'), findsOneWidget);
+      expect(canSaveFee(), isFalse);
+
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Porcentaje'),
+        '3,99',
+      );
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Fijo por cobro (opcional)'),
+        '0.30',
+      );
+      await tester.pump();
+      expect(
+        find.text('De un cobro de S/ 100.00 te llegan S/ 95.71.'),
+        findsOneWidget,
+      );
+      await tester.tap(feeSave);
+      await tester.pumpAndSettle();
+
+      expect(gateway.fees['yape'], const MethodFee(percent: 3.99, fixed: 0.3));
+      expect(find.text('Comisión 3,99 % + S/ 0.30 por cobro'), findsOneWidget);
+      // Guardada, los campos se cierran.
+      expect(find.widgetWithText(TextField, 'Porcentaje'), findsNothing);
+      expect(find.text('Cambiar'), findsNWidgets(2));
+
+      // «Cancelar» no cambia nada; y se quita dejando los campos vacíos.
+      await tester.tap(find.text('Cambiar').last);
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<TextField>(find.widgetWithText(TextField, 'Porcentaje'))
+            .controller!
+            .text,
+        '2,5',
+      );
+      await tester.tap(find.text('Cancelar'));
+      await tester.pumpAndSettle();
+      expect(gateway.fees['plin'], const MethodFee(percent: 2.5));
+      await tester.tap(find.text('Cambiar').last);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.widgetWithText(TextField, 'Porcentaje'), '');
+      await tester.pump();
+      await tester.tap(feeSave);
+      await tester.pumpAndSettle();
+      expect(gateway.fees['plin'], MethodFee.none);
+      expect(find.text('Sin comisión'), findsOneWidget);
+    });
+
+    testWidgets('si la comisión no se guarda, lo dice y los campos siguen '
+        'abiertos', (tester) async {
+      await openCash(tester);
+      await tester.tap(find.text('Cambiar').first);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.widgetWithText(TextField, 'Porcentaje'), '4');
+      await tester.pump();
+      gateway.failure = const SettingsFailure(
+        SettingsFailureReason.unreachable,
+      );
+
+      await tester.tap(find.widgetWithText(FilledButton, 'Guardar').first);
+      await tester.pumpAndSettle();
+
+      expect(
+        find.textContaining('No hay conexión con el servidor'),
+        findsOneWidget,
+      );
+      expect(find.widgetWithText(TextField, 'Porcentaje'), findsOneWidget);
+      expect(gateway.fees, isEmpty);
+    });
+
     testWidgets('las reglas se guardan con su botón, cuando algo cambia', (
       tester,
     ) async {
@@ -1171,8 +1387,9 @@ void main() {
       await tester.enterText(find.widgetWithText(TextField, 'Meses'), '12');
       await tester.pump();
 
-      await tester.ensureVisible(find.widgetWithText(FilledButton, 'Guardar'));
-      await tester.tap(find.widgetWithText(FilledButton, 'Guardar'));
+      // El primer «Guardar» del apartado es el de las reglas; el otro, el de la impresora.
+      await tester.ensureVisible(saveButton);
+      await tester.tap(saveButton);
       await tester.pumpAndSettle();
 
       expect(
@@ -1210,8 +1427,8 @@ void main() {
         SettingsFailureReason.centerSuspended,
       );
 
-      await tester.ensureVisible(find.widgetWithText(FilledButton, 'Guardar'));
-      await tester.tap(find.widgetWithText(FilledButton, 'Guardar'));
+      await tester.ensureVisible(saveButton);
+      await tester.tap(saveButton);
       await tester.pumpAndSettle();
 
       expect(
@@ -1237,11 +1454,172 @@ void main() {
       expect(find.widgetWithText(TextField, 'Hasta'), findsOneWidget);
     });
 
+    // El «Guardar» de la impresora de tickets, que va debajo del de las reglas.
+    final savePrinter = find.widgetWithText(FilledButton, 'Guardar').last;
+    final printSample = find.widgetWithText(
+      OutlinedButton,
+      'Imprimir una prueba',
+    );
+
+    bool canSavePrinter(WidgetTester tester) =>
+        tester.widget<FilledButton>(savePrinter).onPressed != null;
+
+    bool canPrintSample(WidgetTester tester) =>
+        tester.widget<OutlinedButton>(printSample).onPressed != null;
+
+    testWidgets(
+      'la impresora de tickets se pone con su rollo y su dirección, y se prueba antes de guardar',
+      (tester) async {
+        await openCash(tester);
+        // El centro nace sin impresora: no hay nada más que decir de ella.
+        expect(find.text('IMPRESORA DE TICKETS'), findsOneWidget);
+        expect(find.widgetWithText(TextField, 'Dirección IP'), findsNothing);
+        expect(printSample, findsNothing);
+        expect(canSavePrinter(tester), isFalse);
+
+        await reach(tester, find.text('Rollo de 80 mm'));
+        expect(canSavePrinter(tester), isTrue);
+        // Sin su dirección, una tablet no llega a ella: no hay prueba que hacer.
+        expect(canPrintSample(tester), isFalse);
+
+        // Solo la dirección: con el puerto, o con otra cosa, no vale.
+        final host = find.widgetWithText(TextField, 'Dirección IP');
+        await tester.enterText(host, '192.168.1.50:9100');
+        await tester.pump();
+        expect(find.text('Ejemplo: 192.168.1.50'), findsOneWidget);
+        expect(canSavePrinter(tester), isFalse);
+        expect(canPrintSample(tester), isFalse);
+
+        await tester.enterText(host, ' 192.168.1.50 ');
+        await tester.pump();
+        expect(find.text('Ejemplo: 192.168.1.50'), findsNothing);
+        await reach(tester, switchFinder('Imprimir al cobrar'));
+
+        // La prueba sale con lo escrito, sin haberlo guardado.
+        await reach(tester, printSample);
+        expect(gateway.samplesAsked, [PrinterRoll.mm80]);
+        expect(printing.printed.single, (bytes: 5, host: '192.168.1.50'));
+        expect(gateway.printerSaves, 0);
+
+        await reach(tester, savePrinter);
+        expect(
+          gateway.printerNow,
+          const TicketPrinterSetup(
+            roll: PrinterRoll.mm80,
+            host: '192.168.1.50',
+            printOnCharge: true,
+          ),
+        );
+        expect(find.text('Guardado'), findsOneWidget);
+        expect(canSavePrinter(tester), isFalse);
+      },
+    );
+
+    testWidgets('si la prueba no sale, lo dice', (tester) async {
+      await openCash(
+        tester,
+        printer: const TicketPrinterSetup(
+          roll: PrinterRoll.mm58,
+          host: '192.168.1.50',
+          printOnCharge: false,
+        ),
+      );
+      // Llega como está guardada: nada que guardar.
+      expect(find.text('192.168.1.50'), findsOneWidget);
+      expect(canSavePrinter(tester), isFalse);
+
+      printing.off = true;
+      await reach(tester, printSample);
+      expect(gateway.samplesAsked, [PrinterRoll.mm58]);
+      expect(
+        find.text(
+          'La prueba no ha salido. Comprueba que la impresora está encendida '
+          'y conectada, y que esa es su dirección.',
+        ),
+        findsOneWidget,
+      );
+
+      // Al cambiar algo, el aviso se va; y si lo que falla es el servidor, se dice eso.
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Dirección IP'),
+        '192.168.1.51',
+      );
+      await tester.pump();
+      expect(find.textContaining('La prueba no ha salido'), findsNothing);
+      gateway.failure = const SettingsFailure(
+        SettingsFailureReason.unreachable,
+      );
+      await reach(tester, printSample);
+      expect(
+        find.textContaining('No hay conexión con el servidor'),
+        findsOneWidget,
+      );
+      expect(printing.printed, isEmpty);
+    });
+
+    testWidgets('la impresora de tickets se quita', (tester) async {
+      await openCash(
+        tester,
+        printer: const TicketPrinterSetup(
+          roll: PrinterRoll.mm80,
+          host: '192.168.1.50',
+          printOnCharge: true,
+        ),
+      );
+
+      await reach(tester, find.text('Sin impresora'));
+      expect(find.widgetWithText(TextField, 'Dirección IP'), findsNothing);
+      expect(printSample, findsNothing);
+      await reach(tester, savePrinter);
+
+      expect(gateway.printerSaves, 1);
+      expect(gateway.printerNow, isNull);
+      expect(canSavePrinter(tester), isFalse);
+    });
+
+    testWidgets(
+      'desde un ordenador se prueba sin dirección: imprime con la que tiene instalada',
+      (tester) async {
+        await openCash(
+          tester,
+          computer: true,
+          printer: const TicketPrinterSetup(
+            roll: PrinterRoll.mm58,
+            host: null,
+            printOnCharge: false,
+          ),
+        );
+
+        await reach(tester, printSample);
+
+        expect(gateway.samplesAsked, [PrinterRoll.mm58]);
+        expect(printing.printed.single, (bytes: 5, host: null));
+      },
+    );
+
+    testWidgets('si guardar la impresora no sale, lo dice', (tester) async {
+      await openCash(tester);
+      await reach(tester, find.text('Rollo de 58 mm'));
+      gateway.failure = const SettingsFailure(
+        SettingsFailureReason.centerSuspended,
+      );
+
+      await reach(tester, savePrinter);
+
+      expect(
+        find.text('El centro está suspendido: no se pueden hacer cambios.'),
+        findsOneWidget,
+      );
+      expect(gateway.printerNow, isNull);
+      expect(canSavePrinter(tester), isTrue);
+    });
+
     testWidgets(
       'el equipo sale con lo que hace cada cual y quién no tiene PIN',
       (tester) async {
         await openTeam(tester);
-        expect(find.text('Camila Torres'), findsOneWidget);
+        // En la lista y, debajo, en el cuadrante.
+        expect(find.text('Camila Torres'), findsNWidgets(2));
         expect(find.text('Atiende (Senior)'), findsOneWidget);
         expect(find.text('Recepción y caja'), findsOneWidget);
         expect(find.text('Atiende · Administra'), findsOneWidget);
@@ -1296,6 +1674,7 @@ void main() {
             levelId: 'l1',
             clinicalPermission: true,
             schedulingPermission: false,
+            chargingPermission: false,
             active: true,
           ),
         );
@@ -1382,21 +1761,32 @@ void main() {
       'un centro sin ficha clínica pregunta quién ve lo firmado, no por la colegiatura',
       (tester) async {
         await openTeam(tester, clinicalRecord: false);
-        await reach(tester, find.text('Camila Torres'));
+        await reach(tester, find.text('Camila Torres').first);
 
         expect(find.text('Como profesional'), findsOneWidget);
         expect(find.text('Ve la ficha clínica'), findsNothing);
         // Los consentimientos no son de la ficha: alguien tiene que poder verlos.
         expect(find.text('Ve los documentos firmados'), findsOneWidget);
         expect(find.text('Número de colegiatura (opcional)'), findsNothing);
-        // Solo atiende: se le puede dejar reservar y mover citas.
+        // Solo atiende: se le puede dejar reservar y mover citas, y cobrar las suyas. Son
+        // los dos últimos interruptores, en ese orden.
+        expect(find.text('Puede reservar y mover citas'), findsOneWidget);
+        expect(find.text('Puede cobrar sus citas'), findsOneWidget);
+        final switches = tester.widgetList(find.byType(Switch)).length;
+        await reach(tester, find.byType(Switch).at(switches - 2));
         await reach(tester, find.byType(Switch).last);
         await save(tester);
         expect(team.named('Camila Torres').data.schedulingPermission, isTrue);
+        expect(team.named('Camila Torres').data.chargingPermission, isTrue);
 
-        // A quien ya lleva la recepción no hay que dárselo aparte.
+        // A quien ya lleva la recepción no hay que dárselos aparte, ni se le guardan: no
+        // vuelven solos el día que deje de llevarla.
         await reach(tester, find.text('Recepción y caja'));
         expect(find.text('Puede reservar y mover citas'), findsNothing);
+        expect(find.text('Puede cobrar sus citas'), findsNothing);
+        await save(tester);
+        expect(team.named('Camila Torres').data.schedulingPermission, isFalse);
+        expect(team.named('Camila Torres').data.chargingPermission, isFalse);
       },
     );
 
@@ -1404,7 +1794,7 @@ void main() {
       'que alguien ya no trabaja aquí se confirma, y si le quedan citas se dice',
       (tester) async {
         await openTeam(tester);
-        await reach(tester, find.text('Camila Torres'));
+        await reach(tester, find.text('Camila Torres').first);
         final leave = find.widgetWithText(TextButton, 'Ya no trabaja aquí');
 
         await reach(tester, leave);
@@ -1432,6 +1822,107 @@ void main() {
         expect(teamChanged, 2);
       },
     );
+
+    testWidgets(
+      'las citas de quien se va se pasan de una vez a otra persona que atiende',
+      (tester) async {
+        await openTeam(tester);
+        team.upcoming['e1'] = 3;
+        team.handoverLeft = 1;
+        await reach(tester, find.text('Camila Torres').first);
+        // No se habla de sus citas hasta que se dice que se va.
+        expect(find.text('Tiene 3 citas por venir.'), findsNothing);
+        await reach(
+          tester,
+          find.widgetWithText(TextButton, 'Ya no trabaja aquí'),
+        );
+        expect(find.text('Tiene 3 citas por venir.'), findsOneWidget);
+        // Se le pueden pasar a quien atiende y sigue en el equipo: ni a recepción ni a
+        // quien ya se fue.
+        expect(find.widgetWithText(OptionButton, 'Rosa Mendoza'), findsNothing);
+        expect(find.widgetWithText(OptionButton, 'Zoe Antigua'), findsNothing);
+        final pass = find.widgetWithText(OutlinedButton, 'Pasar las citas');
+        expect(tester.widget<OutlinedButton>(pass).onPressed, isNull);
+
+        await reach(
+          tester,
+          find.widgetWithText(OptionButton, 'Valeria Quispe'),
+        );
+        await reach(tester, pass);
+        expect(team.handovers, [('e1', 'e3')]);
+        expect(find.text('2 citas pasadas a Valeria Quispe.'), findsOneWidget);
+        // La que no ha cabido se dice, con su motivo, y sigue contando.
+        expect(
+          find.text(
+            'Esta no ha cabido y sigue como estaba. Muévela desde la agenda:',
+          ),
+          findsOneWidget,
+        );
+        expect(find.text('El hueco ya está ocupado'), findsOneWidget);
+        expect(find.text('Tiene 1 cita por venir.'), findsOneWidget);
+      },
+    );
+
+    testWidgets('quien no tiene citas por venir se va sin más preguntas', (
+      tester,
+    ) async {
+      await openTeam(tester);
+      await reach(tester, find.text('Camila Torres').first);
+      await reach(
+        tester,
+        find.widgetWithText(TextButton, 'Ya no trabaja aquí'),
+      );
+      expect(find.text('Pasar las citas'), findsNothing);
+      expect(find.text('Sí, ya no trabaja aquí'), findsOneWidget);
+    });
+
+    testWidgets('desde otra sección se llega a lo de la propia cuenta', (
+      tester,
+    ) async {
+      await openTeam(tester);
+      expect(find.text('Lo de mi cuenta'), findsNothing);
+      accountVisits.value++;
+      await tester.pumpAndSettle();
+      expect(find.text('Lo de mi cuenta'), findsOneWidget);
+    });
+
+    testWidgets('el cuadrante dice qué horario hace cada cual cada día', (
+      tester,
+    ) async {
+      await openTeam(tester);
+      expect(staff.rosterWeeks, [0]);
+      expect(find.text('CUADRANTE'), findsOneWidget);
+      // La semana del lunes 16 al domingo 22 de noviembre.
+      expect(find.text('lun 16'), findsOneWidget);
+      expect(find.text('dom 22'), findsOneWidget);
+      // Camila trabaja partido cuatro días, y el miércoles está de vacaciones.
+      expect(find.text('09:00–14:00\n16:00–20:00'), findsNWidgets(4));
+      expect(find.text('Vacaciones'), findsOneWidget);
+      // Salen quienes atienden y siguen en el equipo: Rosa, de recepción y sin horario,
+      // no; Zoe, que ya no trabaja aquí, tampoco.
+      final roster = find.byType(TeamRoster);
+      Finder inRoster(String name) =>
+          find.descendant(of: roster, matching: find.text(name));
+      expect(inRoster('Camila Torres'), findsOneWidget);
+      expect(inRoster('Valeria Quispe'), findsOneWidget);
+      expect(inRoster('Rosa Mendoza'), findsNothing);
+      expect(inRoster('Zoe Antigua'), findsNothing);
+      // Esta semana es la de partida: no hay a dónde volver.
+      final thisWeek = find.widgetWithText(TextButton, 'Esta semana');
+      expect(tester.widget<TextButton>(thisWeek).onPressed, isNull);
+
+      // La semana que viene, y vuelta a esta.
+      await reach(tester, find.byTooltip('Semana siguiente'));
+      expect(staff.rosterWeeks.last, 1);
+      expect(find.text('lun 23'), findsOneWidget);
+      expect(find.text('Vacaciones'), findsNothing);
+      await reach(tester, thisWeek);
+      expect(find.text('lun 16'), findsOneWidget);
+
+      // Tocar a alguien abre su ficha, que es donde se cambia su horario.
+      await reach(tester, inRoster('Camila Torres'));
+      expect(find.text('SU HORARIO'), findsOneWidget);
+    });
 
     testWidgets('los niveles se ordenan con sus flechas', (tester) async {
       await openTeam(tester);
@@ -1583,7 +2074,7 @@ void main() {
           find.text('Sin nadie marcado, este servicio no se puede reservar.'),
           findsOneWidget,
         );
-        await reach(tester, find.text('Camila Torres'));
+        await reach(tester, find.text('Camila Torres').first);
         expect(
           find.text('Sin nadie marcado, este servicio no se puede reservar.'),
           findsNothing,
@@ -1731,6 +2222,58 @@ void main() {
       await reach(tester, find.text('Quitar').last);
       expect(variants().map((variant) => variant.name), ['Axilas', 'Piernas']);
       expect(catalogChanged, 3);
+    });
+
+    testWidgets('una variante lleva su precio por nivel y sus fases propias', (
+      tester,
+    ) async {
+      await openCatalog(tester);
+      await reach(tester, find.text('Depilación láser'));
+      await reach(tester, find.text('Variantes'));
+      List<ServiceVariant> variants() => catalog.sheetOf('s2').variants;
+      final saveVariant = find.widgetWithText(FilledButton, 'Guardar').at(1);
+
+      await reach(tester, find.text('Cambiar').first);
+      // El centro tiene niveles: esta variante puede costar distinto según quién la haga.
+      await tester.enterText(find.widgetWithText(TextField, 'Senior'), '120');
+      // Un precio a medio escribir no se guarda como «sin precio».
+      await tester.enterText(find.widgetWithText(TextField, 'Junior'), 'x');
+      await tester.pump();
+      expect(tester.widget<FilledButton>(saveVariant).onPressed, isNull);
+      await tester.enterText(find.widgetWithText(TextField, 'Junior'), '');
+      await tester.pump();
+
+      // Con fases propias nace con lo más corriente, y ya no dice otra duración: queda
+      // solo el campo de la del servicio.
+      final durations = find.widgetWithText(TextField, 'Duración (minutos)');
+      expect(durations, findsNWidgets(2));
+      await reach(tester, find.text('Con fases propias'));
+      expect(durations, findsOneWidget);
+      await reach(tester, saveVariant);
+
+      final saved = variants().first;
+      expect(saved.levelPrices, {'l2': 120.0});
+      expect(saved.phases, const [
+        ServicePhase(kind: PhaseKind.work, minutes: 30),
+        ServicePhase(kind: PhaseKind.wait, minutes: 20),
+        ServicePhase(kind: PhaseKind.work, minutes: 20),
+      ]);
+      expect(saved.durationMinutes, isNull);
+      // Cerrada, su fila lo dice.
+      expect(find.text('Por fases'), findsOneWidget);
+
+      // Al volver a abrirla está lo guardado, y se le pueden quitar las fases.
+      await reach(tester, find.text('Cambiar').first);
+      expect(
+        tester
+            .widget<TextField>(find.widgetWithText(TextField, 'Senior'))
+            .controller!
+            .text,
+        '120',
+      );
+      await reach(tester, find.text('Sin fases propias'));
+      await reach(tester, saveVariant);
+      expect(variants().first.phases, isEmpty);
     });
 
     testWidgets('el precio cambia por nivel y por persona', (tester) async {
@@ -2525,6 +3068,62 @@ void main() {
       expect(find.text('Nada con «zzz».'), findsOneWidget);
     });
 
+    testWidgets('los servicios de una categoría se ordenan con sus flechas', (
+      tester,
+    ) async {
+      await openCatalog(tester);
+      final offered = [
+        for (final sheet in catalog.sheets)
+          if (sheet.basics.active && sheet.basics.categoryId == 'c1') sheet,
+      ];
+      // Con uno solo en la categoría no hay nada que ordenar.
+      expect(offered.length, greaterThan(1));
+      final first = offered.first;
+
+      // El primero no sube; baja un puesto.
+      expect(
+        tester
+            .widget<IconButton>(
+              find.widgetWithIcon(IconButton, Icons.arrow_upward).first,
+            )
+            .onPressed,
+        isNull,
+      );
+      await reach(tester, find.byTooltip('Bajar ${first.basics.name}'));
+
+      expect(catalog.moves.single, (id: first.id, step: 1));
+    });
+
+    testWidgets('el impuesto se elige si el país ofrece más de uno', (
+      tester,
+    ) async {
+      await pumpSettings(
+        tester,
+        taxes: const [
+          TaxOption(id: 'igv', name: 'Gravado con IGV (18 %)', preferred: true),
+          TaxOption(id: 'exo', name: 'Exonerado', preferred: false),
+        ],
+      );
+      await reach(tester, find.text('Catálogo'));
+      await reach(tester, find.text('Productos'));
+      await reach(tester, find.text('Nuevo producto'));
+      expect(find.text('IMPUESTO'), findsOneWidget);
+
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Nombre'),
+        'Libro de recetas',
+      );
+      await tester.pump();
+      await reach(tester, find.text('Cosmética'));
+      await tester.enterText(priceField, '40');
+      await tester.pump();
+      // Sin tocarlo nace con el que la plataforma marca; aquí se vende exonerado.
+      await reach(tester, find.text('Exonerado'));
+      await save(tester);
+
+      expect(catalog.products.last.data.taxId, 'exo');
+    });
+
     testWidgets('un producto: nombre, categoría y precio', (tester) async {
       await openCatalog(tester);
       await reach(tester, find.text('Productos'));
@@ -2540,6 +3139,8 @@ void main() {
       await reach(tester, find.text('Cosmética'));
       await tester.enterText(priceField, '85');
       await tester.pump();
+      // Con un solo impuesto en el país no hay nada que elegir: no se pregunta.
+      expect(find.text('IMPUESTO'), findsNothing);
       await save(tester);
       expect(
         catalog.products.last.data,
@@ -2634,7 +3235,7 @@ void main() {
       'los servicios que hace alguien se marcan todos de una vez en su ficha',
       (tester) async {
         await openTeam(tester);
-        await reach(tester, find.text('Camila Torres'));
+        await reach(tester, find.text('Camila Torres').first);
         expect(find.text('QUÉ SERVICIOS HACE'), findsOneWidget);
 
         final form = find.byType(TeamServicesForm);
@@ -2680,7 +3281,7 @@ void main() {
       'quien atiende sigue el horario del centro, y se le puede poner uno propio que rota',
       (tester) async {
         await openTeam(tester);
-        await reach(tester, find.text('Camila Torres'));
+        await reach(tester, find.text('Camila Torres').first);
         expect(find.text('SU HORARIO'), findsOneWidget);
         expect(
           find.text('Ahora trabaja cuando abre el centro.'),
@@ -2720,8 +3321,15 @@ void main() {
         expect(own.cycleWeeks, 2);
         expect(own.days, {(1, 1): 's1', (2, 1): 's2'});
         expect(teamChanged, 1);
+        // Se miran las dos semanas que siguen al día en que empieza, no las de hoy.
+        expect(schedule.reviewed, (
+          DateTime(2026, 11, 23),
+          DateTime(2026, 12, 6),
+        ));
         expect(
-          find.textContaining('1 cita de las próximas dos semanas'),
+          find.textContaining(
+            '1 cita ya reservada de las dos semanas siguientes a ese día',
+          ),
           findsOneWidget,
         );
         expect(
@@ -2743,7 +3351,7 @@ void main() {
       tester,
     ) async {
       await openTeam(tester);
-      await reach(tester, find.text('Camila Torres'));
+      await reach(tester, find.text('Camila Torres').first);
       expect(find.text('AUSENCIAS Y CAMBIOS'), findsOneWidget);
       expect(find.text('Nada por delante: sigue su horario.'), findsOneWidget);
       final open = find.text('Añadir una ausencia o un cambio');
@@ -2820,7 +3428,7 @@ void main() {
     ) async {
       await openTeam(tester);
       staff.shiftsNow = const [];
-      await reach(tester, find.text('Camila Torres'));
+      await reach(tester, find.text('Camila Torres').first);
 
       await reach(tester, find.text('Uno propio'));
       expect(
@@ -3235,6 +3843,45 @@ void main() {
         );
         await reach(tester, find.widgetWithText(OutlinedButton, 'Guardar'));
         expect(documents.byId('t2').name, 'Láser diodo');
+      },
+    );
+
+    testWidgets(
+      'los cambios guardados de un texto ya publicado se pueden descartar',
+      (tester) async {
+        await openDocuments(tester);
+        // La política de privacidad es el primero que se puede abrir, y está publicada.
+        await reach(tester, find.widgetWithText(TextButton, 'Abrir').first);
+        final inUse = documents.byId('t1').current!.content.body;
+        // Sin cambios guardados no hay nada que descartar.
+        expect(find.text('Descartar los cambios'), findsNothing);
+
+        await tester.enterText(
+          find.widgetWithText(TextField, 'Texto'),
+          'Otro texto que al final no se quiere.',
+        );
+        await reach(
+          tester,
+          find.widgetWithText(FilledButton, 'Guardar borrador'),
+        );
+        expect(documents.byId('t1').draft, isNotNull);
+
+        // Se pregunta antes: lo guardado se pierde.
+        await reach(tester, find.text('Descartar los cambios'));
+        expect(documents.byId('t1').draft, isNotNull);
+        await reach(tester, find.text('Sí, descartar'));
+
+        expect(documents.byId('t1').draft, isNull);
+        // Lo que está en uso no ha cambiado, y es lo que se vuelve a ver.
+        expect(documents.byId('t1').current!.content.body, inUse);
+        expect(
+          tester
+              .widget<TextField>(find.widgetWithText(TextField, 'Texto'))
+              .controller!
+              .text,
+          inUse,
+        );
+        expect(find.text('Descartar los cambios'), findsNothing);
       },
     );
 
@@ -4906,7 +5553,8 @@ void main() {
       await openLower(tester, 'Registro de actividad');
       expect(reports.activityPages, [0]);
       expect(find.text('Cierre de caja'), findsOneWidget);
-      expect(find.text('Valeria Quispe'), findsOneWidget);
+      // Su nombre sale en la línea de lo que hizo y entre las personas por las que filtrar.
+      expect(find.text('Valeria Quispe'), findsNWidgets(2));
       // Lo que hizo la plataforma desde su panel se dice así.
       expect(find.text('Cambio en los módulos del centro'), findsOneWidget);
       expect(find.text('El equipo de la plataforma'), findsOneWidget);
@@ -4943,6 +5591,27 @@ void main() {
       );
       await reach(tester, find.text('Todo'));
       expect(reports.activitySince.last, isNull);
+    });
+
+    testWidgets('el registro se puede ver de una sola persona del equipo', (
+      tester,
+    ) async {
+      await pumpSettings(tester);
+      await openLower(tester, 'Registro de actividad');
+      // Al entrar, lo de todo el equipo.
+      expect(reports.activityOf, [null]);
+      final person = team.members.first;
+
+      await reach(
+        tester,
+        find.widgetWithText(OptionButton, person.data.fullName),
+      );
+      // Se empieza otra vez por lo más reciente, ya solo con lo suyo.
+      expect(reports.activityPages, [0, 0]);
+      expect(reports.activityOf.last, person.id);
+
+      await reach(tester, find.text('Todo el equipo'));
+      expect(reports.activityOf.last, isNull);
     });
 
     testWidgets('sin ficha clínica no hay registro de accesos', (tester) async {
@@ -5114,10 +5783,22 @@ void main() {
     test('los servicios solo se ofrecen en los mensajes de una cita', () {
       for (final kind in MessageKind.values) {
         expect(
-          kind.fields.contains(MessageField.services),
+          kind.fieldsFor(MessageChannel.email).contains(MessageField.services),
           kind == reminder || kind == MessageKind.rescheduleNotice,
         );
-        expect(kind.fields.length, kind.aboutAppointment ? 9 : 8);
+        expect(
+          kind.fieldsFor(MessageChannel.email).length,
+          kind.aboutAppointment ? 9 : 8,
+        );
+        // El enlace al comprobante solo va en su WhatsApp.
+        expect(
+          kind.fieldsFor(MessageChannel.whatsapp).contains(MessageField.link),
+          kind == receipt,
+        );
+        expect(
+          kind.fieldsFor(MessageChannel.email).contains(MessageField.link),
+          isFalse,
+        );
       }
     });
 
@@ -5165,7 +5846,7 @@ void main() {
       expect(flaw('Hola, client.firstName}}'), MessageFlaw.looseBraces);
       expect(
         const MessageText(body: 'A {{cliente}} y a {{otro}}')
-            .strangerIn(reminder),
+            .strangerIn(reminder, MessageChannel.email),
         '{{cliente}}',
       );
     });
@@ -5735,7 +6416,7 @@ void main() {
             basics: basics(),
             variants: variants,
             timing: phased == null
-                ? ServiceTiming.plain
+                ? plainTiming
                 : ServiceTiming(
                     phases: [
                       ServicePhase(kind: PhaseKind.work, minutes: phased),
@@ -5773,6 +6454,76 @@ void main() {
         expect(basics(minutes: 1441).valid(needsDuration: true), isFalse);
       },
     );
+  });
+
+  group('el horario de quien tiene la sesión', () {
+    late FakeStaffScheduleGateway staff;
+
+    Future<void> pumpOwn(WidgetTester tester, String employeeId) async {
+      useTabletScreen(tester);
+      staff = FakeStaffScheduleGateway();
+      await tester.pumpWidget(
+        ProviderScope(
+          retry: noRetry,
+          overrides: [staffScheduleGatewayProvider.overrideWithValue(staff)],
+          child: inApp(
+            Material(
+              child: SingleChildScrollView(
+                child: OwnSchedule(employeeId: employeeId),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets(
+      've su semana: qué días trabaja, cuándo libra y qué día es hoy',
+      (tester) async {
+        await pumpOwn(tester, 'e1');
+        expect(find.text('TU HORARIO'), findsOneWidget);
+        // Solo lo suyo, día a día: de lunes a domingo, con hoy (viernes 20) señalado.
+        expect(find.text('Lunes 16'), findsOneWidget);
+        expect(find.text('Hoy, viernes 20'), findsOneWidget);
+        expect(find.text('Domingo 22'), findsOneWidget);
+        expect(find.text('09:00 – 14:00 · 16:00 – 20:00'), findsNWidgets(4));
+        expect(find.text('Vacaciones'), findsOneWidget);
+        expect(find.text('Descanso'), findsNWidgets(2));
+        // No lo cambia ella: se dice quién.
+        expect(
+          find.text(
+            'Tu horario y tus ausencias los lleva quien administra el centro.',
+          ),
+          findsOneWidget,
+        );
+
+        // La semana que viene aún no tiene horario, y se vuelve a esta.
+        await tester.tap(find.byTooltip('Semana siguiente'));
+        await tester.pumpAndSettle();
+        expect(staff.rosterWeeks.last, 1);
+        expect(
+          find.text('No tienes horario puesto en estos días.'),
+          findsOneWidget,
+        );
+        expect(find.text('Descanso'), findsNothing);
+        await tester.tap(find.widgetWithText(TextButton, 'Esta semana'));
+        await tester.pumpAndSettle();
+        expect(find.text('Hoy, viernes 20'), findsOneWidget);
+      },
+    );
+
+    testWidgets('quien no tiene horario lo lee, en vez de siete descansos', (
+      tester,
+    ) async {
+      // Rosa, de recepción, no tiene horario puesto.
+      await pumpOwn(tester, 'e2');
+      expect(
+        find.text('No tienes horario puesto en estos días.'),
+        findsOneWidget,
+      );
+      expect(find.text('Descanso'), findsNothing);
+    });
   });
 
   group('el horario de una profesional', () {
@@ -5843,6 +6594,7 @@ void main() {
       documentNumber: documentNumber,
       clinicalPermission: false,
       schedulingPermission: false,
+      chargingPermission: false,
       active: true,
     );
 
@@ -5885,16 +6637,13 @@ void main() {
     test(
       'el permiso de reservar aparte es solo para quien únicamente atiende',
       () {
-        expect(data().schedulingIsOptional, isTrue);
+        expect(data().onlyAttends, isTrue);
         expect(
           data(roles: const {TeamRole.professional, TeamRole.reception})
-              .schedulingIsOptional,
+              .onlyAttends,
           isFalse,
         );
-        expect(
-          data(roles: const {TeamRole.reception}).schedulingIsOptional,
-          isFalse,
-        );
+        expect(data(roles: const {TeamRole.reception}).onlyAttends, isFalse);
       },
     );
   });

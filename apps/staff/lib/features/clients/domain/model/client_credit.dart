@@ -25,7 +25,6 @@ class CreditMovement {
     required this.origin,
     required this.amount,
     required this.at,
-    required this.note,
   });
 
   final CreditOrigin origin;
@@ -35,7 +34,6 @@ class CreditMovement {
 
   /// Cuándo ocurrió, en la hora de la sede.
   final DateTime at;
-  final String? note;
 }
 
 /// El saldo a favor de una clienta, con sus movimientos del más reciente al más antiguo.

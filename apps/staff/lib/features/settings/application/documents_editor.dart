@@ -62,6 +62,12 @@ class DocumentsEditor {
     _ref.invalidate(centerTemplatesProvider);
   }
 
+  /// Tira los cambios guardados de uno ya publicado: sigue en uso lo que estaba.
+  Future<void> discardDraft(CenterTemplate template) async {
+    await _ref.read(documentsGatewayProvider).discardDraft(template.id);
+    _ref.invalidate(centerTemplatesProvider);
+  }
+
   /// Trae como borrador lo nuevo de la biblioteca, y lo devuelve.
   Future<TemplateContent> adoptLibraryUpdate(String id) async {
     final body = await _ref

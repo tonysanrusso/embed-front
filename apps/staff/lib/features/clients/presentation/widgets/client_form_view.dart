@@ -35,6 +35,7 @@ import 'day_text.dart';
 class ClientFormView extends ConsumerStatefulWidget {
   const ClientFormView({
     required this.editing,
+    required this.canCreateTags,
     required this.onClose,
     required this.onSaved,
     required this.onOpenExisting,
@@ -43,6 +44,10 @@ class ClientFormView extends ConsumerStatefulWidget {
 
   /// La ficha que se rectifica; `null` si es un alta.
   final ClientProfile? editing;
+
+  /// Quien rellena puede crear una etiqueta nueva: es cosa de quien lleva la recepción.
+  /// Quien completa los datos de alguien a quien atiende elige entre las que hay.
+  final bool canCreateTags;
   final VoidCallback onClose;
 
   /// Se ha guardado: la clienta con ese identificador.
@@ -490,7 +495,7 @@ class _ClientFormViewState extends ConsumerState<ClientFormView> {
                                 }),
                               ),
                             // La que falta se crea aquí, sin salir de sus datos.
-                            if (!_addingTag)
+                            if (widget.canCreateTags && !_addingTag)
                               TextButton.icon(
                                 onPressed: () =>
                                     setState(() => _addingTag = true),

@@ -29,4 +29,11 @@ abstract interface class TeamGateway {
 
   /// Quita un nivel. No se puede mientras lo tenga alguien que trabaja aquí.
   Future<void> removeLevel(String id);
+
+  /// Cuántas citas por venir tiene alguien con algún servicio suyo sin empezar.
+  Future<int> upcomingAppointments(String id);
+
+  /// Pasa a [to] las citas por venir de [fromId]. Las que no caben se quedan como
+  /// estaban y vuelven con su motivo.
+  Future<HandoverResult> handOver(String fromId, TeamMember to);
 }

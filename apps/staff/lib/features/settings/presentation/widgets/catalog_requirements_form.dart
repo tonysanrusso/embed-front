@@ -86,15 +86,11 @@ class _CatalogRequirementsFormState
     final muted = text.bodyMedium?.copyWith(color: AppColors.inkMuted);
 
     // Los consentimientos los pide cualquier centro; las notas, solo con ficha clínica.
-    final AsyncValue<CenterTemplates>? loadedTemplates = ref.watch(
-      centerTemplatesProvider,
-    );
+    final loadedTemplates = ref.watch(centerTemplatesProvider);
     final loadedNotes = widget.clinicalRecord
         ? ref.watch(noteTemplatesProvider)
         : null;
-    final templates = loadedTemplates != null && loadedTemplates.hasValue
-        ? loadedTemplates.requireValue
-        : null;
+    final templates = loadedTemplates.value;
     final notes = loadedNotes != null && loadedNotes.hasValue
         ? loadedNotes.requireValue
         : null;

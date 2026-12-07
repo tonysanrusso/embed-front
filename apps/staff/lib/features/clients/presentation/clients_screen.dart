@@ -204,6 +204,8 @@ class _ClientsScreenState extends ConsumerState<ClientsScreen> {
             Positioned.fill(
               child: ClientFormView(
                 editing: form.editing,
+                // Aquí solo da de alta y rectifica quien lleva la recepción.
+                canCreateTags: widget.viewer.frontDesk,
                 onClose: () => setState(() => _form = null),
                 // Guardada o ya existente, lo siguiente es su ficha.
                 onSaved: _showRecord,

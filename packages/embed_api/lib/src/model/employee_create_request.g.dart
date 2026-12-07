@@ -39,6 +39,10 @@ EmployeeCreateRequest _$EmployeeCreateRequestFromJson(
       'schedulingPermission',
       (v) => v as bool? ?? false,
     ),
+    chargingPermission: $checkedConvert(
+      'chargingPermission',
+      (v) => v as bool? ?? false,
+    ),
   );
   return val;
 });
@@ -57,6 +61,7 @@ Map<String, dynamic> _$EmployeeCreateRequestToJson(
   'roles': instance.roles.map((e) => _$EmployeeRoleEnumMap[e]!).toList(),
   'clinicalPermission': ?instance.clinicalPermission,
   'schedulingPermission': ?instance.schedulingPermission,
+  'chargingPermission': ?instance.chargingPermission,
 };
 
 const _$EmployeeRoleEnumMap = {

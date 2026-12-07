@@ -9,6 +9,7 @@ import 'widgets/center_access_card.dart';
 import 'widgets/center_data_card.dart';
 import 'widgets/center_modules_card.dart';
 import 'widgets/center_state_card.dart';
+import '../../../core/ui/widgets/load_error_row.dart';
 import 'widgets/center_status_tag.dart';
 import 'widgets/center_usage_card.dart';
 import 'widgets/edit_center_panel.dart';
@@ -107,18 +108,11 @@ class _CenterDetailViewState extends ConsumerState<CenterDetailView> {
               child: SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(40, 4, 40, 32),
                 child: center == null && detail.hasError
-                    ? Row(
-                        children: [
-                          Expanded(
-                            child: Text(l10n.centerLoadError, style: muted),
-                          ),
-                          TextButton(
-                            onPressed: () => ref.invalidate(
-                              centerDetailProvider(widget.centerId),
-                            ),
-                            child: Text(l10n.retry),
-                          ),
-                        ],
+                    ? LoadErrorRow(
+                        text: l10n.centerLoadError,
+                        onRetry: () => ref.invalidate(
+                          centerDetailProvider(widget.centerId),
+                        ),
                       )
                     : center == null
                     ? const Padding(

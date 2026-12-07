@@ -36,3 +36,9 @@ publishBaseTemplateVersion
 # La versión mínima de la app
 listAppVersions
 setMinimumAppVersion
+
+# Quién entra al panel
+listPlatformUsers
+invitePlatformUser
+changePlatformUserStatus
+reissuePlatformUserInvitation

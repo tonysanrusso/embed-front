@@ -86,7 +86,7 @@ class AgendaScreen extends ConsumerStatefulWidget {
   /// Abre los datos de la clienta de una cita para completar los que le faltan.
   final ValueChanged<AgendaAppointment> onCompleteData;
 
-  /// Abre el cobro de una cita; `null` si quien mira no lleva la caja.
+  /// Abre el cobro de una cita; `null` si quien mira no puede cobrar.
   final ValueChanged<AgendaAppointment>? onCharge;
 
   /// Una cita con el adelanto pagado se ha cancelado, o su clienta no se ha presentado:
@@ -117,8 +117,11 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
   /// El rato libre que se ha tocado, mientras se elige qué hacer con él.
   ({String professionalId, int minute})? _free;
 
-  /// Se ve la semana y no el día. La semana es la del día que se ve.
-  bool _week = false;
+  /// Cómo se ve la agenda. La semana es la del día que se ve.
+  _AgendaView _view = _AgendaView.day;
+
+  /// Se ve la semana y no el día.
+  bool get _week => _view == _AgendaView.week;
 
   /// De quién es la semana que se ve; `null` mientras no se elige: la de quien mira, si
   /// atiende, o la de la primera.
@@ -185,8 +188,11 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
               children: [
                 _DayBar(
                   state: state,
-                  week: _week,
-                  onWeek: (week) => setState(() => _week = week),
+                  view: _view,
+                  // Por espacio solo se ofrece si el centro tiene espacios.
+                  rooms:
+                      schedule?.rooms.isNotEmpty ?? _view == _AgendaView.rooms,
+                  onView: (view) => setState(() => _view = view),
                   onNewAppointment: widget.onNewAppointment,
                   onAttendNow: widget.onAttendNow,
                   onWaitlist: widget.onWaitlist,
@@ -435,7 +441,7 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
               }
             },
             onOpenDay: (date) {
-              setState(() => _week = false);
+              setState(() => _view = _AgendaView.day);
               unawaited(controller.showDay(date));
             },
             onTapFree: canTapFree
@@ -458,6 +464,7 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
   Widget _grid(AgendaState state, AgendaDay schedule) {
     return DayGrid(
       schedule: schedule,
+      byRoom: _view == _AgendaView.rooms && schedule.rooms.isNotEmpty,
       nowMinute: state.showingToday ? state.nowMinute : null,
       onOpen: (appointmentId) => setState(() => _openId = appointmentId),
       onTapFree: widget.onBookAt == null && !widget.viewer.frontDesk
@@ -476,13 +483,18 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
   }
 }
 
+/// Cómo se ve la agenda: el día por profesional, el día por espacio o la semana de una
+/// profesional.
+enum _AgendaView { day, rooms, week }
+
 /// Barra superior: el día o la semana que se ve, cómo moverse a otro y la acción
 /// principal.
 class _DayBar extends ConsumerWidget {
   const _DayBar({
     required this.state,
-    required this.week,
-    required this.onWeek,
+    required this.view,
+    required this.rooms,
+    required this.onView,
     required this.onNewAppointment,
     required this.onAttendNow,
     required this.onWaitlist,
@@ -490,9 +502,11 @@ class _DayBar extends ConsumerWidget {
 
   final AgendaState state;
 
-  /// Se ve la semana y no el día.
-  final bool week;
-  final ValueChanged<bool> onWeek;
+  final _AgendaView view;
+
+  /// El centro tiene espacios: el día se puede ver también por espacio.
+  final bool rooms;
+  final ValueChanged<_AgendaView> onView;
   final VoidCallback? onNewAppointment;
   final VoidCallback? onAttendNow;
   final VoidCallback? onWaitlist;
@@ -504,6 +518,7 @@ class _DayBar extends ConsumerWidget {
     final locale = Localizations.localeOf(context).toLanguageTag();
     final day = state.day;
     final today = state.today;
+    final week = view == _AgendaView.week;
     // «Hoy» sobra si ya se está en hoy; en la semana, si es la de hoy.
     final onToday = week
         ? day != null &&
@@ -566,10 +581,14 @@ class _DayBar extends ConsumerWidget {
             ),
             const SizedBox(width: 12),
           ],
-          Segments<bool>(
-            selected: week,
-            labels: {false: l10n.agendaViewDay, true: l10n.agendaViewWeek},
-            onSelected: onWeek,
+          Segments<_AgendaView>(
+            selected: view,
+            labels: {
+              _AgendaView.day: l10n.agendaViewDay,
+              if (rooms) _AgendaView.rooms: l10n.agendaViewRooms,
+              _AgendaView.week: l10n.agendaViewWeek,
+            },
+            onSelected: onView,
           ),
           if (onWaitlist != null) ...[
             const SizedBox(width: 12),

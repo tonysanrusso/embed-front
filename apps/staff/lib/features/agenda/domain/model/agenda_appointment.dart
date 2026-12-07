@@ -131,6 +131,16 @@ class AgendaAppointment {
       payment != PaymentStatus.paid &&
       (attending || visit == VisitStatus.completed);
 
+  /// Ya ha terminado y aún no ha pagado lo que se le hizo: se va sin pagar si nadie lo ve.
+  bool get toCharge =>
+      visit == VisitStatus.completed &&
+      canCharge &&
+      services.any((service) => service.status == LineStatus.completed);
+
+  /// Lo que le queda por pagar: el adelanto que ya pagó se le descuenta.
+  double get due =>
+      payment == PaymentStatus.depositPaid ? total - deposit : total;
+
   /// El servicio que toca, de los que [viewer] puede llevar: el que está en curso o, si no
   /// hay ninguno, el primero pendiente. `null` si no le toca nada.
   AppointmentService? nextService(AgendaViewer viewer) {

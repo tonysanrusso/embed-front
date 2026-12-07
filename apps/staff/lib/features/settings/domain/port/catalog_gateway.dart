@@ -45,6 +45,13 @@ abstract interface class CatalogGateway {
 
   Future<ProductItem> saveProduct(String id, ProductData data);
 
+  /// Sube ([step] −1) o baja (+1) un servicio dentro de su categoría, entre los que se
+  /// ofrecen. Es el orden en que se ven al reservar y en el catálogo.
+  Future<void> moveService(String id, int step);
+
+  /// Lo mismo con un producto, entre los que se venden de su categoría.
+  Future<void> moveProduct(String id, int step);
+
   /// Añade una categoría y la devuelve: quien la crea desde una ficha la deja elegida.
   Future<CatalogCategory> addCategory(CatalogKind kind, String name);
 

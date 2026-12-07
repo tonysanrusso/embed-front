@@ -205,6 +205,7 @@ class _CatalogServiceSheetState extends ConsumerState<CatalogServiceSheet> {
   Widget _form(_Part part, ServiceSheet sheet) => switch (part) {
     _Part.variants => CatalogVariantsForm(
       sheet: sheet,
+      levels: widget.catalog.levels,
       currency: widget.currency,
       onChanged: widget.onChanged,
     ),

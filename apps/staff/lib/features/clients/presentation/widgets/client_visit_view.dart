@@ -556,13 +556,7 @@ class _Charge extends StatelessWidget {
                       style: muted,
                     ),
                     if (sale.documentName case final name?)
-                      Text(
-                        [
-                          name,
-                          sale.documentNumber ?? l10n.documentUnnumbered,
-                        ].join(' · '),
-                        style: muted,
-                      ),
+                      Text(name, style: muted),
                   ],
                 ),
               ),

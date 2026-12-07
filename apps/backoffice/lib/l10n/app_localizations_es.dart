@@ -245,6 +245,9 @@ class AppLocalizationsEs extends AppLocalizations {
       'Ese país ya no está en uso en la plataforma.';
 
   @override
+  String get centerForbidden => 'Eso solo lo puede hacer un superadmin.';
+
+  @override
   String get centerInvalid =>
       'El servidor no acepta esos datos. Revisa el correo y el teléfono.';
 
@@ -380,6 +383,13 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get centerBilling => 'Comprobantes';
+
+  @override
+  String get centerNotNoted => 'Sin anotar';
+
+  @override
+  String get centerTypesError =>
+      'No se han podido cargar los nombres de sus tipos.';
 
   @override
   String get centerNotSet => 'Todavía no lo ha puesto';
@@ -844,6 +854,128 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get navApp => 'LA APP';
+
+  @override
+  String get sectionPanelTeam => 'Equipo del panel';
+
+  @override
+  String get navPanel => 'EL PANEL';
+
+  @override
+  String get panelTeamAbout =>
+      'Quién entra a este panel. Superadmin lo puede todo; soporte da de alta centros y edita sus datos y lo que se les ofrece, pero no cambia su estado, sus módulos ni su acceso, ni la versión de la app, ni este equipo.';
+
+  @override
+  String get panelTeamCard => 'PERSONAS';
+
+  @override
+  String get panelTeamAdd => 'Añadir persona';
+
+  @override
+  String get panelTeamYou => 'Eres tú';
+
+  @override
+  String get panelTeamNoAccess => 'Sin acceso';
+
+  @override
+  String get panelTeamNever => 'Aún no ha entrado';
+
+  @override
+  String panelTeamLast(String when) {
+    return 'Última vez: $when';
+  }
+
+  @override
+  String get panelTeamReissue => 'Reenviar invitación';
+
+  @override
+  String get panelTeamRemove => 'Quitar acceso';
+
+  @override
+  String panelTeamRemoveConfirm(String name) {
+    return '$name dejará de entrar al panel. Se le puede devolver el acceso cuando haga falta.';
+  }
+
+  @override
+  String get panelTeamRemoveYes => 'Sí, quitar acceso';
+
+  @override
+  String panelTeamRemoved(String name) {
+    return '$name ya no entra al panel.';
+  }
+
+  @override
+  String get panelTeamRestore => 'Devolver acceso';
+
+  @override
+  String panelTeamRestored(String name) {
+    return '$name vuelve a entrar al panel.';
+  }
+
+  @override
+  String panelTeamInvited(String email) {
+    return 'Invitación enviada a $email.';
+  }
+
+  @override
+  String panelTeamInvitedNotSent(String email) {
+    return '$email ya tiene acceso, pero el correo de invitación no ha salido. Reenvíasela desde aquí.';
+  }
+
+  @override
+  String get panelTeamLoadError => 'No se ha podido cargar el equipo.';
+
+  @override
+  String get panelTeamSaveError =>
+      'No se ha podido guardar. Vuelve a intentarlo.';
+
+  @override
+  String get panelTeamEmailTaken => 'Ya hay alguien del equipo con ese correo.';
+
+  @override
+  String get panelTeamNotPending =>
+      'Ya ha entrado alguna vez: si ha olvidado la contraseña, la recupera desde la pantalla de acceso.';
+
+  @override
+  String get panelTeamSelf =>
+      'Nadie se quita el acceso a sí mismo: tiene que hacerlo otro superadmin.';
+
+  @override
+  String get panelTeamGone => 'Esa persona ya no está en el equipo.';
+
+  @override
+  String get panelTeamForbidden =>
+      'Solo un superadmin lleva el equipo del panel.';
+
+  @override
+  String get panelTeamInvalid => 'Revisa el nombre y el correo.';
+
+  @override
+  String get panelTeamNew => 'Nueva persona';
+
+  @override
+  String get panelTeamNewAbout =>
+      'Recibirá un correo para fijar su contraseña y entrar al panel.';
+
+  @override
+  String get panelTeamName => 'Nombre y apellidos';
+
+  @override
+  String get panelTeamEmail => 'Correo con el que entra';
+
+  @override
+  String get panelTeamRole => 'QUÉ PUEDE HACER';
+
+  @override
+  String get panelTeamRoleSupportHint =>
+      'Da de alta centros y edita sus datos y lo que se les ofrece. No cambia su estado, sus módulos ni su acceso, ni la versión de la app, ni este equipo.';
+
+  @override
+  String get panelTeamRoleSuperadminHint =>
+      'Lo puede todo, también dar y quitar el acceso a este panel.';
+
+  @override
+  String get panelTeamInvite => 'Dar acceso';
 
   @override
   String get appVersionAbout =>

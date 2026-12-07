@@ -11,6 +11,7 @@ import '../domain/model/agenda_column.dart';
 import '../domain/model/agenda_day.dart';
 import '../domain/model/agenda_entry.dart';
 import '../domain/model/agenda_entry_state.dart';
+import '../domain/model/agenda_room.dart';
 import '../domain/model/agenda_week.dart';
 import '../domain/model/appointment_service.dart';
 import '../domain/model/appointment_status.dart';
@@ -22,7 +23,7 @@ import '../domain/model/professional.dart';
 ///
 /// La API da las citas con identificadores e instantes; aquí se les pone el nombre del
 /// servicio y de la profesional y se pasan a la hora local de la sede. Es el único sitio
-/// de la agenda que conoce los DTO generados y la zona horaria.
+/// de la agenda que conoce la zona horaria.
 class AgendaDayAssembler {
   AgendaDayAssembler({required this.day, required tz.Location location})
     : _location = location,
@@ -34,6 +35,22 @@ class AgendaDayAssembler {
   final tz.Location _location;
   final tz.TZDateTime _dayStart;
 
+  /// Los instantes entre los que cae el día en la sede, para pedir lo que va por instantes.
+  DateTime get from => DateTime.fromMillisecondsSinceEpoch(
+    _dayStart.millisecondsSinceEpoch,
+    isUtc: true,
+  );
+
+  DateTime get to => DateTime.fromMillisecondsSinceEpoch(
+    tz.TZDateTime(
+      _location,
+      day.year,
+      day.month,
+      day.day + 1,
+    ).millisecondsSinceEpoch,
+    isUtc: true,
+  );
+
   AgendaDay assemble({
     required List<dto.ProfessionalResponse> professionals,
     required List<dto.WorkDayResponse> workDays,
@@ -42,6 +59,8 @@ class AgendaDayAssembler {
     required List<dto.EmployeeBlockResponse> blocks,
     required dto.BranchDayResponse branchDay,
     required Set<String> awaitingConsent,
+    List<dto.RoomResponse> rooms = const [],
+    List<dto.ResourceBlockResponse> roomBlocks = const [],
   }) {
     final serviceNames = {
       for (final service in services) service.id: service.name,
@@ -59,6 +78,7 @@ class AgendaDayAssembler {
         professional.id: professional.fullName,
     };
     final entries = <String, List<AgendaEntry>>{};
+    final roomEntries = <String, List<AgendaEntry>>{};
     final details = <AgendaAppointment>[];
     for (final appointment in appointments) {
       final visit = _visit(appointment.visitStatus);
@@ -114,6 +134,12 @@ class AgendaDayAssembler {
           continue;
         }
         final span = _lineSpan(line);
+        final state = AgendaEntryState.of(
+          visit: visit,
+          line: _line(line.status),
+          payment: _payment(appointment.paymentStatus),
+          awaitsConsent: awaitingConsent.contains(line.id),
+        );
         entries
             .putIfAbsent(line.professionalId, () => [])
             .add(
@@ -123,12 +149,7 @@ class AgendaDayAssembler {
                 span: span,
                 serviceName: _named(serviceNames, line),
                 clientName: appointment.client?.fullName,
-                state: AgendaEntryState.of(
-                  visit: visit,
-                  line: _line(line.status),
-                  payment: _payment(appointment.paymentStatus),
-                  awaitsConsent: awaitingConsent.contains(line.id),
-                ),
+                state: state,
                 // Las esperas que quedan dentro de lo que ocupa: terminado antes, ya no hay más.
                 waits: [
                   for (final phase in line.phases)
@@ -139,6 +160,22 @@ class AgendaDayAssembler {
                 ],
               ),
             );
+        // En su espacio ocupa todo el rato: en las esperas la clienta sigue dentro.
+        if (line.roomId case final roomId?) {
+          roomEntries
+              .putIfAbsent(roomId, () => [])
+              .add(
+                AgendaEntry(
+                  appointmentId: appointment.id,
+                  lineId: line.id,
+                  span: span,
+                  serviceName: _named(serviceNames, line),
+                  clientName: appointment.client?.fullName,
+                  professionalName: professionalNames[line.professionalId],
+                  state: state,
+                ),
+              );
+        }
       }
     }
     final blocksOf = <String, List<AgendaBlock>>{};
@@ -154,8 +191,43 @@ class AgendaDayAssembler {
           );
     }
 
+    final roomBlocksOf = <String, List<AgendaBlock>>{};
+    for (final block in roomBlocks) {
+      // Los de un equipo no ocupan ningún espacio; y solo cuentan los que tocan este día.
+      if (block.resourceType == dto.ResourceType.ROOM &&
+          block.startsAt.isBefore(to) &&
+          block.endsAt.isAfter(from)) {
+        roomBlocksOf
+            .putIfAbsent(block.resourceId, () => [])
+            .add(
+              AgendaBlock(
+                id: block.id,
+                span: _span(block.startsAt, block.endsAt),
+                reason: block.reason ?? '',
+              ),
+            );
+      }
+    }
+
     return AgendaDay(
       opening: _opening(branchDay),
+      rooms: [
+        for (final room in [
+          ...rooms,
+        ]..sort((a, b) => a.sortOrder.compareTo(b.sortOrder)))
+          // Uno retirado solo sale si ese día aún tiene algo.
+          if (room.active ||
+              roomEntries.containsKey(room.id) ||
+              roomBlocksOf.containsKey(room.id))
+            AgendaRoom(
+              id: room.id,
+              name: room.name,
+              color: _color(room.color),
+              entries: (roomEntries[room.id] ?? [])
+                ..sort((a, b) => a.span.start.compareTo(b.span.start)),
+              blocks: roomBlocksOf[room.id] ?? const [],
+            ),
+      ],
       columns: [
         for (final professional in professionals)
           if (shifts.containsKey(professional.id) ||
@@ -205,7 +277,6 @@ class AgendaDayAssembler {
     occasion: branchDay.occasion,
   );
 
-  /// Un tramo entre dos instantes, recortado a este día.
   /// Un instante como se lee en el reloj de la sede: su día y su hora, sin zona.
   DateTime _wallClock(DateTime instant) {
     final local = tz.TZDateTime.from(instant, _location);
@@ -218,6 +289,7 @@ class AgendaDayAssembler {
     );
   }
 
+  /// Un tramo entre dos instantes, recortado a este día.
   MinuteSpan _span(DateTime start, DateTime end) =>
       MinuteSpan(_minuteOf(start), _minuteOf(end));
 

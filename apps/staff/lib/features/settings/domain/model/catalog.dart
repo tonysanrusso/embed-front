@@ -24,7 +24,6 @@ class ServiceRow {
     required this.name,
     required this.price,
     required this.durationMinutes,
-    required this.hasVariants,
     required this.phased,
     required this.active,
   });
@@ -36,13 +35,28 @@ class ServiceRow {
 
   /// `null` si la ponen sus variantes o sus fases.
   final int? durationMinutes;
-  final bool hasVariants;
 
   /// Va por fases de trabajo y de espera.
   final bool phased;
 
   /// `false`: ya no se ofrece.
   final bool active;
+}
+
+/// Un impuesto de los que el país del centro ofrece para lo que vende: gravado, exonerado,
+/// inafecto. Los fija la plataforma; el centro solo elige.
+class TaxOption {
+  const TaxOption({
+    required this.id,
+    required this.name,
+    required this.preferred,
+  });
+
+  final String id;
+  final String name;
+
+  /// El que se pone si no se dice otro.
+  final bool preferred;
 }
 
 /// Lo que se rellena de un producto de venta.
@@ -52,11 +66,15 @@ class ProductData {
     required this.categoryId,
     required this.price,
     required this.active,
+    this.taxId,
   });
 
   final String name;
   final String? categoryId;
   final double? price;
+
+  /// Su impuesto; `null`: el que el servidor ponga, o el que ya tenía.
+  final String? taxId;
 
   /// `false`: ya no se vende.
   final bool active;
@@ -67,6 +85,7 @@ class ProductData {
     name: name,
     categoryId: categoryId,
     price: price,
+    taxId: taxId,
     active: active,
   );
 
@@ -76,10 +95,11 @@ class ProductData {
       other.name == name &&
       other.categoryId == categoryId &&
       other.price == price &&
+      other.taxId == taxId &&
       other.active == active;
 
   @override
-  int get hashCode => Object.hash(name, categoryId, price, active);
+  int get hashCode => Object.hash(name, categoryId, price, taxId, active);
 }
 
 /// Un producto de venta.
@@ -115,7 +135,16 @@ class Catalog {
     required this.professionals,
     required this.levels,
     required this.resources,
+    this.taxes = const [],
   });
+
+  /// Los impuestos entre los que se elige, en el orden de la plataforma. Con uno solo no
+  /// hay nada que elegir.
+  final List<TaxOption> taxes;
+
+  /// El impuesto con el que nace lo nuevo: el que la plataforma marca, si hay donde elegir.
+  String? get preferredTaxId =>
+      taxes.where((tax) => tax.preferred).firstOrNull?.id;
 
   /// Las categorías en uso, de servicios y de productos, en su orden.
   final List<CatalogCategory> categories;
@@ -209,12 +238,16 @@ class ServiceBasics {
     required this.professionalIds,
     required this.active,
     this.note,
+    this.taxId,
   });
 
   final String name;
   final String? categoryId;
   final double? price;
   final int? durationMinutes;
+
+  /// Su impuesto; `null`: el que el servidor ponga, o el que ya tenía.
+  final String? taxId;
 
   /// Quién lo hace: solo con ellas se puede reservar.
   final Set<String> professionalIds;
@@ -241,6 +274,7 @@ class ServiceBasics {
     durationMinutes: durationMinutes,
     professionalIds: professionalIds,
     note: note,
+    taxId: taxId,
     active: active,
   );
 
@@ -254,6 +288,7 @@ class ServiceBasics {
       other.professionalIds.length == professionalIds.length &&
       other.professionalIds.containsAll(professionalIds) &&
       other.note == note &&
+      other.taxId == taxId &&
       other.active == active;
 
   @override
@@ -276,12 +311,17 @@ class ServiceVariant {
     this.id,
     this.durationMinutes,
     this.price,
-    this.phased = false,
+    this.phases = const [],
+    this.levelPrices = const {},
   });
 
   /// Vacío hasta que se guarda.
   final String? id;
   final String name;
+
+  /// Lo que cuesta esta variante según el nivel de quien la hace, por nivel. El nivel que
+  /// no está cuesta lo que la variante.
+  final Map<String, double> levelPrices;
 
   /// Si falta, dura lo que el servicio.
   final int? durationMinutes;
@@ -289,11 +329,15 @@ class ServiceVariant {
   /// Si falta, cuesta lo que el servicio.
   final double? price;
 
-  /// Va por fases propias: su duración es lo que suman, y aquí no se cambia.
-  final bool phased;
+  /// Sus fases propias, que sustituyen a las del servicio; vacía si no las lleva.
+  final List<ServicePhase> phases;
+
+  /// Va por fases propias: su duración es lo que suman, y no lleva otra.
+  bool get phased => phases.isNotEmpty;
 
   bool get valid =>
       name.isNotEmpty &&
+      ServicePhase.rowValid(phases) &&
       (durationMinutes == null ||
           (durationMinutes! >= 1 && durationMinutes! <= 1440));
 }
@@ -306,10 +350,26 @@ enum PhaseKind { work, wait }
 class ServicePhase {
   const ServicePhase({required this.kind, required this.minutes});
 
+  /// Cuántas fases como mucho, una detrás de otra.
+  static const maxInARow = 20;
+
   final PhaseKind kind;
   final int? minutes;
 
   bool get valid => minutes != null && minutes! >= 1 && minutes! <= 1440;
+
+  /// Lo que suman esas fases.
+  static int totalOf(List<ServicePhase> phases) =>
+      phases.fold(0, (total, phase) => total + (phase.minutes ?? 0));
+
+  /// Si esas fases, en ese orden, valen: se empieza y se acaba trabajando. Ninguna
+  /// también vale: es ir de un tirón.
+  static bool rowValid(List<ServicePhase> phases) =>
+      phases.isEmpty ||
+      (phases.length <= maxInARow &&
+          phases.every((phase) => phase.valid) &&
+          phases.first.kind == PhaseKind.work &&
+          phases.last.kind == PhaseKind.work);
 
   @override
   bool operator ==(Object other) =>
@@ -328,17 +388,6 @@ class ServiceTiming {
     required this.minDaysBetween,
   });
 
-  /// De un tirón, sin limpieza después y sin días que dejar entre sesiones.
-  static const plain = ServiceTiming(
-    phases: [],
-    cleanupMinutes: 0,
-    cleanupBusy: false,
-    minDaysBetween: null,
-  );
-
-  /// Cuántas fases como mucho.
-  static const maxPhases = 20;
-
   /// Sus fases, en orden; vacía si va de un tirón.
   final List<ServicePhase> phases;
 
@@ -355,16 +404,7 @@ class ServiceTiming {
   bool get phased => phases.isNotEmpty;
 
   /// Lo que suman sus fases.
-  int get phasedMinutes =>
-      phases.fold(0, (total, phase) => total + (phase.minutes ?? 0));
-
-  /// Por fases, se empieza y se acaba trabajando.
-  bool get phasesValid =>
-      phases.isEmpty ||
-      (phases.length <= maxPhases &&
-          phases.every((phase) => phase.valid) &&
-          phases.first.kind == PhaseKind.work &&
-          phases.last.kind == PhaseKind.work);
+  int get phasedMinutes => ServicePhase.totalOf(phases);
 
   bool get cleanupValid =>
       cleanupMinutes != null && cleanupMinutes! >= 0 && cleanupMinutes! <= 240;
@@ -373,7 +413,9 @@ class ServiceTiming {
       minDaysBetween == null ||
       (minDaysBetween! >= 1 && minDaysBetween! <= 3650);
 
-  bool get valid => phasesValid && cleanupValid && minDaysValid;
+  /// Por fases, se empieza y se acaba trabajando.
+  bool get valid =>
+      ServicePhase.rowValid(phases) && cleanupValid && minDaysValid;
 
   @override
   bool operator ==(Object other) =>

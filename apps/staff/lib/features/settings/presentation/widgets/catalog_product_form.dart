@@ -15,6 +15,7 @@ import '../../application/catalog_editor.dart';
 import '../../domain/model/catalog.dart';
 import '../../domain/model/settings_failure.dart';
 import 'catalog_category_field.dart';
+import 'catalog_tax_field.dart';
 import 'save_row.dart';
 import 'settings_failure_text.dart';
 
@@ -64,6 +65,11 @@ class _CatalogProductFormState extends ConsumerState<CatalogProductForm> {
       ? _saved?.categoryId
       : null;
 
+  /// Su impuesto: el que tiene o, en uno nuevo, el que la plataforma marca.
+  late String? _taxId = _saved == null
+      ? widget.catalog.preferredTaxId
+      : _saved?.taxId;
+
   /// Se ha tocado algo: hasta entonces no se señala lo que falta.
   bool _touched = false;
   bool _busy = false;
@@ -85,6 +91,7 @@ class _CatalogProductFormState extends ConsumerState<CatalogProductForm> {
     name: _name.text.trim(),
     categoryId: _categoryId,
     price: parseAmount(_price.text),
+    taxId: _taxId,
     active: _saved?.active ?? true,
   );
 
@@ -175,6 +182,11 @@ class _CatalogProductFormState extends ConsumerState<CatalogProductForm> {
               ),
             ),
           ),
+        ),
+        CatalogTaxField(
+          taxes: widget.catalog.taxes,
+          selected: _taxId,
+          onChanged: _busy ? null : (id) => _touch(() => _taxId = id),
         ),
         if (failure != null) ...[
           const SizedBox(height: 14),

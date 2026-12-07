@@ -17,6 +17,10 @@ import '../core/files/system_file_saver.dart';
 import '../core/files/system_image_picker.dart';
 import '../core/links/link_opener.dart';
 import '../core/links/system_link_opener.dart';
+// Una tablet imprime el ticket por la red del centro; la versión web, con el navegador.
+import '../core/printing/network_ticket_printing.dart'
+    if (dart.library.js_interop) '../core/printing/browser_ticket_printing.dart';
+import '../core/printing/ticket_printing.dart';
 import '../core/ui/camera/camera_capture_view.dart';
 import '../core/ui/camera/photo_capture.dart';
 import '../core/ui/pdf/pdf_view.dart';
@@ -144,6 +148,7 @@ Widget composeApp(AppConfig config) {
         ReportsApiGateway(apiClient, branches),
       ),
       linkOpenerProvider.overrideWithValue(openLinkWithSystem),
+      ticketPrintingProvider.overrideWithValue(systemTicketPrinting()),
       screenOffProvider.overrideWithValue(screenOffFromSystem()),
       remindersGatewayProvider.overrideWithValue(
         RemindersApiGateway(apiClient, branches),

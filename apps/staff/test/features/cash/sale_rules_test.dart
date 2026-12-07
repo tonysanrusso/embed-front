@@ -128,6 +128,37 @@ void main() {
       expect(product.discount, isNull);
     });
 
+    test('quién vendió un producto se apunta sin tocar el saldo, y se puede quitar', () {
+      final withCredit = sale.content.withCredit(40);
+
+      final byMarta = withCredit.withSeller('serum', 'marta');
+      expect(byMarta.products.single.professionalId, 'marta');
+      expect(byMarta.products.single.quantity, 2);
+      // No cambia ningún importe: el saldo a favor que se usaba sigue puesto.
+      expect(byMarta.credit, 40);
+      expect(
+        byMarta.withSeller('serum', null).products.single.professionalId,
+        isNull,
+      );
+
+      // Uno nuevo nace vendido por quien se diga; sin decirlo, por nadie.
+      expect(
+        sale.content
+            .withProduct('crema', 1, seller: 'carla')
+            .products
+            .last
+            .professionalId,
+        'carla',
+      );
+      expect(
+        sale.content.withProduct('crema', 1).products.last.professionalId,
+        isNull,
+      );
+      // Los servicios de esta venta los hicieron dos personas: no se da por hecho quién
+      // vendió lo que se lleva.
+      expect(sale.soleProfessionalId, isNull);
+    });
+
     test('usar el saldo a favor no toca lo demás', () {
       final content = sale.content.withCredit(40);
       expect(content.credit, 40);

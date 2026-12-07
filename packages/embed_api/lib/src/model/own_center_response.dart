@@ -3,6 +3,7 @@
 //
 
 // ignore_for_file: unused_element
+import 'package:embed_api/src/model/ticket_printer_setup.dart';
 import 'package:embed_api/src/model/own_center_status.dart';
 import 'package:embed_api/src/model/own_center_module.dart';
 import 'package:embed_api/src/model/client_term_option.dart';
@@ -44,6 +45,8 @@ class OwnCenterResponse {
     required  this.phonePrefix,
 
     required  this.clientTerm,
+
+     this.ticketPrinter,
   });
 
   @JsonKey(
@@ -197,6 +200,19 @@ class OwnCenterResponse {
 
 
 
+      /// La impresora de tickets del centro. Sin ella, la app no ofrece imprimir: el ticket se ve, o se envia por email o por WhatsApp. 
+  @JsonKey(
+    
+    name: r'ticketPrinter',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final TicketPrinterSetup? ticketPrinter;
+
+
+
 
 
     @override
@@ -212,7 +228,8 @@ class OwnCenterResponse {
       other.sessionLockMinutes == sessionLockMinutes &&
       other.lockOnScreenOff == lockOnScreenOff &&
       other.phonePrefix == phonePrefix &&
-      other.clientTerm == clientTerm;
+      other.clientTerm == clientTerm &&
+      other.ticketPrinter == ticketPrinter;
 
     @override
     int get hashCode =>
@@ -227,7 +244,8 @@ class OwnCenterResponse {
         sessionLockMinutes.hashCode +
         lockOnScreenOff.hashCode +
         phonePrefix.hashCode +
-        clientTerm.hashCode;
+        clientTerm.hashCode +
+        ticketPrinter.hashCode;
 
   factory OwnCenterResponse.fromJson(Map<String, dynamic> json) => _$OwnCenterResponseFromJson(json);
 

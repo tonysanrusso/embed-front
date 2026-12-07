@@ -768,7 +768,7 @@ _responseData = rawData == null ? null : deserialize<List<AppointmentResponse>, 
   }
 
   /// La clienta ha llegado
-  /// Administradores y recepcion. De &#x60;BOOKED&#x60; o &#x60;CONFIRMED&#x60; a &#x60;ARRIVED&#x60;.
+  /// Administradores y recepcion, y tambien quien atiende alguno de los servicios de la cita: sin nadie en recepcion, sin esto no podria empezar el suyo. Quien no lleva la recepcion ni atiende en ella recibe &#x60;ERR-APT-4032&#x60;. De &#x60;BOOKED&#x60; o &#x60;CONFIRMED&#x60; a &#x60;ARRIVED&#x60;. 
   ///
   /// Parameters:
   /// * [id] - Identificador del recurso (UUID)
@@ -1303,7 +1303,7 @@ _responseData = rawData == null ? null : deserialize<AppointmentResponse, Appoin
   }
 
   /// Se marco como llegada por error
-  /// Administradores y recepcion. De &#x60;ARRIVED&#x60; a como estaba al llegar, &#x60;BOOKED&#x60; o &#x60;CONFIRMED&#x60;; desde ahi se puede cancelar o marcar como falta. Solo mientras no se haya empezado ni resuelto ningun servicio ni se haya cobrado. Una atencion sin cita no se deja como no llegada: se cancela (&#x60;cancelAppointment&#x60;). Queda en el historial de la cita. 
+  /// Quien pudo marcar la llegada: administradores y recepcion, o quien atiende alguno de los servicios de la cita (&#x60;ERR-APT-4032&#x60; si no). De &#x60;ARRIVED&#x60; a como estaba al llegar, &#x60;BOOKED&#x60; o &#x60;CONFIRMED&#x60;; desde ahi se puede cancelar o marcar como falta. Solo mientras no se haya empezado ni resuelto ningun servicio ni se haya cobrado. Una atencion sin cita no se deja como no llegada: se cancela (&#x60;cancelAppointment&#x60;). Queda en el historial de la cita. 
   ///
   /// Parameters:
   /// * [id] - Identificador del recurso (UUID)

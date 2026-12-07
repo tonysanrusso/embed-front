@@ -225,8 +225,25 @@ class _CashHistoryViewState extends ConsumerState<CashHistoryView> {
             const SizedBox(height: 12),
             Text(l10n.historyByMethod, style: text.labelSmall),
             const SizedBox(height: 10),
-            for (final method in detail.byMethod)
+            for (final method in detail.byMethod) ...[
               row(method.name, money(method.net)),
+              // Lo cobrado sigue siendo lo cobrado: debajo, solo si el método tiene
+              // comisión, lo que se queda el proveedor y lo que llegará al banco.
+              if (method.fee != 0)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Transform.translate(
+                    offset: const Offset(0, -4),
+                    child: Text(
+                      l10n.historyMethodFee(
+                        money(method.fee),
+                        money(method.received),
+                      ),
+                      style: muted,
+                    ),
+                  ),
+                ),
+            ],
             if (detail.movements.isNotEmpty) ...[
               const SizedBox(height: 12),
               Text(l10n.historyMovements, style: text.labelSmall),

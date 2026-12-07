@@ -211,6 +211,57 @@ class StaffScheduleApiGateway implements StaffScheduleGateway {
     ),
   );
 
+  @override
+  Future<Roster> roster(int weeksAhead) => guardSettings(() async {
+    final branch = await _branches.main();
+    final now = branch.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final monday = DateTime(
+      today.year,
+      today.month,
+      today.day - (today.weekday - 1) + Roster.length * weeksAhead,
+    );
+    final roster = Roster(monday: monday, today: today, days: {});
+    final found = await _client.send(
+      (api) => api.getAppSchedulesApi().getWorkSchedule(
+        from: Branch.dateText(monday),
+        to: Branch.dateText(roster.sunday),
+      ),
+    );
+    // Cada día va a su puesto por su fecha, venga en el orden que venga.
+    final dates = [
+      for (var index = 0; index < Roster.length; index++)
+        Branch.dateText(roster.day(index)),
+    ];
+    for (final day in found) {
+      final index = dates.indexOf(day.date);
+      if (index < 0) {
+        continue;
+      }
+      final week = roster.days.putIfAbsent(
+        day.employeeId,
+        () => List.filled(Roster.length, RosterDay.off),
+      );
+      week[index] = RosterDay(
+        kind: switch (day.status) {
+          dto.WorkDayStatus.WORKING => RosterDayKind.working,
+          dto.WorkDayStatus.VACATION => RosterDayKind.vacation,
+          dto.WorkDayStatus.LEAVE => RosterDayKind.leave,
+          dto.WorkDayStatus.DAY_OFF => RosterDayKind.dayOff,
+          _ => RosterDayKind.off,
+        },
+        slots: [
+          for (final segment in day.segments)
+            OpeningSlot(
+              opens: _minutes(segment.startsAt),
+              closes: _minutes(segment.endsAt),
+            ),
+        ],
+      );
+    }
+    return roster;
+  });
+
   Future<List<WorkShift>> _activeShifts() async {
     final shifts = await _client.send(
       (api) => api.getAppSchedulesApi().listShiftTemplates(active: true),

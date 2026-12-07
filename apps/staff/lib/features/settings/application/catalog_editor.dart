@@ -27,23 +27,17 @@ class CatalogEditor {
     return saved;
   }
 
-  Future<ServiceSheet> saveVariants(
-    String id,
-    List<ServiceVariant> variants,
-  ) async {
-    final saved = await _ref
-        .read(catalogGatewayProvider)
-        .saveVariants(id, variants);
+  Future<void> saveVariants(String id, List<ServiceVariant> variants) async {
+    await _ref.read(catalogGatewayProvider).saveVariants(id, variants);
     _refreshService(id);
-    return saved;
   }
 
-  Future<ServiceSheet> savePrices(
+  Future<void> savePrices(
     String id, {
     required Map<String, double> levelPrices,
     required Map<String, double> professionalPrices,
   }) async {
-    final saved = await _ref
+    await _ref
         .read(catalogGatewayProvider)
         .savePrices(
           id,
@@ -51,7 +45,6 @@ class CatalogEditor {
           professionalPrices: professionalPrices,
         );
     _refreshService(id);
-    return saved;
   }
 
   Future<ServiceSheet> saveTiming(String id, ServiceTiming timing) async {
@@ -101,6 +94,18 @@ class CatalogEditor {
     final added = await _ref.read(catalogGatewayProvider).addProduct(data);
     _ref.invalidate(catalogProvider);
     return added;
+  }
+
+  /// Sube o baja un servicio dentro de su categoría.
+  Future<void> moveService(String id, int step) async {
+    await _ref.read(catalogGatewayProvider).moveService(id, step);
+    _ref.invalidate(catalogProvider);
+  }
+
+  /// Sube o baja un producto dentro de su categoría.
+  Future<void> moveProduct(String id, int step) async {
+    await _ref.read(catalogGatewayProvider).moveProduct(id, step);
+    _ref.invalidate(catalogProvider);
   }
 
   Future<ProductItem> saveProduct(String id, ProductData data) async {

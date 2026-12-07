@@ -2,13 +2,14 @@ import 'package:embed_shared/templates/template_content.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../domain/model/base_text.dart';
+import '../domain/model/offering_failure.dart';
 import 'offering_ports.dart';
 
 // No es autoDispose: quien lo usa puede dejar de mirar a mitad de guardar.
 final baseTextsEditorProvider = Provider<BaseTextsEditor>(BaseTextsEditor.new);
 
 /// Lo que se hace con los textos base de un país. Cada cambio vuelve a pedir la lista, y
-/// no acaba hasta tenerla. Lanza `OfferingFailure`.
+/// no acaba hasta que llega o falla. Lanza `OfferingFailure` solo si el cambio no se hace.
 class BaseTextsEditor {
   const BaseTextsEditor(this._ref);
 
@@ -47,6 +48,15 @@ class BaseTextsEditor {
     await _refresh(countryCode);
   }
 
-  Future<void> _refresh(String countryCode) =>
-      _ref.refresh(baseTextsProvider(countryCode).future);
+  /// Lo escrito ya está hecho: si la lista no llega, el fallo es de ella (que lo enseña
+  /// con su «Reintentar») y no de quien acaba de guardar, que al repetirlo publicaría o
+  /// daría de alta dos veces.
+  Future<void> _refresh(String countryCode) async {
+    try {
+      _ref.invalidate(baseTextsProvider(countryCode));
+      await _ref.read(baseTextsProvider(countryCode).future);
+    } on OfferingFailure {
+      // Lo dice la lista.
+    }
+  }
 }

@@ -22,7 +22,9 @@ ActivityResponse _$ActivityResponseFromJson(Map<String, dynamic> json) =>
           'actorType',
           (v) => $enumDecode(_$ActivityActorEnumMap, v),
         ),
+        actorId: $checkedConvert('actorId', (v) => v as String?),
         actorName: $checkedConvert('actorName', (v) => v as String?),
+        subject: $checkedConvert('subject', (v) => v as String?),
         action: $checkedConvert('action', (v) => v as String),
         entityType: $checkedConvert('entityType', (v) => v as String?),
       );
@@ -34,7 +36,9 @@ Map<String, dynamic> _$ActivityResponseToJson(ActivityResponse instance) =>
       'id': instance.id,
       'occurredAt': instance.occurredAt.toIso8601String(),
       'actorType': _$ActivityActorEnumMap[instance.actorType]!,
+      'actorId': ?instance.actorId,
       'actorName': ?instance.actorName,
+      'subject': ?instance.subject,
       'action': instance.action,
       'entityType': ?instance.entityType,
     };

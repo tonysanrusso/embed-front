@@ -2,7 +2,10 @@ import 'package:embed_staff/features/cash/domain/model/product.dart';
 import 'package:embed_staff/features/cash/presentation/deposit_outcome_flow.dart';
 import 'package:embed_staff/features/cash/domain/model/undecided_deposit.dart';
 import 'package:embed_staff/features/cash/domain/model/deposit.dart';
+import 'package:embed_staff/core/links/link_opener.dart';
+import 'package:embed_staff/core/printing/ticket_printing.dart';
 import 'package:embed_staff/core/ui/pdf/pdf_view.dart';
+import 'package:embed_staff/features/cash/domain/model/ticket_printer.dart';
 import 'package:embed_staff/features/cash/application/cash_ports.dart';
 import 'package:embed_staff/features/cash/domain/model/cash_failure.dart';
 import 'package:embed_staff/features/cash/domain/model/sale_content.dart';
@@ -17,6 +20,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:embed_shared/api/no_retry.dart';
 
 import '../../support/app_harness.dart';
+import '../../support/fake_ticket_printing.dart';
 import 'support/cash_fakes.dart';
 
 /// La caja: abrirla, cobrar una cita, anotar efectivo y cerrarla, con un servidor de
@@ -47,21 +51,37 @@ void main() {
     late FakeCashGateway gateway;
     late int paid;
 
+    // Los enlaces que se han pedido abrir, y si el dispositivo los abre.
+    final opened = <Uri>[];
+    var opens = true;
+
+    // Con qué imprime el dispositivo: como una tablet, salvo que la prueba ponga otro.
+    late FakeTicketPrinting printing;
+
     Future<void> pumpCash(
       WidgetTester tester, {
       bool open = true,
       bool canVoid = true,
+      bool computer = false,
       void Function(FakeCashGateway gateway)? setup,
     }) async {
       useTabletScreen(tester);
       gateway = FakeCashGateway(open: open);
       setup?.call(gateway);
       paid = 0;
+      opened.clear();
+      opens = true;
+      printing = FakeTicketPrinting(needsHost: !computer);
       await tester.pumpWidget(
         ProviderScope(
           retry: noRetry,
           overrides: [
             cashGatewayProvider.overrideWithValue(gateway),
+            ticketPrintingProvider.overrideWithValue(printing),
+            linkOpenerProvider.overrideWithValue((link) async {
+              opened.add(link);
+              return opens;
+            }),
             // El visor de PDF de verdad es un complemento nativo.
             pdfViewProvider.overrideWithValue(
               (bytes) => Text('PDF de ${bytes.length} bytes'),
@@ -663,6 +683,17 @@ void main() {
       await tester.pumpAndSettle();
       expect(enabled(tester, 'Cobrar S/ 140.00'), isTrue);
 
+      // En una venta rápida no se sabe quién lo vendió: se pregunta, sin obligar.
+      await tester.tap(find.text('¿Quién lo vendió?'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Marta Díaz'));
+      await tester.pumpAndSettle();
+      expect(
+        gateway.contents['venta-rapida-1']!.products.single.professionalId,
+        'marta',
+      );
+      expect(find.text('Lo vendió Marta Díaz'), findsOneWidget);
+
       // Tocarlo otra vez suma uno, igual que el «+» de su línea.
       await tester.tap(find.text('Sérum').last);
       await tester.pumpAndSettle();
@@ -757,7 +788,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(
-        find.text('La caja está cerrada. Ábrela para seguir.'),
+        find.text('La caja está cerrada. Hay que abrirla para seguir.'),
         findsOneWidget,
       );
       expect(find.byType(SaleFlow), findsNothing);
@@ -840,6 +871,38 @@ void main() {
       expect(closed, 0);
     });
 
+    testWidgets(
+      'cobrada, el ticket se pasa por WhatsApp al teléfono de su ficha',
+      (tester) async {
+        await pumpCash(tester);
+        await tester.tap(find.text('Cobrar').first);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Cobrar S/ 80.00'));
+        await tester.pumpAndSettle();
+
+        // Tiene ficha: no se le pide el número.
+        expect(find.text('WhatsApp, con el prefijo (+51…)'), findsNothing);
+        await tester.tap(find.text('Pasar el ticket por WhatsApp'));
+        await tester.pumpAndSettle();
+
+        expect(gateway.whatsappsAsked.single, (
+          saleId: 'venta-cita-camila',
+          phone: null,
+        ));
+        expect(opened.single.host, 'wa.me');
+        expect(find.textContaining('WhatsApp se ha abierto'), findsOneWidget);
+
+        // Si el dispositivo no lo abre, se dice.
+        opens = false;
+        await tester.tap(find.text('Pasar el ticket por WhatsApp'));
+        await tester.pumpAndSettle();
+        expect(
+          find.text('No se ha podido abrir WhatsApp en este dispositivo.'),
+          findsOneWidget,
+        );
+      },
+    );
+
     testWidgets('cobrada, el ticket se ve y se envía por email', (
       tester,
     ) async {
@@ -887,6 +950,175 @@ void main() {
       );
     });
 
+    testWidgets('sin impresora de tickets, imprimir no se ofrece', (
+      tester,
+    ) async {
+      await pumpCash(tester);
+      await tester.tap(find.text('Cobrar').first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Cobrar S/ 80.00'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Ver el ticket'), findsOneWidget);
+      expect(find.text('Imprimir el ticket'), findsNothing);
+      expect(printing.printed, isEmpty);
+    });
+
+    testWidgets(
+      'con impresora, el ticket se imprime al pedirlo, en una tira de su rollo',
+      (tester) async {
+        await pumpCash(
+          tester,
+          setup: (gateway) => gateway.printer = const TicketPrinter(
+            roll: TicketRoll.mm80,
+            host: '192.168.1.50',
+            printOnCharge: false,
+          ),
+        );
+        await tester.tap(find.text('Cobrar').first);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Cobrar S/ 80.00'));
+        await tester.pumpAndSettle();
+
+        // Al cobrar no sale solo: el centro no lo ha puesto así.
+        expect(printing.printed, isEmpty);
+        await tester.tap(find.text('Imprimir el ticket'));
+        await tester.pumpAndSettle();
+        expect(gateway.rollTicketsAsked.single, (
+          saleId: 'venta-cita-camila',
+          roll: TicketRoll.mm80,
+        ));
+        // A la impresora va la tira, no la hoja que se ve en pantalla.
+        expect(printing.printed.single, (bytes: 6, host: '192.168.1.50'));
+        expect(gateway.ticketsAsked, isEmpty);
+        expect(find.textContaining('No se ha podido imprimir'), findsNothing);
+
+        // Con la impresora apagada, lo dice y se puede reintentar.
+        printing.off = true;
+        await tester.tap(find.text('Imprimir el ticket'));
+        await tester.pumpAndSettle();
+        expect(
+          find.text(
+            'No se ha podido imprimir el ticket. Comprueba que la impresora '
+            'está encendida y conectada, y vuelve a intentarlo.',
+          ),
+          findsOneWidget,
+        );
+        printing.off = false;
+        await tester.tap(find.text('Imprimir el ticket'));
+        await tester.pumpAndSettle();
+        expect(find.textContaining('No se ha podido imprimir'), findsNothing);
+        expect(printing.printed, hasLength(2));
+
+        // Si lo que falla es pedir el ticket, se dice lo que ha pasado.
+        gateway.failure = const CashFailure(CashFailureReason.unreachable);
+        await tester.tap(find.text('Imprimir el ticket'));
+        await tester.pumpAndSettle();
+        expect(find.textContaining('conexión'), findsOneWidget);
+        expect(printing.printed, hasLength(2));
+      },
+    );
+
+    testWidgets(
+      'si el centro lo ha puesto así, el ticket sale solo al cobrar',
+      (tester) async {
+        await pumpCash(
+          tester,
+          setup: (gateway) => gateway.printer = const TicketPrinter(
+            roll: TicketRoll.mm58,
+            host: '192.168.1.50',
+            printOnCharge: true,
+          ),
+        );
+        await tester.tap(find.text('Cobrar').first);
+        await tester.pumpAndSettle();
+        expect(printing.printed, isEmpty);
+        await tester.tap(find.text('Cobrar S/ 80.00'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Cobrado.'), findsOneWidget);
+        expect(gateway.rollTicketsAsked.single, (
+          saleId: 'venta-cita-camila',
+          roll: TicketRoll.mm58,
+        ));
+        expect(printing.printed.single, (bytes: 6, host: '192.168.1.50'));
+        // Se puede sacar otra copia.
+        await tester.tap(find.text('Imprimir el ticket'));
+        await tester.pumpAndSettle();
+        expect(printing.printed, hasLength(2));
+
+        // Al volver a la venta desde la lista no se imprime otra vez sola.
+        await tester.tap(find.text('Listo'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Ventas de la caja'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Camila Paredes Ríos'));
+        await tester.pumpAndSettle();
+        expect(find.text('Imprimir el ticket'), findsOneWidget);
+        expect(printing.printed, hasLength(2));
+      },
+    );
+
+    testWidgets(
+      'si el ticket no sale solo al cobrar, la venta queda cobrada y lo dice',
+      (tester) async {
+        await pumpCash(
+          tester,
+          setup: (gateway) => gateway.printer = const TicketPrinter(
+            roll: TicketRoll.mm80,
+            host: '192.168.1.50',
+            printOnCharge: true,
+          ),
+        );
+        printing.off = true;
+        await tester.tap(find.text('Cobrar').first);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Cobrar S/ 80.00'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Cobrado.'), findsOneWidget);
+        expect(gateway.paidSales, contains('venta-cita-camila'));
+        expect(find.textContaining('No se ha podido imprimir'), findsOneWidget);
+      },
+    );
+
+    // La del centro solo vale para un ordenador: no tiene dirección en la red.
+    void installedOnly(FakeCashGateway gateway) =>
+        gateway.printer = const TicketPrinter(
+          roll: TicketRoll.mm80,
+          host: null,
+          printOnCharge: true,
+        );
+
+    testWidgets('una impresora sin dirección en la red no sirve a una tablet', (
+      tester,
+    ) async {
+      await pumpCash(tester, setup: installedOnly);
+      await tester.tap(find.text('Cobrar').first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Cobrar S/ 80.00'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Cobrado.'), findsOneWidget);
+      expect(find.text('Imprimir el ticket'), findsNothing);
+      expect(printing.printed, isEmpty);
+      expect(gateway.rollTicketsAsked, isEmpty);
+    });
+
+    testWidgets(
+      'un ordenador imprime sin dirección, con la que tiene instalada',
+      (tester) async {
+        await pumpCash(tester, computer: true, setup: installedOnly);
+        await tester.tap(find.text('Cobrar').first);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Cobrar S/ 80.00'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Imprimir el ticket'), findsOneWidget);
+        expect(printing.printed.single, (bytes: 6, host: null));
+      },
+    );
+
     testWidgets('sin un email al que enviar el ticket, lo dice', (
       tester,
     ) async {
@@ -905,83 +1137,6 @@ void main() {
         findsOneWidget,
       );
       expect(gateway.ticketsSent, isEmpty);
-    });
-
-    testWidgets(
-      'los comprobantes sin número se anotan uno a uno, del más antiguo al último',
-      (tester) async {
-        await pumpCash(tester);
-        await tester.tap(find.text('2 comprobantes sin número'));
-        await tester.pumpAndSettle();
-
-        expect(find.text('Comprobantes sin número'), findsOneWidget);
-        expect(find.text('2 POR ANOTAR'), findsOneWidget);
-        // Sale elegido el más antiguo, con lo que hace falta para emitirlo fuera.
-        expect(find.text('Factura · S/ 80.00'), findsOneWidget);
-        expect(find.text('Cobrado el mar, 17 nov · 13:41'), findsOneWidget);
-        expect(find.text('20123456789'), findsOneWidget);
-        expect(find.text('Estudio Paredes SAC'), findsOneWidget);
-        expect(find.text('Av. Larco 123'), findsOneWidget);
-        expect(find.text('Depilación láser axilas'), findsOneWidget);
-        // Sin serie y número no se anota.
-        expect(enabled(tester, 'Anotar el número'), isFalse);
-
-        // Un número que ya está en otro comprobante de la serie no vale, y lo dice.
-        await tester.enterText(field('Serie'), ' F001 ');
-        await tester.enterText(field('Número'), FakeCashGateway.takenNumber);
-        await tester.pump();
-        await tester.tap(find.text('Anotar el número'));
-        await tester.pumpAndSettle();
-        expect(find.textContaining('ya está anotado en otro'), findsOneWidget);
-        expect(gateway.numbered, isEmpty);
-
-        await tester.enterText(field('Número'), '00000045');
-        await tester.pump();
-        await tester.tap(find.text('Anotar el número'));
-        await tester.pumpAndSettle();
-        expect(gateway.numbered['factura'], (
-          series: 'F001',
-          number: '00000045',
-        ));
-
-        // Anotado, pasa al que queda, con los campos limpios.
-        expect(find.text('1 POR ANOTAR'), findsOneWidget);
-        expect(find.text('Boleta de venta · S/ 140.00'), findsOneWidget);
-        expect(find.text('Sin datos'), findsOneWidget);
-        expect(find.text('F001'), findsNothing);
-
-        await tester.enterText(field('Serie'), 'B001');
-        await tester.enterText(field('Número'), '7');
-        await tester.pump();
-        await tester.tap(find.text('Anotar el número'));
-        await tester.pumpAndSettle();
-        expect(find.text('No queda ninguno por anotar.'), findsOneWidget);
-
-        // De vuelta en la caja ya no hay nada que avisar.
-        await tester.tap(find.byIcon(Icons.arrow_back));
-        await tester.pumpAndSettle();
-        expect(find.textContaining('sin número'), findsNothing);
-        expect(find.text('POR COBRAR'), findsOneWidget);
-      },
-    );
-
-    testWidgets('se puede anotar primero cualquiera de ellos', (tester) async {
-      await pumpCash(tester);
-      await tester.tap(find.text('2 comprobantes sin número'));
-      await tester.pumpAndSettle();
-
-      await tester.tap(find.text('Boleta de venta'));
-      await tester.pumpAndSettle();
-      expect(find.text('Boleta de venta · S/ 140.00'), findsOneWidget);
-
-      await tester.enterText(field('Serie'), 'B001');
-      await tester.enterText(field('Número'), '12');
-      await tester.pump();
-      await tester.tap(find.text('Anotar el número'));
-      await tester.pumpAndSettle();
-
-      expect(gateway.numbered.keys, ['boleta']);
-      expect(find.text('Factura · S/ 80.00'), findsOneWidget);
     });
 
     /// Cobra la cita de Camila en efectivo justo y vuelve a la caja.
@@ -1080,6 +1235,45 @@ void main() {
         await tester.tap(find.text('Listo'));
         await tester.pumpAndSettle();
         expect(find.text('Anulada'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'el ticket de una venta anulada se ve y se imprime: dice que está anulada',
+      (tester) async {
+        await pumpCash(
+          tester,
+          setup: (gateway) => gateway.printer = const TicketPrinter(
+            roll: TicketRoll.mm80,
+            host: '192.168.1.50',
+            printOnCharge: false,
+          ),
+        );
+        await chargeCamila(tester);
+        await tester.tap(find.text('Ventas de la caja'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Camila Paredes Ríos'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Anular la venta'));
+        await tester.pumpAndSettle();
+        await tester.enterText(field('Motivo'), 'Error al cobrar');
+        await tester.tap(find.text('Saldo a favor'));
+        await tester.pump();
+        await tester.tap(find.widgetWithText(FilledButton, 'Anular la venta'));
+        await tester.pumpAndSettle();
+        expect(find.text('Esta venta está anulada.'), findsOneWidget);
+
+        await tester.tap(find.text('Imprimir el ticket'));
+        await tester.pumpAndSettle();
+        expect(gateway.rollTicketsAsked.single, (
+          saleId: 'venta-cita-camila',
+          roll: TicketRoll.mm80,
+        ));
+        expect(printing.printed.single, (bytes: 6, host: '192.168.1.50'));
+
+        await tester.tap(find.text('Ver el ticket'));
+        await tester.pumpAndSettle();
+        expect(gateway.ticketsAsked, ['venta-cita-camila']);
       },
     );
 
@@ -1204,6 +1398,12 @@ void main() {
       expect(find.text('Faltaron S/ 10.00'), findsNWidgets(2));
       expect(find.text('Falta un billete'), findsOneWidget);
       expect(find.text('S/ 310.00'), findsOneWidget);
+      // Solo el método con comisión dice lo que se queda su proveedor y lo que llega.
+      expect(
+        find.text('Comisión estimada S/ 9.15 · te llegan S/ 300.85'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('Comisión estimada'), findsOneWidget);
       expect(find.text('11:20 · Compra de algodón'), findsOneWidget);
       expect(find.text('− S/ 20.00'), findsOneWidget);
 
@@ -1484,6 +1684,15 @@ void main() {
         await tester.tap(find.text('Aprobar el descuento'));
         await tester.pumpAndSettle();
         expect(find.text('Ese PIN no es de administración.'), findsOneWidget);
+        // El PIN que no ha valido no se queda escrito.
+        expect(
+          tester
+              .widget<TextField>(field('PIN de administración'))
+              .controller
+              ?.text,
+          isEmpty,
+        );
+        expect(enabled(tester, 'Aprobar el descuento'), isFalse);
 
         await tester.enterText(
           field('PIN de administración'),
@@ -1593,47 +1802,76 @@ void main() {
       expect(gateway.contents['venta-cita-camila']!.credit, 30);
     });
 
-    testWidgets('sin tocar nada se da la boleta, sin datos de quien compra', (
+    testWidgets(
+      'sin tocar nada se da la boleta a nombre de la clienta, con su DNI',
+      (tester) async {
+        await pumpCash(tester);
+        await tester.tap(find.text('Cobrar').first);
+        await tester.pumpAndSettle();
+
+        // En una línea, sin campos ni tipos de documento que elegir.
+        expect(find.text('COMPROBANTE'), findsOneWidget);
+        expect(
+          find.text('A nombre de Camila Paredes Ríos · DNI 45678903'),
+          findsOneWidget,
+        );
+        expect(find.text('CE'), findsNothing);
+        expect(find.text('Número de DNI'), findsNothing);
+        await tester.tap(find.text('Cobrar S/ 80.00'));
+        await tester.pumpAndSettle();
+
+        final document = gateway.payments.single.document!;
+        expect(document.typeCode, 'BOLETA');
+        expect(document.buyer!.documentType, 'DNI');
+        expect(document.buyer!.documentNumber, '45678903');
+        expect(document.buyer!.name, 'Camila Paredes Ríos');
+      },
+    );
+
+    testWidgets('sus datos se quitan y la boleta va sin datos de nadie', (
       tester,
     ) async {
       await pumpCash(tester);
       await tester.tap(find.text('Cobrar').first);
       await tester.pumpAndSettle();
 
-      expect(find.text('COMPROBANTE'), findsOneWidget);
+      await tester.tap(find.text('Quitar sus datos'));
+      await tester.pump();
       expect(find.text('Sin datos de quien compra.'), findsOneWidget);
       await tester.tap(find.text('Cobrar S/ 80.00'));
       await tester.pumpAndSettle();
 
-      final document = gateway.payments.single.document!;
-      expect(document.typeCode, 'BOLETA');
-      expect(document.buyer, isNull);
+      expect(gateway.payments.single.document!.buyer, isNull);
     });
 
-    testWidgets(
-      'en la boleta se pueden poner sus datos, que ya llegan escritos',
-      (tester) async {
-        await pumpCash(tester);
-        await tester.tap(find.text('Cobrar').first);
-        await tester.pumpAndSettle();
+    testWidgets('se pueden cambiar sus datos; otro documento solo si se pide', (
+      tester,
+    ) async {
+      await pumpCash(tester);
+      await tester.tap(find.text('Cobrar').first);
+      await tester.pumpAndSettle();
 
-        await tester.tap(find.text('Poner sus datos'));
-        await tester.pump();
-        expect(find.text('45678903'), findsOneWidget);
-        expect(find.text('Camila Paredes Ríos'), findsWidgets);
-        // Puede identificarse con otro documento.
-        await tester.tap(find.text('CE'));
-        await tester.pump();
-        await tester.enterText(field('Número de CE'), ' 001234567 ');
-        await tester.tap(find.text('Cobrar S/ 80.00'));
-        await tester.pumpAndSettle();
+      await tester.tap(find.text('Quitar sus datos'));
+      await tester.pump();
+      await tester.tap(find.text('Poner sus datos'));
+      await tester.pump();
+      // Llegan escritos, y el DNI es opcional.
+      expect(find.text('45678903'), findsOneWidget);
+      expect(find.text('DNI (opcional)'), findsOneWidget);
+      expect(find.text('CE'), findsNothing);
+      await tester.tap(find.text('Otro documento'));
+      await tester.pump();
+      await tester.tap(find.text('CE'));
+      await tester.pump();
+      await tester.enterText(field('CE (opcional)'), ' 001234567 ');
+      await tester.tap(find.text('Cobrar S/ 80.00'));
+      await tester.pumpAndSettle();
 
-        final buyer = gateway.payments.single.document!.buyer!;
-        expect(buyer.documentType, 'CE');
-        expect(buyer.documentNumber, '001234567');
-        expect(buyer.name, 'Camila Paredes Ríos');
-      },
-    );
+      final buyer = gateway.payments.single.document!.buyer!;
+      expect(buyer.documentType, 'CE');
+      expect(buyer.documentNumber, '001234567');
+      expect(buyer.name, 'Camila Paredes Ríos');
+    });
 
     testWidgets('la factura pide el RUC y la razón social', (tester) async {
       await pumpCash(tester);
@@ -1691,17 +1929,20 @@ void main() {
       expect(buyer.name, 'Estudio Paredes SAC');
       expect(buyer.address, 'Av. Larco 123');
 
-      // Al cobrar se ve qué comprobante se pidió, a nombre de quién y que falta su número.
+      // Al cobrar se ve qué comprobante se pidió y a nombre de quién, para emitirlo fuera.
       expect(find.text('COMPROBANTE'), findsOneWidget);
       expect(
         find.text('Estudio Paredes SAC · RUC 20123456789'),
         findsOneWidget,
       );
-      expect(find.text('Sin número'), findsOneWidget);
       expect(
-        find.textContaining('anota su número en «Comprobantes sin número»'),
+        find.text(
+          'Se emite fuera de la app y se entrega aparte: el ticket no lo sustituye.',
+        ),
         findsOneWidget,
       );
+      // En la caja no hay nada que anotar de él.
+      expect(find.textContaining('sin número'), findsNothing);
     });
 
     testWidgets('una boleta grande pide el documento de quien compra', (
@@ -1779,7 +2020,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(
-          find.text('La caja está cerrada. Ábrela para seguir.'),
+          find.text('La caja está cerrada. Hay que abrirla para seguir.'),
           findsOneWidget,
         );
         expect(paid, 0);

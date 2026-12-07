@@ -74,7 +74,7 @@ class _ConsentStartState extends State<ConsentStart> {
 
     // Tapa la agenda y el detalle: mientras se pide el PIN no se toca nada más.
     return ColoredBox(
-      color: const Color(0x99222120),
+      color: AppColors.veilStrong,
       child: Center(
         child: Material(
           color: AppColors.white,

@@ -9,7 +9,7 @@ import '../../domain/model/session_notes.dart';
 import 'list_editor_words.dart';
 
 /// Cómo se llama una forma de rellenar un campo.
-String noteFieldKindName(AppLocalizations l10n, NoteFieldKind kind) =>
+String _noteFieldKindName(AppLocalizations l10n, NoteFieldKind kind) =>
     switch (kind) {
       NoteFieldKind.text => l10n.noteFieldText,
       NoteFieldKind.number => l10n.noteFieldNumber,
@@ -19,14 +19,14 @@ String noteFieldKindName(AppLocalizations l10n, NoteFieldKind kind) =>
 
 /// Un campo en una línea: «Elegir de una lista: I, II, III · Obligatorio», o lo que le
 /// falta para poder guardarse.
-String noteFieldSummary(AppLocalizations l10n, NoteField field) =>
+String _noteFieldSummary(AppLocalizations l10n, NoteField field) =>
     switch (field.flaw) {
       NoteFieldFlaw.noLabel => l10n.noteFieldFlawLabel,
       NoteFieldFlaw.options => l10n.noteFieldFlawOptions,
       null => [
         field.kind == NoteFieldKind.select
             ? l10n.noteFieldSelectOf(field.options.join(', '))
-            : noteFieldKindName(l10n, field.kind),
+            : _noteFieldKindName(l10n, field.kind),
         if (field.required) l10n.noteFieldRequiredShort,
       ].join(' · '),
     };
@@ -114,7 +114,7 @@ class _NoteFieldsEditorState extends State<NoteFieldsEditor> {
         child: EntryLine(
           title:
               '${index + 1}. ${label.isEmpty ? l10n.noteFieldUnnamed : label}',
-          summary: noteFieldSummary(l10n, field),
+          summary: _noteFieldSummary(l10n, field),
           flawed: field.flaw != null,
         ),
       );
@@ -139,7 +139,7 @@ class _NoteFieldsEditorState extends State<NoteFieldsEditor> {
           children: [
             for (final kind in NoteFieldKind.values)
               OptionButton(
-                label: noteFieldKindName(l10n, kind),
+                label: _noteFieldKindName(l10n, kind),
                 selected: field.kind == kind,
                 pill: true,
                 onTap: enabled

@@ -6,7 +6,8 @@ enum MessageKind {
   /// El aviso de que la cita ha pasado a otro día.
   rescheduleNotice,
 
-  /// El correo que acompaña al comprobante de una compra.
+  /// Lo que acompaña al comprobante de una compra: el correo que lo lleva adjunto y el
+  /// WhatsApp que lleva su enlace.
   receiptDelivery,
 
   /// El correo que acompaña a la copia de lo que la clienta firma.
@@ -16,11 +17,15 @@ enum MessageKind {
   bool get aboutAppointment =>
       this == appointmentReminder || this == rescheduleNotice;
 
-  /// Los datos que ese mensaje sabe rellenar, en el orden en que se ofrecen. En un
-  /// comprobante o en la copia de un documento no hay servicios que decir.
-  List<MessageField> get fields => [
+  /// Los datos que ese mensaje sabe rellenar por ese canal, en el orden en que se ofrecen.
+  /// En un comprobante o en la copia de un documento no hay servicios que decir; y el
+  /// enlace al comprobante solo va en su WhatsApp: en el correo va adjunto.
+  List<MessageField> fieldsFor(MessageChannel channel) => [
     for (final field in MessageField.values)
-      if (field != MessageField.services || aboutAppointment) field,
+      if ((field != MessageField.services || aboutAppointment) &&
+          (field != MessageField.link ||
+              (this == receiptDelivery && channel == MessageChannel.whatsapp)))
+        field,
   ];
 }
 
@@ -37,7 +42,10 @@ enum MessageField {
   centerName('center.name'),
   centerAddress('center.address'),
   centerPhone('center.phone'),
-  centerWhatsapp('center.whatsapp');
+  centerWhatsapp('center.whatsapp'),
+
+  /// El enlace que abre el comprobante.
+  link('link');
 
   const MessageField(this.key);
 
@@ -93,8 +101,8 @@ class MessageText {
 
   /// Lo primero que lleva entre llaves y que ese mensaje no sabe rellenar, tal como está
   /// escrito; `null` si no hay nada así.
-  String? strangerIn(MessageKind kind) {
-    final known = {for (final field in kind.fields) field.key};
+  String? strangerIn(MessageKind kind, MessageChannel channel) {
+    final known = {for (final field in kind.fieldsFor(channel)) field.key};
     for (final part in _parts) {
       for (final match in _field.allMatches(part)) {
         if (!known.contains(match.group(1))) {
@@ -118,7 +126,7 @@ class MessageText {
     if (channel == MessageChannel.email && subject.trim().isEmpty) {
       return MessageFlaw.noSubject;
     }
-    if (strangerIn(kind) != null) {
+    if (strangerIn(kind, channel) != null) {
       return MessageFlaw.strangeField;
     }
     return _looseBraces ? MessageFlaw.looseBraces : null;

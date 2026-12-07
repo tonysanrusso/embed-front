@@ -25,7 +25,11 @@ class ActivityResponse {
 
     required  this.actorType,
 
+     this.actorId,
+
      this.actorName,
+
+     this.subject,
 
     required  this.action,
 
@@ -68,6 +72,19 @@ class ActivityResponse {
 
 
 
+      /// Quien lo hizo, si fue un empleado
+  @JsonKey(
+    
+    name: r'actorId',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final String? actorId;
+
+
+
       /// Nombre del empleado. No viene si lo hizo la plataforma o el sistema.
   @JsonKey(
     
@@ -78,6 +95,19 @@ class ActivityResponse {
 
 
   final String? actorName;
+
+
+
+      /// El nombre de lo que se toco (el servicio, el documento, la persona), cuando el cambio lo dejo apuntado 
+  @JsonKey(
+    
+    name: r'subject',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final String? subject;
 
 
 
@@ -114,7 +144,9 @@ class ActivityResponse {
       other.id == id &&
       other.occurredAt == occurredAt &&
       other.actorType == actorType &&
+      other.actorId == actorId &&
       other.actorName == actorName &&
+      other.subject == subject &&
       other.action == action &&
       other.entityType == entityType;
 
@@ -123,7 +155,9 @@ class ActivityResponse {
         id.hashCode +
         occurredAt.hashCode +
         actorType.hashCode +
+        actorId.hashCode +
         actorName.hashCode +
+        subject.hashCode +
         action.hashCode +
         entityType.hashCode;
 

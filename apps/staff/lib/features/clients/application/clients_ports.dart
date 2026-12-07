@@ -33,7 +33,6 @@ final clientAttendanceProvider = FutureProvider.autoDispose
       (ref, clientId) => ref.watch(clientsGatewayProvider).attendance(clientId),
     );
 
-/// Lo que una clienta ha autorizado, mientras su ficha está abierta.
 /// Las citas de una ficha, con tantas de su historial como se pidan.
 final clientVisitsProvider = FutureProvider.autoDispose
     .family<ClientVisits, ({String clientId, int historyLimit})>(
@@ -57,6 +56,7 @@ final visitSalesProvider = FutureProvider.autoDispose
           ref.watch(clientsGatewayProvider).visitSales(appointmentId),
     );
 
+/// Lo que una clienta ha autorizado, mientras su ficha está abierta.
 final clientAuthorizationsProvider = FutureProvider.autoDispose
     .family<List<ClientAuthorization>, String>(
       (ref, clientId) =>

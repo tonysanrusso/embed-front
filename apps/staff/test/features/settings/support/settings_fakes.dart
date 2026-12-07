@@ -21,6 +21,7 @@ import 'package:embed_staff/features/settings/domain/model/distinct_day.dart';
 import 'package:embed_staff/features/settings/domain/model/report.dart';
 import 'package:embed_staff/features/settings/domain/model/session_notes.dart';
 import 'package:embed_staff/features/settings/domain/model/settings_failure.dart';
+import 'package:embed_staff/features/settings/domain/model/ticket_printer_setup.dart';
 import 'package:embed_staff/features/settings/domain/model/skip_reasons.dart';
 import 'package:embed_staff/features/settings/domain/model/staff_exception.dart';
 import 'package:embed_staff/features/settings/domain/model/staff_schedule.dart';
@@ -43,6 +44,14 @@ import 'package:embed_staff/features/settings/domain/port/setup_gateway.dart';
 import 'package:embed_staff/features/settings/domain/port/skip_reasons_gateway.dart';
 import 'package:embed_staff/features/settings/domain/port/staff_schedule_gateway.dart';
 import 'package:embed_staff/features/settings/domain/port/team_gateway.dart';
+
+/// Un servicio de un tirón, sin limpieza después y sin días que dejar entre sesiones.
+const plainTiming = ServiceTiming(
+  phases: [],
+  cleanupMinutes: 0,
+  cleanupBusy: false,
+  minDaysBetween: null,
+);
 
 /// Los datos de un negocio de mentira, en Perú: le falta elegir régimen.
 class FakeBusinessGateway implements BusinessGateway {
@@ -181,11 +190,26 @@ class FakeCashSettingsGateway implements CashSettingsGateway {
     'plin': 'Plin',
   };
 
+  /// Lo que cuesta cobrar con cada método; el que no está, nada.
+  final fees = <String, MethodFee>{};
+
   @override
   Future<List<AcceptedMethod>> methods() async => [
     for (final id in order)
-      AcceptedMethod(id: id, name: _names[id]!, enabled: enabled.contains(id)),
+      AcceptedMethod(
+        id: id,
+        name: _names[id]!,
+        enabled: enabled.contains(id),
+        cash: id == 'efectivo',
+        fee: fees[id] ?? MethodFee.none,
+      ),
   ];
+
+  @override
+  Future<void> setMethodFee(String methodId, MethodFee fee) async {
+    _failIfAsked();
+    fees[methodId] = fee;
+  }
 
   @override
   Future<void> orderMethods(List<String> methodIds) async {
@@ -201,6 +225,30 @@ class FakeCashSettingsGateway implements CashSettingsGateway {
     } else {
       this.enabled.remove(methodId);
     }
+  }
+
+  /// La impresora de tickets del centro, que nace sin ninguna; las veces que se ha
+  /// guardado, y los rollos para los que se ha pedido un ticket de prueba.
+  TicketPrinterSetup? printerNow;
+  int printerSaves = 0;
+  final samplesAsked = <PrinterRoll>[];
+
+  @override
+  Future<TicketPrinterSetup?> ticketPrinter() async => printerNow;
+
+  @override
+  Future<void> saveTicketPrinter(TicketPrinterSetup? printer) async {
+    _failIfAsked();
+    printerSaves++;
+    printerNow = printer;
+  }
+
+  /// El ticket de prueba ocupa 5 bytes.
+  @override
+  Future<Uint8List> sampleTicket(PrinterRoll roll) async {
+    _failIfAsked();
+    samplesAsked.add(roll);
+    return Uint8List.fromList([37, 80, 68, 70, 45]);
   }
 }
 
@@ -349,6 +397,38 @@ class FakeTeamGateway implements TeamGateway {
   /// Los PIN que se han puesto, por persona.
   final pins = <String, String>{};
 
+  /// Las citas por venir de cada persona; quien no está no tiene ninguna.
+  final upcoming = <String, int>{};
+
+  /// De las que se pasen, cuántas no caben.
+  var handoverLeft = 0;
+
+  /// Los traspasos hechos: de quién a quién.
+  final handovers = <(String, String)>[];
+
+  @override
+  Future<int> upcomingAppointments(String id) async => upcoming[id] ?? 0;
+
+  @override
+  Future<HandoverResult> handOver(String fromId, TeamMember to) async {
+    _failIfTold();
+    handovers.add((fromId, to.id));
+    final all = upcoming[fromId] ?? 0;
+    upcoming[fromId] = handoverLeft;
+    return HandoverResult(
+      toName: to.data.fullName,
+      moved: all - handoverLeft,
+      left: [
+        for (var index = 0; index < handoverLeft; index++)
+          HandoverLeft(
+            at: DateTime(2027, 3, 1, 12),
+            clientName: 'Luz Vega',
+            message: 'El hueco ya está ocupado',
+          ),
+      ],
+    );
+  }
+
   /// Los servicios que tiene marcados cada persona.
   final services = <String, Set<String>>{
     'e1': {'s1'},
@@ -366,6 +446,7 @@ class FakeTeamGateway implements TeamGateway {
         color: '#3E5C76',
         clinicalPermission: true,
         schedulingPermission: false,
+        chargingPermission: false,
         active: true,
       ),
     ),
@@ -377,6 +458,7 @@ class FakeTeamGateway implements TeamGateway {
         roles: {TeamRole.reception},
         clinicalPermission: false,
         schedulingPermission: false,
+        chargingPermission: false,
         active: true,
       ),
     ),
@@ -389,6 +471,7 @@ class FakeTeamGateway implements TeamGateway {
         email: 'valeria@lumiere.test',
         clinicalPermission: true,
         schedulingPermission: false,
+        chargingPermission: false,
         active: true,
       ),
     ),
@@ -400,6 +483,7 @@ class FakeTeamGateway implements TeamGateway {
         roles: {TeamRole.professional},
         clinicalPermission: true,
         schedulingPermission: false,
+        chargingPermission: false,
         active: false,
       ),
     ),
@@ -514,6 +598,39 @@ class FakeStaffScheduleGateway implements StaffScheduleGateway {
 
   /// El día de hoy en la sede: un viernes.
   final today = DateTime(2026, 11, 20);
+
+  /// Las semanas del cuadrante que se han pedido, contadas desde la de hoy.
+  final rosterWeeks = <int>[];
+
+  /// Esta semana Camila trabaja de lunes a viernes, partido, y el miércoles está de
+  /// vacaciones; las demás semanas, nadie tiene horario.
+  @override
+  Future<Roster> roster(int weeksAhead) async {
+    rosterWeeks.add(weeksAhead);
+    const shift = RosterDay(
+      kind: RosterDayKind.working,
+      slots: [
+        OpeningSlot(opens: 9 * 60, closes: 14 * 60),
+        OpeningSlot(opens: 16 * 60, closes: 20 * 60),
+      ],
+    );
+    return Roster(
+      monday: DateTime(2026, 11, 16 + 7 * weeksAhead),
+      today: today,
+      days: {
+        if (weeksAhead == 0)
+          'e1': const [
+            shift,
+            shift,
+            RosterDay(kind: RosterDayKind.vacation),
+            shift,
+            shift,
+            RosterDay.off,
+            RosterDay.off,
+          ],
+      },
+    );
+  }
 
   List<WorkShift> shiftsNow = const [
     WorkShift(
@@ -648,7 +765,7 @@ class FakeCatalogGateway implements CatalogGateway {
         active: true,
       ),
       variants: [],
-      timing: ServiceTiming.plain,
+      timing: plainTiming,
       deposit: ServiceDeposit.none,
       levelPrices: {},
       professionalPrices: {},
@@ -679,7 +796,7 @@ class FakeCatalogGateway implements CatalogGateway {
           price: 250,
         ),
       ],
-      timing: ServiceTiming.plain,
+      timing: plainTiming,
       deposit: ServiceDeposit.none,
       levelPrices: {},
       professionalPrices: {},
@@ -724,7 +841,7 @@ class FakeCatalogGateway implements CatalogGateway {
         active: false,
       ),
       variants: [],
-      timing: ServiceTiming.plain,
+      timing: plainTiming,
       deposit: ServiceDeposit.none,
       levelPrices: {},
       professionalPrices: {},
@@ -756,8 +873,31 @@ class FakeCatalogGateway implements CatalogGateway {
     }
   }
 
+  /// Los impuestos entre los que el centro elige; sin ninguno, no se pregunta.
+  List<TaxOption> taxes = const [];
+
+  /// Lo que se ha subido o bajado, y cuánto.
+  final moves = <({String id, int step})>[];
+
+  @override
+  Future<void> moveService(String id, int step) async {
+    _failIfTold();
+    moves.add((id: id, step: step));
+    final index = sheets.indexWhere((sheet) => sheet.id == id);
+    sheets = moved(sheets, index, step);
+  }
+
+  @override
+  Future<void> moveProduct(String id, int step) async {
+    _failIfTold();
+    moves.add((id: id, step: step));
+    final index = products.indexWhere((product) => product.id == id);
+    products = moved(products, index, step);
+  }
+
   @override
   Future<Catalog> catalog() async => Catalog(
+    taxes: taxes,
     categories: categories,
     services: [
       for (final sheet in sheets)
@@ -767,7 +907,6 @@ class FakeCatalogGateway implements CatalogGateway {
           name: sheet.basics.name,
           price: sheet.basics.price!,
           durationMinutes: sheet.basics.durationMinutes,
-          hasVariants: sheet.variants.isNotEmpty,
           phased: sheet.phasedMinutes != null,
           active: sheet.basics.active,
         ),
@@ -795,7 +934,7 @@ class FakeCatalogGateway implements CatalogGateway {
       id: 's${_next++}',
       basics: basics,
       variants: const [],
-      timing: ServiceTiming.plain,
+      timing: plainTiming,
       deposit: ServiceDeposit.none,
       levelPrices: const {},
       professionalPrices: const {},
@@ -857,6 +996,8 @@ class FakeCatalogGateway implements CatalogGateway {
           name: variant.name,
           durationMinutes: variant.durationMinutes,
           price: variant.price,
+          phases: variant.phases,
+          levelPrices: variant.levelPrices,
         ),
     ],
   );
@@ -1229,6 +1370,12 @@ class FakeDocumentsGateway implements DocumentsGateway {
       for (final template in all)
         if (template.id != id) template,
     ];
+  }
+
+  @override
+  Future<void> discardDraft(String id) async {
+    _failIfTold();
+    _replace(id, draft: (_) => null);
   }
 
   @override
@@ -2201,9 +2348,17 @@ class FakeReportsGateway implements ReportsGateway {
   /// Desde cuándo se ha pedido cada vez.
   final activitySince = <DateTime?>[];
 
+  /// De quién se ha pedido cada vez; `null`, de todo el equipo.
+  final activityOf = <String?>[];
+
   @override
-  Future<ActivityPage> activity({required int page, DateTime? since}) async {
+  Future<ActivityPage> activity({
+    required int page,
+    DateTime? since,
+    String? employeeId,
+  }) async {
     activitySince.add(since);
+    activityOf.add(employeeId);
     _failIfTold();
     activityPages.add(page);
     return page == 0

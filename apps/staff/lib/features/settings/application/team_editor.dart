@@ -60,6 +60,16 @@ class TeamEditor {
     _ref.invalidate(teamSheetProvider);
   }
 
+  /// Pasa a [to] las citas por venir de [fromId] y dice cuáles no han cabido.
+  Future<HandoverResult> handOver(String fromId, String toId) async {
+    final sheet = await _ref.read(teamSheetProvider.future);
+    final to = sheet.members.firstWhere((member) => member.id == toId);
+    final result = await _ref.read(teamGatewayProvider).handOver(fromId, to);
+    // Las que queden son otras: se vuelven a contar.
+    _ref.invalidate(upcomingAppointmentsProvider(fromId));
+    return result;
+  }
+
   /// Le pone un PIN a alguien.
   Future<void> setPin(String id, String pin) async {
     await _ref.read(teamGatewayProvider).setPin(id, pin);

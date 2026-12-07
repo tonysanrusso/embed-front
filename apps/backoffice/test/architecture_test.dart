@@ -107,7 +107,10 @@ void main() {
 // El cliente generado, la librería HTTP y los fallos de la API del paquete común: solo los
 // adaptadores (`data`) los conocen.
 /// Modelo que comparten las dos apps: Dart puro, como el dominio que lo importa.
-const _sharedModel = ['package:embed_shared/templates/'];
+const _sharedModel = [
+  'package:embed_shared/templates/',
+  'package:embed_shared/validation/',
+];
 
 const _transportPackages = [
   'package:embed_backoffice_api/',

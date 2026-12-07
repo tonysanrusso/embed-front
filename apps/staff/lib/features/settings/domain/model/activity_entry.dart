@@ -18,6 +18,7 @@ class ActivityEntry {
     required this.actor,
     required this.action,
     this.actorName,
+    this.subject,
   });
 
   final String id;
@@ -31,6 +32,10 @@ class ActivityEntry {
 
   /// El código de lo que se hizo, tal como lo guarda el servidor: `CASH_SESSION_CLOSED`.
   final String action;
+
+  /// El nombre de lo que se tocó —el servicio, el documento, la persona—, cuando el
+  /// cambio lo dejó apuntado.
+  final String? subject;
 }
 
 /// Un tramo del registro, del más reciente al más antiguo.

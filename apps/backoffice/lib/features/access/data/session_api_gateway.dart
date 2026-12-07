@@ -25,6 +25,7 @@ class SessionApiGateway implements SessionGateway {
       );
       _client.setAccessToken(session.accessToken);
       return PanelUser(
+        id: session.user.id,
         fullName: session.user.fullName,
         superadmin: session.user.role == dto.PlatformUserRole.SUPERADMIN,
       );

@@ -13,6 +13,7 @@ import '../../domain/model/settings_failure.dart';
 import '../../domain/model/team_member.dart';
 import 'save_row.dart';
 import 'settings_failure_text.dart';
+import 'team_handover.dart';
 import 'team_text.dart';
 
 /// La ficha de alguien del equipo, para darle de alta o para cambiarla. Cada bloque sale
@@ -58,6 +59,7 @@ class _TeamMemberFormState extends ConsumerState<TeamMemberForm> {
   late String? _color = _saved?.color;
   late bool _clinical = _saved?.clinicalPermission ?? false;
   late bool _scheduling = _saved?.schedulingPermission ?? false;
+  late bool _charging = _saved?.chargingPermission ?? false;
 
   /// Se ha tocado algo: hasta entonces no se señala lo que falta.
   bool _touched = false;
@@ -85,6 +87,10 @@ class _TeamMemberFormState extends ConsumerState<TeamMemberForm> {
   /// Lo escrito, tal como se guardaría.
   TeamMemberData get _typed {
     final number = _orNull(_document.text);
+    // Reservar y cobrar aparte son de quien solo atiende. Si pasa a llevar algo del
+    // centro ya los tiene por ello, y no se le guardan: así no vuelven solos el día que
+    // deje de llevarlo.
+    final onlyAttends = _attends && _desk == null;
     return TeamMemberData(
       fullName: _name.text.trim(),
       roles: {if (_attends) TeamRole.professional, ?_desk},
@@ -97,7 +103,8 @@ class _TeamMemberFormState extends ConsumerState<TeamMemberForm> {
       levelId: _levelId,
       color: _color,
       clinicalPermission: _clinical,
-      schedulingPermission: _scheduling,
+      schedulingPermission: onlyAttends && _scheduling,
+      chargingPermission: onlyAttends && _charging,
       active: _saved?.active ?? true,
     );
   }
@@ -146,6 +153,7 @@ class _TeamMemberFormState extends ConsumerState<TeamMemberForm> {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final sheet = widget.sheet;
+    final member = _member;
     final saved = _saved;
     final typed = _typed;
     final failure = _failure;
@@ -290,13 +298,21 @@ class _TeamMemberFormState extends ConsumerState<TeamMemberForm> {
           value: _clinical,
           onChanged: (value) => _touch(() => _clinical = value),
         ),
-        if (typed.schedulingIsOptional)
+        // Lo que quien solo atiende puede hacer además, si el centro se lo da.
+        if (typed.onlyAttends) ...[
           _SwitchRow(
             title: l10n.teamScheduling,
             hint: l10n.teamSchedulingHint,
             value: _scheduling,
             onChanged: (value) => _touch(() => _scheduling = value),
           ),
+          _SwitchRow(
+            title: l10n.teamCharging,
+            hint: l10n.teamChargingHint,
+            value: _charging,
+            onChanged: (value) => _touch(() => _charging = value),
+          ),
+        ],
         const Divider(height: 28, color: AppColors.line),
         Text(l10n.teamData, style: text.titleMedium),
         const SizedBox(height: 10),
@@ -388,6 +404,23 @@ class _TeamMemberFormState extends ConsumerState<TeamMemberForm> {
           NoticeBanner(text: settingsFailureText(l10n, failure)),
         ],
         const SizedBox(height: 18),
+        // Quien atiende y se va, o deja de atender, no puede dejar citas por delante:
+        // aquí se ven y se pasan de una vez a otra persona.
+        if (member != null &&
+            saved != null &&
+            saved.attends &&
+            (_askLeave ||
+                failure?.reason == SettingsFailureReason.hasAppointments))
+          TeamHandover(
+            member: member,
+            others: [
+              for (final other in sheet.members)
+                if (other.id != member.id &&
+                    other.data.active &&
+                    other.data.attends)
+                  other,
+            ],
+          ),
         if (_askLeave && saved != null) ...[
           Text(l10n.teamLeaveAsk, style: text.bodyMedium),
           const SizedBox(height: 10),

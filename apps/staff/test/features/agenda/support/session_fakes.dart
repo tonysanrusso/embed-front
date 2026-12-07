@@ -117,6 +117,16 @@ class FakeSessionGateway implements SessionGateway {
     photos.add((lineId: lineId, moment: moment, photo: photo));
   }
 
+  /// Las fotos que la sesión ya tenía guardadas antes de abrir la pantalla.
+  List<Uint8List> alreadySaved = const [];
+
+  @override
+  Future<List<Uint8List>> savedPhotos(
+    String appointmentId,
+    String lineId, {
+    required PhotoMoment moment,
+  }) async => alreadySaved;
+
   void _failIfAsked() {
     final failure = this.failure;
     if (failure != null) {

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:embed_shared/ui/app_colors.dart';
+import 'package:embed_shared/ui/widgets/side_panel.dart';
 
 import '../../../../core/ui/clock_text.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -37,70 +38,41 @@ class FreeSlotPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
-    return Stack(
+    return SidePanel.narrow(
+      onDismiss: onClose,
       children: [
-        Positioned.fill(
-          child: GestureDetector(
-            onTap: onClose,
-            child: const ColoredBox(color: Color(0x33000000)),
-          ),
-        ),
-        Align(
-          alignment: AlignmentDirectional.centerEnd,
-          child: Material(
-            color: AppColors.white,
-            child: SizedBox(
-              width: 440,
-              height: double.infinity,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(28, 28, 28, 24),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: Text(
-                            l10n.freeSlotTitle(clockText(minute)),
-                            style: text.headlineMedium,
-                          ),
-                        ),
-                        IconButton(
-                          onPressed: onClose,
-                          tooltip: l10n.blockClose,
-                          icon: const Icon(Icons.close),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      '$professionalName · $dayText',
-                      style: text.bodyMedium?.copyWith(
-                        color: AppColors.inkMuted,
-                      ),
-                    ),
-                    const SizedBox(height: 24),
-                    FilledButton(
-                      onPressed: onBook,
-                      style: FilledButton.styleFrom(
-                        minimumSize: const Size(0, 56),
-                      ),
-                      child: Text(l10n.freeSlotBook),
-                    ),
-                    const SizedBox(height: 12),
-                    OutlinedButton(
-                      onPressed: onBlock,
-                      style: OutlinedButton.styleFrom(
-                        minimumSize: const Size(0, 52),
-                      ),
-                      child: Text(l10n.freeSlotBlock),
-                    ),
-                  ],
-                ),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Text(
+                l10n.freeSlotTitle(clockText(minute)),
+                style: text.headlineMedium,
               ),
             ),
-          ),
+            IconButton(
+              onPressed: onClose,
+              tooltip: l10n.blockClose,
+              icon: const Icon(Icons.close),
+            ),
+          ],
+        ),
+        const SizedBox(height: 4),
+        Text(
+          '$professionalName · $dayText',
+          style: text.bodyMedium?.copyWith(color: AppColors.inkMuted),
+        ),
+        const SizedBox(height: 24),
+        FilledButton(
+          onPressed: onBook,
+          style: FilledButton.styleFrom(minimumSize: const Size(0, 56)),
+          child: Text(l10n.freeSlotBook),
+        ),
+        const SizedBox(height: 12),
+        OutlinedButton(
+          onPressed: onBlock,
+          style: OutlinedButton.styleFrom(minimumSize: const Size(0, 52)),
+          child: Text(l10n.freeSlotBlock),
         ),
       ],
     );

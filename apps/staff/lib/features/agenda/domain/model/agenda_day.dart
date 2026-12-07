@@ -1,6 +1,8 @@
 import 'agenda_appointment.dart';
 import 'agenda_column.dart';
+import 'agenda_entry.dart';
 import 'agenda_entry_state.dart';
+import 'agenda_room.dart';
 import 'appointment_status.dart';
 import 'day_opening.dart';
 import 'minute_span.dart';
@@ -12,6 +14,7 @@ class AgendaDay {
     required this.opening,
     required this.columns,
     required this.appointments,
+    this.rooms = const [],
   });
 
   /// Lo que se muestra de un día en el que no hay nada que pintar: de 9:00 a 18:00.
@@ -22,6 +25,10 @@ class AgendaDay {
 
   /// Profesionales que trabajan ese día o que tienen algo en su agenda, por nombre.
   final List<AgendaColumn> columns;
+
+  /// Los espacios del centro con lo que los ocupa ese día, en su orden. Vacío si el centro
+  /// no tiene espacios: entonces no hay vista por espacio.
+  final List<AgendaRoom> rooms;
 
   /// Las citas del día que ocupan agenda, enteras, para abrir su detalle.
   final List<AgendaAppointment> appointments;
@@ -35,16 +42,17 @@ class AgendaDay {
   );
 
   /// Quien ya ha terminado y aún no ha pagado lo que se le hizo. Por la hora de su cita.
-  List<AgendaAppointment> get toCharge => _byHour(
-    appointments.where(
-      (appointment) =>
-          appointment.visit == VisitStatus.completed &&
-          appointment.payment != PaymentStatus.paid &&
-          appointment.services.any(
-            (service) => service.status == LineStatus.completed,
-          ),
-    ),
-  );
+  List<AgendaAppointment> get toCharge =>
+      _byHour(appointments.where((appointment) => appointment.toCharge));
+
+  /// No queda nada por hacer hoy en el centro: hubo citas, todas han terminado y están
+  /// cobradas. Es el momento de cerrar la caja.
+  bool get over =>
+      appointments.isNotEmpty &&
+      appointments.every(
+        (appointment) =>
+            appointment.visit == VisitStatus.completed && !appointment.toCharge,
+      );
 
   static List<AgendaAppointment> _byHour(Iterable<AgendaAppointment> found) =>
       found.toList()..sort((a, b) => a.span.start.compareTo(b.span.start));
@@ -87,6 +95,21 @@ class AgendaDay {
             : VisitStatus.inProgress,
     };
     final advanced = current.advanced(visit: visit, services: services);
+    // El mismo servicio, en su columna y en la de su espacio, con el estado nuevo.
+    AgendaEntry moved(AgendaEntry entry) => entry.appointmentId != advanced.id
+        ? entry
+        : entry.withState(
+            AgendaEntryState.of(
+              visit: visit,
+              line: services
+                  .firstWhere((service) => service.lineId == entry.lineId)
+                  .status,
+              payment: advanced.payment,
+              // Lo que faltaba por firmar sigue faltando hasta que el servidor diga
+              // otra cosa.
+              awaitsConsent: entry.state == AgendaEntryState.toSign,
+            ),
+          );
     return AgendaDay(
       opening: opening,
       appointments: [
@@ -98,25 +121,17 @@ class AgendaDay {
             professional: column.professional,
             shifts: column.shifts,
             blocks: column.blocks,
-            entries: [
-              for (final entry in column.entries)
-                entry.appointmentId != advanced.id
-                    ? entry
-                    : entry.withState(
-                        AgendaEntryState.of(
-                          visit: visit,
-                          line: services
-                              .firstWhere(
-                                (service) => service.lineId == entry.lineId,
-                              )
-                              .status,
-                          payment: advanced.payment,
-                          // Lo que faltaba por firmar sigue faltando hasta que el
-                          // servidor diga otra cosa.
-                          awaitsConsent: entry.state == AgendaEntryState.toSign,
-                        ),
-                      ),
-            ],
+            entries: [for (final entry in column.entries) moved(entry)],
+          ),
+      ],
+      rooms: [
+        for (final room in rooms)
+          AgendaRoom(
+            id: room.id,
+            name: room.name,
+            color: room.color,
+            blocks: room.blocks,
+            entries: [for (final entry in room.entries) moved(entry)],
           ),
       ],
     );
@@ -132,6 +147,9 @@ class AgendaDay {
         for (final entry in column.entries) entry.span,
         for (final block in column.blocks) block.span,
       ],
+      // Un espacio puede estar bloqueado a una hora en la que no hay nada más.
+      for (final room in rooms)
+        for (final block in room.blocks) block.span,
     ];
     if (spans.isEmpty) {
       return _fallbackSpan;

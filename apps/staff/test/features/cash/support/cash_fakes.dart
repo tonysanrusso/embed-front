@@ -8,7 +8,6 @@ import 'package:embed_staff/features/cash/domain/model/deposit.dart';
 import 'package:embed_staff/features/cash/domain/model/payment.dart';
 import 'package:embed_staff/features/cash/domain/model/payment_method.dart';
 import 'package:embed_staff/features/cash/domain/model/pending_charge.dart';
-import 'package:embed_staff/features/cash/domain/model/pending_document.dart';
 import 'package:embed_staff/features/cash/domain/model/product.dart';
 import 'package:embed_staff/features/cash/domain/model/sale.dart';
 import 'package:embed_staff/features/cash/domain/model/sale_content.dart';
@@ -18,6 +17,7 @@ import 'package:embed_staff/features/cash/domain/model/sale_origin.dart';
 import 'package:embed_staff/features/cash/domain/model/sale_refund.dart';
 import 'package:embed_staff/features/cash/domain/model/sold_sale.dart';
 import 'package:embed_staff/features/cash/domain/model/ticket_delivery.dart';
+import 'package:embed_staff/features/cash/domain/model/ticket_printer.dart';
 import 'package:embed_staff/features/cash/domain/port/cash_gateway.dart';
 
 /// Una línea con su importe antes de descuentos.
@@ -131,10 +131,6 @@ class FakeCashGateway implements CashGateway {
   final voidedSales = <String>{};
   final voids =
       <({String saleId, String reason, String? methodId, bool toCredit})>[];
-
-  /// Los números de comprobante anotados, y el que ya estaba cogido.
-  final numbered = <String, ({String series, String number})>{};
-  static const takenNumber = '00000001';
 
   /// Los servicios que se han añadido a cada venta sin estar reservados, y las ventas
   /// que se han puesto a nombre de alguien.
@@ -265,10 +261,7 @@ class FakeCashGateway implements CashGateway {
   }
 
   @override
-  Future<CashClosing> close({
-    required double countedCash,
-    String? notes,
-  }) async {
+  Future<CashClosing> close({required double countedCash}) async {
     _failIfAsked();
     final expected = _session.expectedCash;
     opened = false;
@@ -294,6 +287,13 @@ class FakeCashGateway implements CashGateway {
       cash: false,
       takesOperationNumber: true,
     ),
+  ];
+
+  /// Quienes atienden en el centro: pueden haber vendido un producto.
+  @override
+  Future<List<Named>> sellers() async => const [
+    (id: 'carla', name: 'Carla Rojas'),
+    (id: 'marta', name: 'Marta Díaz'),
   ];
 
   @override
@@ -460,7 +460,7 @@ class FakeCashGateway implements CashGateway {
         'lucia' => 'Lucía Romero',
         _ => null,
       },
-      // Cobrada, lleva el comprobante que se pidió, aún sin número.
+      // Cobrada, lleva el comprobante que se pidió.
       documents: [
         for (final payment in payments.where((p) => p.saleId == saleId))
           if (payment.document case final document?)
@@ -483,6 +483,10 @@ class FakeCashGateway implements CashGateway {
             discounted: ownOf(line) + (line.amount - ownOf(line)) * off / gross,
             appointmentLineId: line.lineId,
             productId: line.product?.productId,
+            // Un servicio lo hace Carla; un producto lo vende quien se haya dicho.
+            professionalId: line.product == null
+                ? 'carla'
+                : line.product?.professionalId,
             quantity: line.product?.quantity ?? 1,
             ownDiscount: ownOf(line),
           ),
@@ -650,12 +654,25 @@ class FakeCashGateway implements CashGateway {
     return _sale(saleId, changeGiven: change);
   }
 
+  /// En una hoja ocupa 4 bytes; en una tira de rollo, 6.
   @override
-  Future<Uint8List> ticket(String saleId) async {
+  Future<Uint8List> ticket(String saleId, {TicketRoll? roll}) async {
     _failIfAsked();
-    ticketsAsked.add(saleId);
-    return Uint8List.fromList([37, 80, 68, 70]);
+    if (roll == null) {
+      ticketsAsked.add(saleId);
+      return Uint8List.fromList([37, 80, 68, 70]);
+    }
+    rollTicketsAsked.add((saleId: saleId, roll: roll));
+    return Uint8List.fromList([37, 80, 68, 70, 45, 82]);
   }
+
+  /// La impresora de tickets del centro, si tiene, y los tickets que se han pedido para
+  /// ella.
+  TicketPrinter? printer;
+  final rollTicketsAsked = <({String saleId, TicketRoll roll})>[];
+
+  @override
+  Future<TicketPrinter?> ticketPrinter() async => printer;
 
   /// Sin email escrito va al de la ficha; solo Camila lo tiene.
   @override
@@ -670,50 +687,14 @@ class FakeCashGateway implements CashGateway {
     return TicketDelivery(recipient: recipient, sent: mailWorks);
   }
 
-  /// Dos por anotar: la factura de una venta de Camila y la boleta de una venta de paso.
-  @override
-  Future<List<PendingDocument>> pendingDocuments() async {
-    _failIfAsked();
-    return [
-      if (!numbered.containsKey('factura'))
-        PendingDocument(
-          id: 'factura',
-          saleId: 'venta-cita-camila',
-          typeName: 'Factura',
-          currency: 'PEN',
-          total: 80,
-          createdAt: DateTime(2026, 11, 17, 13, 41),
-          buyer: const Buyer(
-            documentType: 'RUC',
-            documentNumber: '20123456789',
-            name: 'Estudio Paredes SAC',
-            address: 'Av. Larco 123',
-          ),
-        ),
-      if (!numbered.containsKey('boleta'))
-        PendingDocument(
-          id: 'boleta',
-          saleId: 'venta-rapida-9',
-          typeName: 'Boleta de venta',
-          currency: 'PEN',
-          total: 140,
-          createdAt: DateTime(2026, 11, 18, 9, 5),
-          buyer: null,
-        ),
-    ];
-  }
+  /// A qué ventas se les ha preparado el WhatsApp, y a qué número si se escribió.
+  final whatsappsAsked = <({String saleId, String? phone})>[];
 
   @override
-  Future<void> registerNumber(
-    String documentId, {
-    required String series,
-    required String number,
-  }) async {
+  Future<Uri> ticketWhatsapp(String saleId, {String? phone}) async {
     _failIfAsked();
-    if (number == takenNumber) {
-      throw const CashFailure(CashFailureReason.numberTaken);
-    }
-    numbered[documentId] = (series: series, number: number);
+    whatsappsAsked.add((saleId: saleId, phone: phone));
+    return Uri.parse('https://wa.me/${(phone ?? '+51987654321').substring(1)}');
   }
 
   @override
@@ -858,7 +839,7 @@ class FakeCashGateway implements CashGateway {
         ? SessionDetail(
             byMethod: const [
               MethodTotal(name: 'Efectivo', net: 460),
-              MethodTotal(name: 'Yape', net: 310),
+              MethodTotal(name: 'Yape', net: 310, fee: 9.15),
             ],
             movements: [
               SessionMovement(

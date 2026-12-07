@@ -57,9 +57,9 @@ abstract interface class ClientsGateway {
   /// Los métodos con los que se puede devolver saldo en dinero.
   Future<List<RefundMethod>> refundMethods();
 
-  /// Devuelve en dinero parte del saldo a favor de una clienta, o todo, y dice cómo
-  /// queda. Solo una administradora.
-  Future<ClientCredit> refundCredit(
+  /// Devuelve en dinero parte del saldo a favor de una clienta, o todo. Solo una
+  /// administradora.
+  Future<void> refundCredit(
     String clientId, {
     required double amount,
     required String methodId,

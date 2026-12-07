@@ -1,8 +1,8 @@
-import 'package:embed_shared/ui/app_colors.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/ui/widgets/load_error_row.dart';
 import '../../../../core/ui/widgets/panel_card.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../application/centers_ports.dart';
@@ -72,19 +72,9 @@ class CenterUsageCard extends ConsumerWidget {
             ],
           ),
         ] else if (usage.hasError)
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  l10n.centerUsageError,
-                  style: text.bodyMedium?.copyWith(color: AppColors.inkMuted),
-                ),
-              ),
-              TextButton(
-                onPressed: () => ref.invalidate(centerUsageProvider(center.id)),
-                child: Text(l10n.retry),
-              ),
-            ],
+          LoadErrorRow(
+            text: l10n.centerUsageError,
+            onRetry: () => ref.invalidate(centerUsageProvider(center.id)),
           )
         else
           const Padding(

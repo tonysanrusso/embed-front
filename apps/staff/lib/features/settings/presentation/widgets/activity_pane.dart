@@ -8,6 +8,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../application/settings_ports.dart';
 import '../../domain/model/activity_entry.dart';
 import '../../domain/model/settings_failure.dart';
+import '../../domain/model/team_member.dart';
 import 'activity_text.dart';
 import 'settings_card.dart';
 import 'settings_failure_text.dart';
@@ -30,6 +31,9 @@ class _ActivityPaneState extends ConsumerState<ActivityPane> {
   SettingsFailure? _failure;
   ActivityPeriod _period = ActivityPeriod.all;
 
+  /// De quién se mira; `null`: de todo el equipo.
+  String? _employeeId;
+
   /// Lo que se pide va numerado: si se cambia de periodo mientras llega una respuesta, la
   /// del periodo anterior ya no cuenta.
   int _request = 0;
@@ -39,6 +43,20 @@ class _ActivityPaneState extends ConsumerState<ActivityPane> {
       return;
     }
     _period = period;
+    _restart();
+  }
+
+  /// Pasa a ver lo que hizo esa persona, o lo de todos con `null`.
+  void _showOf(String? employeeId) {
+    if (employeeId == _employeeId) {
+      return;
+    }
+    _employeeId = employeeId;
+    _restart();
+  }
+
+  /// Lo que se mira ha cambiado: se vuelve a pedir desde lo más reciente.
+  void _restart() {
     _entries.clear();
     _pages = 0;
     _hasMore = true;
@@ -61,7 +79,11 @@ class _ActivityPaneState extends ConsumerState<ActivityPane> {
     try {
       final page = await ref
           .read(reportsGatewayProvider)
-          .activity(page: _pages, since: _period.since(DateTime.now()));
+          .activity(
+            page: _pages,
+            since: _period.since(DateTime.now()),
+            employeeId: _employeeId,
+          );
       if (request != _request) {
         return;
       }
@@ -87,6 +109,8 @@ class _ActivityPaneState extends ConsumerState<ActivityPane> {
     final muted = text.bodyMedium?.copyWith(color: AppColors.inkMuted);
     final failure = _failure;
     final now = DateTime.now();
+    final people =
+        ref.watch(teamSheetProvider).value?.members ?? const <TeamMember>[];
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(40, 32, 40, 32),
       child: Column(
@@ -119,6 +143,30 @@ class _ActivityPaneState extends ConsumerState<ActivityPane> {
                       ),
                   ],
                 ),
+                // De quién: todo el equipo, o una sola persona. Mientras no se sabe quién
+                // hay en el equipo, no se pregunta.
+                if (people.isNotEmpty) ...[
+                  const SizedBox(height: 10),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      OptionButton(
+                        label: l10n.activityEveryone,
+                        selected: _employeeId == null,
+                        pill: true,
+                        onTap: () => _showOf(null),
+                      ),
+                      for (final person in people)
+                        OptionButton(
+                          label: person.data.fullName,
+                          selected: person.id == _employeeId,
+                          pill: true,
+                          onTap: () => _showOf(person.id),
+                        ),
+                    ],
+                  ),
+                ],
                 const SizedBox(height: 12),
                 if (_entries.isEmpty && !_loading && failure == null) ...[
                   const Divider(height: 1, color: AppColors.line),
@@ -137,7 +185,14 @@ class _ActivityPaneState extends ConsumerState<ActivityPane> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                activityText(l10n, entry.action),
+                                // Con el nombre de lo que se tocó, si quedó apuntado.
+                                switch (entry.subject) {
+                                  final subject? => l10n.activityAbout2(
+                                    activityText(l10n, entry.action),
+                                    subject,
+                                  ),
+                                  null => activityText(l10n, entry.action),
+                                },
                                 style: text.titleMedium,
                               ),
                               Text(switch (entry.actor) {

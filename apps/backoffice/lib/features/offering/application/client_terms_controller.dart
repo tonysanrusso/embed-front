@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../domain/model/client_term.dart';
+import '../domain/port/client_terms_gateway.dart';
 import 'offered_controller.dart';
 import 'offering_ports.dart';
 
@@ -13,12 +14,7 @@ final clientTermsControllerProvider =
 class ClientTermsController
     extends OfferedController<ClientTerm, ClientTermData> {
   @override
-  Future<List<ClientTerm>> load() =>
-      ref.read(clientTermsGatewayProvider).list();
-
-  @override
-  Future<void> store(String code, ClientTermData data, {int? order}) =>
-      ref.read(clientTermsGatewayProvider).save(code, data, order: order);
+  ClientTermsGateway gateway() => ref.read(clientTermsGatewayProvider);
 
   @override
   ClientTermData dataOf(ClientTerm item) => item.data;

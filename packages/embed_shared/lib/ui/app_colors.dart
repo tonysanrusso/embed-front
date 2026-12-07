@@ -62,4 +62,12 @@ abstract final class AppColors {
   /// Avisos que no cortan el paso: texto y su fondo.
   static const warning = Color(0xFF7A4E0B);
   static const warningSoft = Color(0xFFF5ECDC);
+
+  /// Velo sobre lo que queda debajo de un panel lateral.
+  static const scrim = Color(0x33000000);
+
+  /// Velo sobre la pantalla que queda debajo de otra que la tapa entera, y el más cerrado
+  /// de cuando lo de encima no deja tocar nada más.
+  static const veil = Color(0x66222120);
+  static const veilStrong = Color(0x99222120);
 }

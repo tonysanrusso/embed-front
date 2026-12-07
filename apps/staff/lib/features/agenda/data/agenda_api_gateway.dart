@@ -24,8 +24,9 @@ import 'agenda_day_assembler.dart';
 
 /// La agenda contra la API de la app.
 ///
-/// La vista del día se compone de seis consultas: las citas y el cuadrante solo traen
-/// identificadores, y los nombres salen del directorio de profesionales y del catálogo.
+/// La vista del día se compone de varias consultas a la vez: las citas y el cuadrante solo
+/// traen identificadores, y los nombres salen del directorio de profesionales y del
+/// catálogo.
 class AgendaApiGateway implements AgendaGateway {
   const AgendaApiGateway(this._client, this._branches);
 
@@ -60,9 +61,17 @@ class AgendaApiGateway implements AgendaGateway {
   });
 
   @override
+  Future<int> attendingCount() => _guarded(
+    () async => (await _client.send(
+      (api) => api.getAppEmployeesApi().listProfessionals(),
+    )).length,
+  );
+
+  @override
   Future<AgendaDay> loadDay(DateTime day) => _guarded(() async {
     final branch = await _branches.main();
     final date = Branch.dateText(day);
+    final assembler = AgendaDayAssembler(day: day, location: branch.location);
     // En paralelo; si una falla, la primera en fallar decide el error.
     final results = await Future.wait<Object>([
       _client.send((api) => api.getAppEmployeesApi().listProfessionals()),
@@ -87,9 +96,17 @@ class AgendaApiGateway implements AgendaGateway {
       _client.send(
         (api) => api.getAppFlowApi().listAwaitingConsent(date: date),
       ),
+      // Para la vista por espacio: los espacios y cuándo están bloqueados.
+      _client.send((api) => api.getAppResourcesApi().listRooms()),
+      _client.send(
+        (api) => api.getAppResourcesApi().listResourceBlocks(
+          from: assembler.from,
+          to: assembler.to,
+        ),
+      ),
     ], eagerError: true);
 
-    return AgendaDayAssembler(day: day, location: branch.location).assemble(
+    return assembler.assemble(
       professionals: results[0] as List<dto.ProfessionalResponse>,
       workDays: results[1] as List<dto.WorkDayResponse>,
       services: results[2] as List<dto.ServiceSummaryResponse>,
@@ -98,6 +115,8 @@ class AgendaApiGateway implements AgendaGateway {
       branchDay: (results[5] as List<dto.BranchDayResponse>).single,
       awaitingConsent: (results[6] as dto.AwaitingConsentResponse).lineIds
           .toSet(),
+      rooms: results[7] as List<dto.RoomResponse>,
+      roomBlocks: results[8] as List<dto.ResourceBlockResponse>,
     );
   });
 

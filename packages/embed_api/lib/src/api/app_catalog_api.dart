@@ -21,6 +21,7 @@ import 'package:embed_api/src/model/product_response.dart';
 import 'package:embed_api/src/model/service_request.dart';
 import 'package:embed_api/src/model/service_response.dart';
 import 'package:embed_api/src/model/service_summary_response.dart';
+import 'package:embed_api/src/model/tax_type_response.dart';
 
 class AppCatalogApi {
 
@@ -716,6 +717,82 @@ _responseData = rawData == null ? null : deserialize<List<ServiceSummaryResponse
     }
 
     return Response<List<ServiceSummaryResponse>>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
+  /// Impuestos entre los que el centro elige
+  /// Los del pais del centro que estan en uso, en el orden que fija la plataforma: gravado, exonerado, inafecto. Es lo que se ofrece al dar de alta un servicio o un producto; &#x60;preferred&#x60; es el que se pone si no se dice otro. 
+  ///
+  /// Parameters:
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [List<TaxTypeResponse>] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<List<TaxTypeResponse>>> listTaxTypes({ 
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/app/catalog/tax-types';
+    final _options = Options(
+      method: r'GET',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearerAuth',
+          },
+        ],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    List<TaxTypeResponse>? _responseData;
+
+    try {
+final rawData = _response.data;
+_responseData = rawData == null ? null : deserialize<List<TaxTypeResponse>, TaxTypeResponse>(rawData, 'List<TaxTypeResponse>', growable: true);
+
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<List<TaxTypeResponse>>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,

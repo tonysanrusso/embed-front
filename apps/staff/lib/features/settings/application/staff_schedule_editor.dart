@@ -36,11 +36,19 @@ class StaffScheduleEditor {
     _refresh();
   }
 
-  /// Le pone un horario a una profesional desde un día.
+  /// Le pone un horario a una profesional desde un día. Las citas que pueden quedar fuera
+  /// son las de las dos semanas que siguen a ese día, no las de hoy: si el horario empieza
+  /// el mes que viene, las de esta semana no cambian.
   Future<int> assign(String employeeId, StaffPattern pattern) async {
     await _ref.read(staffScheduleGatewayProvider).assign(employeeId, pattern);
     _ref.invalidate(staffScheduleProvider(employeeId));
-    return _ref.read(scheduleGatewayProvider).affectedAppointments();
+    final from = pattern.from;
+    return _ref
+        .read(scheduleGatewayProvider)
+        .affectedAppointmentsBetween(
+          from,
+          DateTime(from.year, from.month, from.day + 13),
+        );
   }
 
   /// Apunta una ausencia o un cambio de una profesional.

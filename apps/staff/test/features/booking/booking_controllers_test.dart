@@ -161,6 +161,18 @@ void main() {
       expect(gateway.registered, isEmpty);
     });
 
+    test('pulsar dos veces seguidas da de alta una sola vez', () async {
+      final controller = picker();
+
+      final both = await Future.wait([
+        controller.register(fullName: 'Rosa', phone: '+51911111111'),
+        controller.register(fullName: 'Rosa', phone: '+51911111111'),
+      ]);
+
+      expect(both.nonNulls, hasLength(1));
+      expect(gateway.registered, hasLength(1));
+    });
+
     test('avisa si el teléfono ya es de otra clienta y deja seguir', () async {
       final controller = picker();
 

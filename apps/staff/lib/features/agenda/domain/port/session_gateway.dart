@@ -28,4 +28,13 @@ abstract interface class SessionGateway {
     required PhotoMoment moment,
     required Uint8List photo,
   });
+
+  /// Las fotos de ese momento que la sesión de un servicio ya tiene guardadas, por el
+  /// orden en que se hicieron. Exige permiso clínico; cada una queda en el registro de
+  /// accesos a la ficha.
+  Future<List<Uint8List>> savedPhotos(
+    String appointmentId,
+    String lineId, {
+    required PhotoMoment moment,
+  });
 }

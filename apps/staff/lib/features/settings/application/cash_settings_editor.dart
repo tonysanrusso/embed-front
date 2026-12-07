@@ -1,7 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/printing/ticket_printing.dart';
 import '../domain/model/accepted_method.dart';
 import '../domain/model/cash_rules.dart';
+import '../domain/model/ticket_printer_setup.dart';
 import 'settings_ports.dart';
 
 // No se descarta al dejar de mirarlo: guardar lleva su tiempo y, al acabar, todavía tiene
@@ -33,6 +35,13 @@ class CashSettingsEditor {
     await _ref.read(acceptedMethodsProvider.future);
   }
 
+  /// Dice lo que cuesta cobrar con un método de pago, y espera a ver cómo quedan todos.
+  Future<void> setMethodFee(String methodId, MethodFee fee) async {
+    await _ref.read(cashSettingsGatewayProvider).setMethodFee(methodId, fee);
+    _ref.invalidate(acceptedMethodsProvider);
+    await _ref.read(acceptedMethodsProvider.future);
+  }
+
   /// Lleva un método un puesto arriba o abajo en el orden en que la caja los ofrece, y
   /// espera a ver cómo quedan todos.
   Future<void> moveMethod(
@@ -49,5 +58,24 @@ class CashSettingsEditor {
     await _ref.read(cashSettingsGatewayProvider).orderMethods(ids);
     _ref.invalidate(acceptedMethodsProvider);
     await _ref.read(acceptedMethodsProvider.future);
+  }
+
+  /// Pone o cambia la impresora de tickets del centro; con `null`, la quita.
+  Future<void> saveTicketPrinter(TicketPrinterSetup? printer) async {
+    await _ref.read(cashSettingsGatewayProvider).saveTicketPrinter(printer);
+    _ref.invalidate(ticketPrinterSetupProvider);
+  }
+
+  /// Si desde este dispositivo se puede imprimir en una impresora con esa dirección.
+  bool reachesPrinter(String? host) =>
+      _ref.read(ticketPrintingProvider).reaches(host);
+
+  /// Imprime un ticket de prueba en esa impresora, esté guardada o no. Lanza
+  /// `TicketNotPrinted`, además, si el ticket no llega a ella.
+  Future<void> printSample(TicketPrinterSetup printer) async {
+    final sample = await _ref
+        .read(cashSettingsGatewayProvider)
+        .sampleTicket(printer.roll);
+    await _ref.read(ticketPrintingProvider).print(sample, host: printer.host);
   }
 }

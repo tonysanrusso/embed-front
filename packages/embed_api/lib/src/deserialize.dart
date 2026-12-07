@@ -108,12 +108,15 @@ import 'package:embed_api/src/model/employee_update_request.dart';
 import 'package:embed_api/src/model/equipment_request.dart';
 import 'package:embed_api/src/model/equipment_response.dart';
 import 'package:embed_api/src/model/field_error.dart';
-import 'package:embed_api/src/model/fiscal_document_number_request.dart';
 import 'package:embed_api/src/model/fiscal_document_response.dart';
 import 'package:embed_api/src/model/flow_authorization_request.dart';
 import 'package:embed_api/src/model/flow_line.dart';
 import 'package:embed_api/src/model/flow_step.dart';
 import 'package:embed_api/src/model/guardian_signature.dart';
+import 'package:embed_api/src/model/handover_left_response.dart';
+import 'package:embed_api/src/model/handover_request.dart';
+import 'package:embed_api/src/model/handover_response.dart';
+import 'package:embed_api/src/model/handover_summary_response.dart';
 import 'package:embed_api/src/model/health_questionnaire_request.dart';
 import 'package:embed_api/src/model/incident_justification_request.dart';
 import 'package:embed_api/src/model/level_price.dart';
@@ -131,6 +134,7 @@ import 'package:embed_api/src/model/onboarding_step_response.dart';
 import 'package:embed_api/src/model/opening_hours_slot.dart';
 import 'package:embed_api/src/model/own_center_response.dart';
 import 'package:embed_api/src/model/page_metadata.dart';
+import 'package:embed_api/src/model/payment_method_fee_request.dart';
 import 'package:embed_api/src/model/payment_method_order_request.dart';
 import 'package:embed_api/src/model/payment_method_response.dart';
 import 'package:embed_api/src/model/payment_method_update_request.dart';
@@ -214,6 +218,7 @@ import 'package:embed_api/src/model/special_day_request.dart';
 import 'package:embed_api/src/model/special_day_response.dart';
 import 'package:embed_api/src/model/step_skip_request.dart';
 import 'package:embed_api/src/model/tax_regime_option.dart';
+import 'package:embed_api/src/model/tax_type_response.dart';
 import 'package:embed_api/src/model/template_content.dart';
 import 'package:embed_api/src/model/template_create_request.dart';
 import 'package:embed_api/src/model/template_publication_request.dart';
@@ -223,6 +228,9 @@ import 'package:embed_api/src/model/template_update_request.dart';
 import 'package:embed_api/src/model/template_version_response.dart';
 import 'package:embed_api/src/model/ticket_delivery_request.dart';
 import 'package:embed_api/src/model/ticket_delivery_response.dart';
+import 'package:embed_api/src/model/ticket_printer_setup.dart';
+import 'package:embed_api/src/model/ticket_whatsapp_request.dart';
+import 'package:embed_api/src/model/ticket_whatsapp_response.dart';
 import 'package:embed_api/src/model/time_range.dart';
 import 'package:embed_api/src/model/treatment_answers.dart';
 import 'package:embed_api/src/model/treatment_questions.dart';
@@ -562,8 +570,6 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
         case 'FiscalDocumentKind':
           
           
-        case 'FiscalDocumentNumberRequest':
-          return FiscalDocumentNumberRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'FiscalDocumentResponse':
           return FiscalDocumentResponse.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'FiscalDocumentStatus':
@@ -586,6 +592,14 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           
         case 'GuardianSignature':
           return GuardianSignature.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'HandoverLeftResponse':
+          return HandoverLeftResponse.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'HandoverRequest':
+          return HandoverRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'HandoverResponse':
+          return HandoverResponse.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'HandoverSummaryResponse':
+          return HandoverSummaryResponse.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'HealthQuestionnaireRequest':
           return HealthQuestionnaireRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'IncidentJustificationRequest':
@@ -653,6 +667,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
         case 'PaymentDirection':
           
           
+        case 'PaymentMethodFeeRequest':
+          return PaymentMethodFeeRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'PaymentMethodKind':
           
           
@@ -876,6 +892,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return StepSkipRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'TaxRegimeOption':
           return TaxRegimeOption.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'TaxTypeResponse':
+          return TaxTypeResponse.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'TemplateContent':
           return TemplateContent.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'TemplateCreateRequest':
@@ -900,6 +918,18 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return TicketDeliveryRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'TicketDeliveryResponse':
           return TicketDeliveryResponse.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'TicketFormat':
+          
+          
+        case 'TicketPaper':
+          
+          
+        case 'TicketPrinterSetup':
+          return TicketPrinterSetup.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'TicketWhatsappRequest':
+          return TicketWhatsappRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'TicketWhatsappResponse':
+          return TicketWhatsappResponse.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'TimeRange':
           return TimeRange.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'TreatmentAnswers':

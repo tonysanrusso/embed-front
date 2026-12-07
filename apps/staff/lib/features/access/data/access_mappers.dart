@@ -15,6 +15,7 @@ extension SessionEmployeeMapper on dto.SessionEmployeeResponse {
     roles: {for (final role in roles) role.toDomain()},
     clinicalPermission: clinicalPermission,
     schedulingPermission: schedulingPermission,
+    chargingPermission: chargingPermission,
     hasPin: pinSet,
   );
 }

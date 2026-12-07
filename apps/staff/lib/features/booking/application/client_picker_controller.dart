@@ -61,6 +61,11 @@ class ClientPickerController extends Notifier<ClientPickerState> {
     required String phone,
     bool confirmedNew = false,
   }) async {
+    // Con un alta en marcha no se empieza otra: «hecho» en el teclado y el botón, o dos
+    // toques seguidos, darían de alta dos veces a la misma persona.
+    if (state.registering) {
+      return null;
+    }
     final name = fullName.trim();
     // Sin prefijo, el del país del centro: casi todos los números son de ahí.
     final number = PhoneNumber.normalize(

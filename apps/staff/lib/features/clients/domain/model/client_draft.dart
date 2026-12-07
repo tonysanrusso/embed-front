@@ -1,3 +1,5 @@
+import 'package:embed_shared/validation/email.dart';
+
 /// Los datos de una clienta tal como se van a guardar, al darla de alta o al rectificarlos.
 ///
 /// Se construye con lo escrito en pantalla: recorta espacios, deja el teléfono sin
@@ -28,8 +30,6 @@ class ClientDraft {
   /// Un teléfono con el prefijo de su país, como lo usa WhatsApp: `+51987654321`.
   static final _phone = RegExp(r'^\+[1-9][0-9]{6,14}$');
 
-  static final _email = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
-
   final String fullName;
   final String phone;
   final String? email;
@@ -47,12 +47,8 @@ class ClientDraft {
 
   bool get emailInvalid {
     final email = this.email;
-    return email != null && !_email.hasMatch(email);
+    return email != null && !looksLikeEmail(email);
   }
-
-  /// Se puede guardar. Si el documento vale para su tipo lo decide el servidor, que
-  /// conoce el formato de cada uno.
-  bool get valid => !nameMissing && !phoneInvalid && !emailInvalid;
 
   static String? _filled(String? text) {
     final trimmed = text?.trim() ?? '';

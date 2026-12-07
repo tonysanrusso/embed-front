@@ -302,7 +302,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get cashDone => 'Listo';
 
   @override
-  String get cashFailureClosed => 'La caja está cerrada. Ábrela para seguir.';
+  String get cashFailureClosed =>
+      'La caja está cerrada. Hay que abrirla para seguir.';
 
   @override
   String get cashFailureAlreadyOpen =>
@@ -445,74 +446,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'No se ha podido cambiar el saldo a favor. Inténtalo de nuevo.';
 
   @override
-  String cashDocuments(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count comprobantes sin número',
-      one: '1 comprobante sin número',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get documentsTitle => 'Comprobantes sin número';
-
-  @override
-  String documentsCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count POR ANOTAR',
-      one: '1 POR ANOTAR',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get documentsNone => 'No queda ninguno por anotar.';
-
-  @override
-  String get documentsLoadError => 'No se han podido cargar los comprobantes.';
-
-  @override
-  String get documentUnnumbered => 'Sin número';
-
-  @override
-  String documentChargedAt(String when) {
-    return 'Cobrado el $when';
-  }
-
-  @override
-  String get documentBuyerName => 'A nombre de';
-
-  @override
-  String get documentBuyerNobody => 'Sin datos';
-
-  @override
-  String get documentBuyerAddress => 'Dirección';
-
-  @override
-  String get documentSeries => 'Serie';
-
-  @override
-  String get documentNumber => 'Número';
-
-  @override
-  String get documentRegister => 'Anotar el número';
-
-  @override
-  String get documentRegistering => 'Anotando…';
-
-  @override
-  String get documentRegisterError =>
-      'No se ha podido anotar. Inténtalo de nuevo.';
-
-  @override
-  String get cashFailureNumberTaken =>
-      'Ese número ya está anotado en otro comprobante de la misma serie.';
-
-  @override
   String get depositTitle => 'Su adelanto';
 
   @override
@@ -631,6 +564,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get historyByMethod => 'POR MÉTODO';
+
+  @override
+  String historyMethodFee(String fee, String received) {
+    return 'Comisión estimada $fee · te llegan $received';
+  }
 
   @override
   String get historyMovements => 'ENTRADAS Y SALIDAS';
@@ -888,7 +826,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get salePaidDocumentPending =>
-      'Emítelo fuera y anota su número en «Comprobantes sin número», en la Caja.';
+      'Se emite fuera de la app y se entrega aparte: el ticket no lo sustituye.';
 
   @override
   String get saleBuyerAdd => 'Poner sus datos';
@@ -913,6 +851,19 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get saleBuyerName => 'Nombre';
+
+  @override
+  String saleBuyerFor(String who) {
+    return 'A nombre de $who';
+  }
+
+  @override
+  String saleBuyerNumberOptional(String type) {
+    return '$type (opcional)';
+  }
+
+  @override
+  String get saleBuyerOtherDocument => 'Otro documento';
 
   @override
   String get saleBuyerLegalName => 'Razón social';
@@ -948,6 +899,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String get salePaid => 'Cobrado.';
 
   @override
+  String get saleTicketPrint => 'Imprimir el ticket';
+
+  @override
+  String get ticketPrinting => 'Imprimiendo…';
+
+  @override
+  String get saleTicketPrintError =>
+      'No se ha podido imprimir el ticket. Comprueba que la impresora está encendida y conectada, y vuelve a intentarlo.';
+
+  @override
   String get saleTicketView => 'Ver el ticket';
 
   @override
@@ -964,6 +925,24 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get saleTicketSend => 'Enviar el ticket';
+
+  @override
+  String get saleTicketWhatsapp => 'Pasar el ticket por WhatsApp';
+
+  @override
+  String get saleTicketWhatsappPhone => 'WhatsApp, con el prefijo (+51…)';
+
+  @override
+  String get saleTicketWhatsappOpened =>
+      'WhatsApp se ha abierto con el mensaje y el enlace al ticket: solo falta enviarlo.';
+
+  @override
+  String get saleTicketWhatsappError =>
+      'No se ha podido abrir WhatsApp en este dispositivo.';
+
+  @override
+  String get cashFailurePhone =>
+      'Falta el número de WhatsApp, con el prefijo del país.';
 
   @override
   String get saleTicketSending => 'Enviando…';
@@ -1232,7 +1211,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get completeDataByReception =>
-      'Antes de que firme, recepción tiene que completar su documento y su fecha de nacimiento.';
+      'Antes de que firme hay que completar su documento y su fecha de nacimiento. Lo hace recepción o quien la atiende.';
 
   @override
   String get completeDataStillMissing =>
@@ -1520,6 +1499,27 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get myDayToWrite => 'POR ESCRIBIR';
+
+  @override
+  String get myDaySchedule => 'Mi horario';
+
+  @override
+  String get ownScheduleCard => 'TU HORARIO';
+
+  @override
+  String ownScheduleToday(String day) {
+    return 'Hoy, $day';
+  }
+
+  @override
+  String get ownScheduleRest => 'Descanso';
+
+  @override
+  String get ownScheduleNone => 'No tienes horario puesto en estos días.';
+
+  @override
+  String get ownScheduleAbout =>
+      'Tu horario y tus ausencias los lleva quien administra el centro.';
 
   @override
   String get myDayNothingToWrite => 'Todo al día.';
@@ -3312,6 +3312,55 @@ class AppLocalizationsEs extends AppLocalizations {
   String get cashSettingsMethodsOrder => 'La caja los ofrece en este orden.';
 
   @override
+  String get cashSettingsFeeNone => 'Sin comisión';
+
+  @override
+  String cashSettingsFee(String fee) {
+    return 'Comisión $fee';
+  }
+
+  @override
+  String cashSettingsFeePercent(String percent) {
+    return '$percent %';
+  }
+
+  @override
+  String cashSettingsFeeFixed(String amount) {
+    return '$amount por cobro';
+  }
+
+  @override
+  String get cashSettingsFeeChange => 'Cambiar';
+
+  @override
+  String get cashSettingsFeeHint =>
+      'Lo que tu proveedor te descuenta de cada cobro, con sus impuestos. La clienta paga lo mismo.';
+
+  @override
+  String get cashSettingsFeePercentLabel => 'Porcentaje';
+
+  @override
+  String cashSettingsFeePercentInvalid(String max) {
+    return 'De 0 a $max';
+  }
+
+  @override
+  String get cashSettingsFeeFixedLabel => 'Fijo por cobro (opcional)';
+
+  @override
+  String get cashSettingsFeeFixedInvalid =>
+      'Escribe un importe, o déjalo vacío.';
+
+  @override
+  String cashSettingsFeeExample(String amount, String received) {
+    return 'De un cobro de $amount te llegan $received.';
+  }
+
+  @override
+  String get cashSettingsFeeExampleNone =>
+      'Sin comisión: te llega todo lo que cobras.';
+
+  @override
   String listMoveUp(String name) {
     return 'Subir $name';
   }
@@ -3361,6 +3410,49 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get ticketPrinterCard => 'IMPRESORA DE TICKETS';
+
+  @override
+  String get ticketPrinterHint =>
+      'Una impresora térmica de rollo en el mostrador. Con ella, el ticket se imprime desde la caja.';
+
+  @override
+  String get ticketPrinterNone => 'Sin impresora';
+
+  @override
+  String get ticketPrinterRoll58 => 'Rollo de 58 mm';
+
+  @override
+  String get ticketPrinterRoll80 => 'Rollo de 80 mm';
+
+  @override
+  String get ticketPrinterHost => 'Dirección en la red';
+
+  @override
+  String get ticketPrinterHostHint =>
+      'La dirección IP de la impresora en la red del centro. Las tablets la necesitan para imprimir; un ordenador imprime con la impresora que tiene instalada.';
+
+  @override
+  String get ticketPrinterHostLabel => 'Dirección IP';
+
+  @override
+  String get ticketPrinterHostInvalid => 'Ejemplo: 192.168.1.50';
+
+  @override
+  String get ticketPrinterOnCharge => 'Imprimir al cobrar';
+
+  @override
+  String get ticketPrinterOnChargeHint =>
+      'El ticket sale solo al cobrar, sin pedirlo.';
+
+  @override
+  String get ticketPrinterSample => 'Imprimir una prueba';
+
+  @override
+  String get ticketPrinterSampleError =>
+      'La prueba no ha salido. Comprueba que la impresora está encendida y conectada, y que esa es su dirección.';
+
+  @override
   String get agendaPreviousDay => 'Día anterior';
 
   @override
@@ -3374,6 +3466,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get agendaViewWeek => 'Semana';
+
+  @override
+  String get agendaViewRooms => 'Espacios';
 
   @override
   String get agendaPreviousWeek => 'Semana anterior';
@@ -4666,6 +4761,16 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get messageFieldWhatsapp => 'WhatsApp';
+
+  @override
+  String get messageFieldLink => 'Enlace al comprobante';
+
+  @override
+  String get messageSampleLink => 'https://…/ticket';
+
+  @override
+  String get messageWhenReceiptWhatsapp =>
+      'Lo abre quien cobra, desde la venta cobrada: lleva el enlace que abre el comprobante.';
 
   @override
   String get messagePreviewCard => 'ASÍ LE LLEGA';
@@ -6308,6 +6413,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Método de pago aceptado o retirado';
 
   @override
+  String get activityPaymentMethodFeeChanged =>
+      'Comisión de un método de pago cambiada';
+
+  @override
   String get activityPinChanged => 'Cambio de PIN';
 
   @override
@@ -6391,6 +6500,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get activityTemplateUpdated => 'Documento cambiado';
+
+  @override
+  String get activityTicketPrinterChanged =>
+      'Cambio en la impresora de tickets';
 
   @override
   String get reportSales => 'Ventas';
@@ -6679,4 +6792,194 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get clientVisitUnclosed => 'Sin cerrar';
+
+  @override
+  String get myDayEmptyHintBooking =>
+      'Si llega alguien sin cita, se le atiende desde aquí.';
+
+  @override
+  String get cashGlanceTitle => 'CAJA';
+
+  @override
+  String get cashGlanceClosed => 'Cerrada';
+
+  @override
+  String get cashGlanceNeedsOpening => 'Para cobrar hay que abrirla.';
+
+  @override
+  String get cashGlanceInCash => 'en efectivo';
+
+  @override
+  String cashGlanceOpenSince(String day) {
+    return 'Abierta desde el $day';
+  }
+
+  @override
+  String get cashGlanceStale =>
+      'Se quedó abierta de otro día. Ciérrala y abre la de hoy.';
+
+  @override
+  String get cashGlanceDayOver => 'en efectivo. Todo atendido y cobrado.';
+
+  @override
+  String get cashGlanceError => 'No se ha podido consultar la caja.';
+
+  @override
+  String get teamCharging => 'Puede cobrar sus citas';
+
+  @override
+  String get teamChargingHint =>
+      'Cobra lo que atiende. No abre ni cierra la caja, ni ve las ventas de las demás.';
+
+  @override
+  String get permissionCharging => 'Permiso de cobrar';
+
+  @override
+  String get activityChargingPermissionGranted => 'Permiso de cobrar concedido';
+
+  @override
+  String get activityChargingPermissionRevoked => 'Permiso de cobrar retirado';
+
+  @override
+  String scheduleAffectedFrom(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count citas ya reservadas de las dos semanas siguientes a ese día quedan fuera de su horario.',
+      one: '1 cita ya reservada de las dos semanas siguientes a ese día queda fuera de su horario.',
+    );
+    return '$_temp0 No se cancelan solas: revísalas en la agenda.';
+  }
+
+  @override
+  String get flowOfTheVisit => 'LO DE ANTES DE EMPEZAR';
+
+  @override
+  String get stepLeftUndone => 'No se hizo';
+
+  @override
+  String get documentDiscardDraft => 'Descartar los cambios';
+
+  @override
+  String get documentDiscardDraftHint =>
+      'Hay cambios guardados que aún no se han publicado.';
+
+  @override
+  String get documentDiscardDraftAsk =>
+      'Se pierden los cambios guardados. Lo que está en uso sigue como está.';
+
+  @override
+  String get activityTemplateDiscarded => 'Documento sin publicar descartado';
+
+  @override
+  String get activityTemplateDraftDiscarded =>
+      'Cambios de un documento descartados';
+
+  @override
+  String saleSoldBy(String name) {
+    return 'Lo vendió $name';
+  }
+
+  @override
+  String get saleSellerAsk => '¿Quién lo vendió?';
+
+  @override
+  String get saleSellerNobody => 'Nadie en concreto';
+
+  @override
+  String get catalogTax => 'IMPUESTO';
+
+  @override
+  String myMomentLate(int minutes) {
+    return '$minutes min tarde';
+  }
+
+  @override
+  String myMomentOverrun(int minutes) {
+    return 'Se alarga $minutes min';
+  }
+
+  @override
+  String get activityEveryone => 'Todo el equipo';
+
+  @override
+  String get teamRosterCard => 'CUADRANTE';
+
+  @override
+  String get teamRosterPrevious => 'Semana anterior';
+
+  @override
+  String get teamRosterNext => 'Semana siguiente';
+
+  @override
+  String get teamRosterThisWeek => 'Esta semana';
+
+  @override
+  String get teamRosterNobody =>
+      'Nadie atiende todavía. Cuando alguien tenga horario, saldrá aquí.';
+
+  @override
+  String teamHandoverCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Tiene $count citas por venir.',
+      one: 'Tiene 1 cita por venir.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get teamHandoverAbout =>
+      'Mientras las tenga no puede dejar de atender. Pásalas de una vez a otra persona: las que no quepan se quedan como están y te decimos cuáles son.';
+
+  @override
+  String get teamHandoverNobody =>
+      'No hay nadie más que atienda a quien pasárselas: muévelas o cancélalas desde la agenda.';
+
+  @override
+  String get teamHandoverTo => 'PASARLAS A';
+
+  @override
+  String get teamHandoverDo => 'Pasar las citas';
+
+  @override
+  String teamHandoverMoved(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count citas pasadas a $name.',
+      one: '1 cita pasada a $name.',
+      zero: 'No se ha podido pasar ninguna cita a $name.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String teamHandoverLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Estas $count no han cabido y siguen como estaban. Muévelas desde la agenda:',
+      one: 'Esta no ha cabido y sigue como estaba. Muévela desde la agenda:',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get catalogVariantNoPhases => 'Sin fases propias';
+
+  @override
+  String get catalogVariantOwnPhases => 'Con fases propias';
+
+  @override
+  String get catalogVariantByLevel =>
+      'SU PRECIO SEGÚN EL NIVEL (EN BLANCO, EL DE LA VARIANTE)';
+
+  @override
+  String activityAbout2(String what, String subject) {
+    return '$what: $subject';
+  }
 }

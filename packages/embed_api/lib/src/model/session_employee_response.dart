@@ -35,6 +35,8 @@ class SessionEmployeeResponse {
 
     required  this.schedulingPermission,
 
+    required  this.chargingPermission,
+
     required  this.pinSet,
   });
 
@@ -137,6 +139,19 @@ class SessionEmployeeResponse {
 
 
 
+      /// Permiso expreso para que quien atiende cobre las citas en las que trabaja
+  @JsonKey(
+    
+    name: r'chargingPermission',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final bool chargingPermission;
+
+
+
       /// Ya tiene PIN. Un administrador que entra con su cuenta puede no tenerlo todavia: se lo pone desde la app sin teclear uno actual (`changeOwnPin`). 
   @JsonKey(
     
@@ -162,6 +177,7 @@ class SessionEmployeeResponse {
       other.roles == roles &&
       other.clinicalPermission == clinicalPermission &&
       other.schedulingPermission == schedulingPermission &&
+      other.chargingPermission == chargingPermission &&
       other.pinSet == pinSet;
 
     @override
@@ -174,6 +190,7 @@ class SessionEmployeeResponse {
         roles.hashCode +
         clinicalPermission.hashCode +
         schedulingPermission.hashCode +
+        chargingPermission.hashCode +
         pinSet.hashCode;
 
   factory SessionEmployeeResponse.fromJson(Map<String, dynamic> json) => _$SessionEmployeeResponseFromJson(json);

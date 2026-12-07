@@ -15,7 +15,7 @@ import '../../domain/model/sold_sale.dart';
 import 'cash_failure_text.dart';
 import '../../../../core/ui/ticket_text.dart';
 
-/// Las ventas cobradas en la caja abierta, de la más reciente a la más antigua, también
+/// Las ventas cobradas en una caja, la abierta o una ya cerrada, de la más reciente a la más antigua, también
 /// las anuladas. Tocar una la abre como quedó.
 class SessionSalesView extends ConsumerWidget {
   const SessionSalesView({
@@ -85,7 +85,7 @@ class SessionSalesView extends ConsumerWidget {
                             padding: const EdgeInsets.only(bottom: 10),
                             child: _SaleRow(
                               sale: sale,
-                              who: _who(l10n, sale),
+                              who: _who(sale),
                               onTap: () => onOpen(sale, _about(l10n, sale)),
                             ),
                           ),
@@ -99,13 +99,12 @@ class SessionSalesView extends ConsumerWidget {
   }
 
   /// De quién es: su nombre o, sin ficha, que es una clienta de paso.
-  String _who(AppLocalizations l10n, SoldSale sale) =>
-      sale.clientName ?? walkInLabel;
+  String _who(SoldSale sale) => sale.clientName ?? walkInLabel;
 
   /// Lo que dice la barra al abrirla: de quién es y su ticket, para no confundirla con
   /// otra de la misma clienta.
   String _about(AppLocalizations l10n, SoldSale sale) =>
-      '${_who(l10n, sale)} · ${l10n.salesTicket(ticketText(sale.number))}';
+      '${_who(sale)} · ${l10n.salesTicket(ticketText(sale.number))}';
 }
 
 /// Una venta de la lista, con lo que la distingue de otra de la misma clienta: qué se

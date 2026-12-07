@@ -185,6 +185,30 @@ void main() {
       expect(find.text('Propone fotos clínicas'), findsOneWidget);
     });
 
+    testWidgets('si tras guardar no llega la lista, no se guarda dos veces', (
+      tester,
+    ) async {
+      await open(tester);
+      await tap(tester, find.widgetWithText(FilledButton, 'Nuevo tipo'));
+      await tester.enterText(field('Nombre'), 'Uñas');
+      await tester.pump();
+      // Se guarda, y es la lista la que no vuelve.
+      gateway.store.listFailure = const OfferingFailure(
+        OfferingFailureReason.unreachable,
+      );
+      await tap(tester, saveButton());
+
+      // El alta se cierra como hecha, sin nada que repetir.
+      expect(saveButton(), findsNothing);
+      expect(gateway.store.saves, [('UNAS', null)]);
+      // Y la lista dice que no ha llegado, en vez de enseñar la de antes.
+      expect(find.text('Estética'), findsNothing);
+
+      gateway.store.listFailure = null;
+      await tap(tester, find.widgetWithText(TextButton, 'Reintentar'));
+      expect(find.text('Uñas'), findsOneWidget);
+    });
+
     testWidgets('uno nuevo no pisa a otro aunque su código coincidiera', (
       tester,
     ) async {

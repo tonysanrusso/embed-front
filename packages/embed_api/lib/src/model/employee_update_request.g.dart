@@ -16,6 +16,7 @@ EmployeeUpdateRequest _$EmployeeUpdateRequestFromJson(
       'roles',
       'clinicalPermission',
       'schedulingPermission',
+      'chargingPermission',
       'active',
     ],
   );
@@ -45,6 +46,7 @@ EmployeeUpdateRequest _$EmployeeUpdateRequestFromJson(
       'schedulingPermission',
       (v) => v as bool,
     ),
+    chargingPermission: $checkedConvert('chargingPermission', (v) => v as bool),
     active: $checkedConvert('active', (v) => v as bool),
   );
   return val;
@@ -64,6 +66,7 @@ Map<String, dynamic> _$EmployeeUpdateRequestToJson(
   'roles': instance.roles.map((e) => _$EmployeeRoleEnumMap[e]!).toList(),
   'clinicalPermission': instance.clinicalPermission,
   'schedulingPermission': instance.schedulingPermission,
+  'chargingPermission': instance.chargingPermission,
   'active': instance.active,
 };
 

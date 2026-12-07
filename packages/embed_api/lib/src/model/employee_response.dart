@@ -45,6 +45,8 @@ class EmployeeResponse {
 
     required  this.schedulingPermission,
 
+    required  this.chargingPermission,
+
     required  this.active,
   });
 
@@ -206,6 +208,19 @@ class EmployeeResponse {
 
 
 
+      /// Puede cobrar las citas en las que atiende, sin llevar la caja
+  @JsonKey(
+    
+    name: r'chargingPermission',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final bool chargingPermission;
+
+
+
   @JsonKey(
     
     name: r'active',
@@ -235,6 +250,7 @@ class EmployeeResponse {
       other.roles == roles &&
       other.clinicalPermission == clinicalPermission &&
       other.schedulingPermission == schedulingPermission &&
+      other.chargingPermission == chargingPermission &&
       other.active == active;
 
     @override
@@ -252,6 +268,7 @@ class EmployeeResponse {
         roles.hashCode +
         clinicalPermission.hashCode +
         schedulingPermission.hashCode +
+        chargingPermission.hashCode +
         active.hashCode;
 
   factory EmployeeResponse.fromJson(Map<String, dynamic> json) => _$EmployeeResponseFromJson(json);

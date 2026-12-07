@@ -4,7 +4,7 @@ class ScreenLock {
   const ScreenLock({required this.minutes, required this.onScreenOff});
 
   /// Los minutos que se ofrecen: los que tienen sentido en una recepción.
-  static const choices = [1, 2, 3, 5, 10, 15, 30];
+  static const _choices = [1, 2, 3, 5, 10, 15, 30];
 
   final int minutes;
   final bool onScreenOff;
@@ -16,7 +16,7 @@ class ScreenLock {
 
   /// Los que se ofrecen y, si el centro tiene otro (se puede poner por la API), también
   /// ese, en su sitio.
-  List<int> get offered => {...choices, minutes}.toList()..sort();
+  List<int> get offered => {..._choices, minutes}.toList()..sort();
 
   @override
   bool operator ==(Object other) =>

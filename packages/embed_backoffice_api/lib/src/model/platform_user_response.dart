@@ -26,6 +26,10 @@ class PlatformUserResponse {
     required  this.fullName,
 
     required  this.role,
+
+    required  this.active,
+
+     this.lastLoginAt,
   });
 
   @JsonKey(
@@ -76,6 +80,32 @@ class PlatformUserResponse {
 
 
 
+      /// Tiene acceso al panel
+  @JsonKey(
+    
+    name: r'active',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final bool active;
+
+
+
+      /// Cuando entro por ultima vez. No viene si todavia no ha entrado nunca.
+  @JsonKey(
+    
+    name: r'lastLoginAt',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final DateTime? lastLoginAt;
+
+
+
 
 
     @override
@@ -83,14 +113,18 @@ class PlatformUserResponse {
       other.id == id &&
       other.email == email &&
       other.fullName == fullName &&
-      other.role == role;
+      other.role == role &&
+      other.active == active &&
+      other.lastLoginAt == lastLoginAt;
 
     @override
     int get hashCode =>
         id.hashCode +
         email.hashCode +
         fullName.hashCode +
-        role.hashCode;
+        role.hashCode +
+        active.hashCode +
+        lastLoginAt.hashCode;
 
   factory PlatformUserResponse.fromJson(Map<String, dynamic> json) => _$PlatformUserResponseFromJson(json);
 

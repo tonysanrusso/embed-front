@@ -1,9 +1,16 @@
 /// Lo cobrado con un método de pago en una sesión de caja, ya restadas las devoluciones.
 class MethodTotal {
-  const MethodTotal({required this.name, required this.net});
+  const MethodTotal({required this.name, required this.net, this.fee = 0});
 
   final String name;
   final double net;
+
+  /// La comisión estimada que el proveedor del método se queda de eso: la de cada cobro,
+  /// con la que el centro tenía puesta al hacerlo, menos la de lo devuelto por él.
+  final double fee;
+
+  /// Lo que le llega al centro, descontada la comisión.
+  double get received => net - fee;
 }
 
 /// La caja abierta: lo que debería haber en el cajón ahora y lo cobrado por cada método.

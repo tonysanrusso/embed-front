@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:embed_shared/ui/app_colors.dart';
 
+import '../../../../core/printing/ticket_printing.dart';
 import '../../../../core/ui/money_text.dart';
 import '../../../../core/ui/widgets/flow_top_bar.dart';
 
@@ -19,6 +22,7 @@ import '../../domain/model/sale.dart';
 import '../../domain/model/sale_content.dart';
 import '../../domain/model/sale_document.dart';
 import '../../domain/model/sale_origin.dart';
+import '../../domain/model/ticket_printer.dart';
 import 'cash_failure_text.dart';
 import 'sale_detail.dart';
 import 'sale_credit_card.dart';
@@ -85,6 +89,13 @@ class _SaleFlowState extends ConsumerState<SaleFlow> {
 
   /// Se está viendo el ticket.
   bool _ticket = false;
+
+  /// El ticket se está imprimiendo.
+  bool _printing = false;
+
+  /// Por qué no ha salido el ticket la última vez que se mandó imprimir: un `CashFailure`
+  /// si no se consiguió, o un `TicketNotPrinted` si no llegó a la impresora.
+  Exception? _notPrinted;
 
   /// Se está anulando la venta cobrada.
   bool _voiding = false;
@@ -196,17 +207,26 @@ class _SaleFlowState extends ConsumerState<SaleFlow> {
         .assignClient(widget.origin, sale.id, clientId),
   );
 
-  Future<void> _setDiscount(Sale sale, SaleDiscount? discount) => _run(
-    _Step.discount,
-    () => ref.read(cashDeskProvider).setDiscount(widget.origin, sale, discount),
-  );
-
-  Future<void> _approve(Sale sale) => _run(_Step.approval, () async {
-    await ref
-        .read(cashDeskProvider)
-        .approveDiscount(widget.origin, sale, _pin.text);
+  Future<void> _setDiscount(Sale sale, SaleDiscount? discount) {
+    // Un PIN a medio escribir era para el descuento de antes.
     _pin.clear();
-  });
+    return _run(
+      _Step.discount,
+      () =>
+          ref.read(cashDeskProvider).setDiscount(widget.origin, sale, discount),
+    );
+  }
+
+  Future<void> _approve(Sale sale) {
+    // El PIN vale para un intento: salga bien o mal, no se queda escrito.
+    final pin = _pin.text;
+    _pin.clear();
+    return _run(
+      _Step.approval,
+      () =>
+          ref.read(cashDeskProvider).approveDiscount(widget.origin, sale, pin),
+    );
+  }
 
   Future<void> _pay(Sale sale, List<PaymentMethod> methods) =>
       _run(_Step.paying, () async {
@@ -224,7 +244,40 @@ class _SaleFlowState extends ConsumerState<SaleFlow> {
             );
         // No se sale sola: se queda a la vista, con el vuelto y su ticket.
         _paid = paid;
+        // Si el centro lo ha puesto así, el ticket sale solo, sin pedirlo.
+        final printer = ref.read(ticketPrinterProvider).value;
+        if (mounted && printer != null && printer.printOnCharge) {
+          unawaited(_print(paid, printer));
+        }
       });
+
+  /// Por qué no ha salido el ticket la última vez, ya en palabras; `null` si no ha fallado.
+  String? _printFailureText(AppLocalizations l10n) => switch (_notPrinted) {
+    null => null,
+    final CashFailure failure => cashFailureText(
+      l10n,
+      failure,
+      fallback: l10n.saleTicketPrintError,
+    ),
+    _ => l10n.saleTicketPrintError,
+  };
+
+  Future<void> _print(Sale sale, TicketPrinter printer) async {
+    setState(() {
+      _printing = true;
+      _notPrinted = null;
+    });
+    try {
+      await ref.read(cashDeskProvider).printTicket(sale.id, printer);
+    } on CashFailure catch (failure) {
+      _notPrinted = failure;
+    } on TicketNotPrinted catch (failure) {
+      _notPrinted = failure;
+    }
+    if (mounted) {
+      setState(() => _printing = false);
+    }
+  }
 
   Future<void> _void(
     Sale sale,
@@ -241,9 +294,11 @@ class _SaleFlowState extends ConsumerState<SaleFlow> {
           refundMethodId: methodId,
           toCredit: toCredit,
         );
-    // La venta cobrada que se veía ya no vale: se enseña como ha quedado.
+    // La venta cobrada que se veía ya no vale: se enseña como ha quedado, y lo que se
+    // dijo de imprimir su ticket era del de antes.
     _paid = null;
     _voiding = false;
+    _notPrinted = null;
   });
 
   @override
@@ -254,6 +309,9 @@ class _SaleFlowState extends ConsumerState<SaleFlow> {
     final methods = ref.watch(paymentMethodsProvider).value ?? const [];
     final options = ref.watch(documentOptionsProvider).value;
     final products = ref.watch(productsProvider).value ?? const <Product>[];
+    // La impresora de tickets se lee desde el principio: al cobrar hay que saber ya si el
+    // ticket sale solo.
+    ref.watch(ticketPrinterProvider);
     final loaded = _paid ?? sale.value;
     // Mientras la venta se pone al día no se toca: lo que se ve puede no ser lo último.
     final busy = _busy || sale.isLoading;
@@ -340,12 +398,28 @@ class _SaleFlowState extends ConsumerState<SaleFlow> {
                               products: widget.origin.deposit
                                   ? const []
                                   : products,
+                              // Quién pudo venderlo; si no se sabe, no se pregunta.
+                              sellers:
+                                  ref.watch(sellersProvider).value ?? const [],
                               onProduct: busy || !loaded.open
                                   ? null
                                   : (productId, quantity) => _setProduct(
                                       loaded,
                                       productId,
                                       quantity,
+                                    ),
+                              onSeller: busy || !loaded.open
+                                  ? null
+                                  : (productId, professionalId) => _run(
+                                      _Step.products,
+                                      () => ref
+                                          .read(cashDeskProvider)
+                                          .setSeller(
+                                            widget.origin,
+                                            loaded,
+                                            productId,
+                                            professionalId,
+                                          ),
                                     ),
                               // Un adelanto se cobra tal cual: tampoco descuentos.
                               onServiceDiscount:
@@ -444,8 +518,9 @@ class _SaleFlowState extends ConsumerState<SaleFlow> {
     DocumentOptions? options,
     bool busy,
   ) {
+    final printer = ref.watch(ticketPrinterProvider).value;
     if (sale.voided) {
-      return Padding(
+      return SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(28, 32, 28, 28),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -457,6 +532,17 @@ class _SaleFlowState extends ConsumerState<SaleFlow> {
                 color: AppColors.danger,
               ),
             ),
+            // Si llegó a cobrarse, su ticket dice que está anulada y cómo se devolvió lo
+            // cobrado. Una venta descartada sin cobrar no tiene ticket.
+            if (sale.number != null) ...[
+              const SizedBox(height: 22),
+              SaleTicketButtons(
+                onPrint: printer == null ? null : () => _print(sale, printer),
+                printing: _printing,
+                printFailure: _printFailureText(l10n),
+                onTicket: () => setState(() => _ticket = true),
+              ),
+            ],
             const SizedBox(height: 24),
             FilledButton(
               onPressed: widget.onPaid,
@@ -502,6 +588,9 @@ class _SaleFlowState extends ConsumerState<SaleFlow> {
       return SalePaidPanel(
         sale: sale,
         knownEmail: ref.watch(buyerHintsProvider(widget.origin)).value?.email,
+        onPrint: printer == null ? null : () => _print(sale, printer),
+        printing: _printing,
+        printFailure: _printFailureText(l10n),
         onTicket: () => setState(() => _ticket = true),
         // El cobro de un adelanto no se anula: el adelanto se resuelve aparte.
         onVoid: widget.canVoid && !sale.deposit

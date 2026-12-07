@@ -127,6 +127,48 @@ void main() {
     },
   );
 
+  group('el día por espacio', () {
+    testWidgets('sin espacios en el centro no se ofrece', (tester) async {
+      await pumpAgenda(tester);
+
+      expect(find.text('Día'), findsOneWidget);
+      expect(find.text('Semana'), findsOneWidget);
+      expect(find.text('Espacios'), findsNothing);
+    });
+
+    testWidgets(
+      'cada espacio con lo que lo ocupa, quién lo hace y sus bloqueos; la cita se abre',
+      (tester) async {
+        await pumpAgenda(tester, setup: (gateway) => gateway.withRooms = true);
+        // Por profesional, como siempre: sus columnas y sin decir quién lo hace.
+        expect(find.text('Carla Rojas'), findsOneWidget);
+        expect(find.text('Cabina 1'), findsNothing);
+
+        await tester.tap(find.text('Espacios'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Cabina 1'), findsOneWidget);
+        expect(find.text('Sillón'), findsOneWidget);
+        expect(find.text('Carla Rojas'), findsNothing);
+        expect(find.text('Limpieza facial · Carla Rojas'), findsOneWidget);
+        // Lo que no ocupa ningún espacio no sale aquí.
+        expect(find.text('Diseño de cejas'), findsNothing);
+        expect(find.text('Avería'), findsOneWidget);
+
+        // Un rato libre de un espacio no reserva ni bloquea nada.
+        await tester.tapAt(
+          tester.getCenter(find.text('Sillón')) + const Offset(0, 120),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('Bloquear este rato'), findsNothing);
+
+        await openAna(tester);
+        expect(find.byTooltip('Cerrar el detalle'), findsOneWidget);
+        expect(find.text('Ha llegado'), findsOneWidget);
+      },
+    );
+  });
+
   group('lo que recepción tiene entre manos', () {
     testWidgets('quien ha llegado y espera sale arriba, y se abre desde ahí', (
       tester,
@@ -1254,24 +1296,72 @@ void main() {
       expect(find.text('Cobrar'), findsNothing);
     });
 
-    testWidgets('la profesional no rectifica los datos de la clienta', (
-      tester,
-    ) async {
+    testWidgets(
+      'con la visita terminada, lo que faltó se dice que no se hizo',
+      (tester) async {
+        await pumpAgenda(
+          tester,
+          viewer: reception,
+          anaVisit: VisitStatus.completed,
+          setup: (gateway) => gateway
+            ..anaLine = LineStatus.completed
+            ..anaSteps = const [
+              VisitStep(
+                id: 'paso-cuestionario',
+                kind: VisitStepKind.healthQuestionnaire,
+                actor: VisitStepActor.client,
+                status: VisitStepStatus.pending,
+              ),
+            ],
+        );
+        await openAna(tester);
+
+        // Ya no es algo que hacer «antes de empezar», ni depende de nadie.
+        expect(find.text('ANTES DE EMPEZAR'), findsNothing);
+        expect(find.text('LO DE ANTES DE EMPEZAR'), findsOneWidget);
+        expect(find.text('No se hizo'), findsOneWidget);
+      },
+    );
+
+    group('los datos que le faltan a la clienta', () {
       const data = VisitStep(
         id: 'paso-datos',
         kind: VisitStepKind.registrationData,
         actor: VisitStepActor.frontDesk,
         status: VisitStepStatus.pending,
       );
-      await pumpAgenda(
-        tester,
-        viewer: carla,
-        anaVisit: VisitStatus.arrived,
-        setup: (gateway) => gateway.anaSteps = [data],
-      );
-      await openAna(tester);
 
-      expect(find.text('Completar sus datos'), findsNothing);
+      testWidgets('los completa quien la atiende', (tester) async {
+        // Sin nadie en recepción, si no pudiera no seguiría.
+        await pumpAgenda(
+          tester,
+          viewer: carla,
+          anaVisit: VisitStatus.arrived,
+          setup: (gateway) => gateway.anaSteps = [data],
+        );
+        await openAna(tester);
+
+        expect(find.text('Completar sus datos'), findsOneWidget);
+      });
+
+      testWidgets('otra profesional, que solo mira la cita, no', (
+        tester,
+      ) async {
+        await pumpAgenda(
+          tester,
+          viewer: marta,
+          anaVisit: VisitStatus.arrived,
+          setup: (gateway) => gateway.anaSteps = [data],
+        );
+        await openAna(tester);
+
+        expect(find.text('Completar sus datos'), findsNothing);
+        // Se le dice quién lo hace.
+        expect(
+          find.textContaining('Lo hace recepción o quien la atiende'),
+          findsOneWidget,
+        );
+      });
     });
 
     testWidgets('las fotos no se ofrecen hasta que la clienta las autoriza', (

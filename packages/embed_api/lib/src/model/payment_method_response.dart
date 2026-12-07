@@ -32,6 +32,10 @@ class PaymentMethodResponse {
     required  this.enabled,
 
     required  this.sortOrder,
+
+    required  this.feePercent,
+
+    required  this.feeFixed,
   });
 
   @JsonKey(
@@ -119,6 +123,32 @@ class PaymentMethodResponse {
 
 
 
+      /// Comision que el proveedor del centro se queda de cada cobro con este metodo, en tanto por ciento de lo cobrado, con sus impuestos. 0 - sin comision. 
+  @JsonKey(
+    
+    name: r'feePercent',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final num feePercent;
+
+
+
+      /// Parte fija de esa comision, por cada cobro, en la moneda del centro. 0 - no la hay.
+  @JsonKey(
+    
+    name: r'feeFixed',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final num feeFixed;
+
+
+
 
 
     @override
@@ -129,7 +159,9 @@ class PaymentMethodResponse {
       other.kind == kind &&
       other.allowsOperationNumber == allowsOperationNumber &&
       other.enabled == enabled &&
-      other.sortOrder == sortOrder;
+      other.sortOrder == sortOrder &&
+      other.feePercent == feePercent &&
+      other.feeFixed == feeFixed;
 
     @override
     int get hashCode =>
@@ -139,7 +171,9 @@ class PaymentMethodResponse {
         kind.hashCode +
         allowsOperationNumber.hashCode +
         enabled.hashCode +
-        sortOrder.hashCode;
+        sortOrder.hashCode +
+        feePercent.hashCode +
+        feeFixed.hashCode;
 
   factory PaymentMethodResponse.fromJson(Map<String, dynamic> json) => _$PaymentMethodResponseFromJson(json);
 

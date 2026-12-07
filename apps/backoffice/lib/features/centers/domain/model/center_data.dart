@@ -1,5 +1,6 @@
+import 'package:embed_shared/validation/email.dart';
+
 import 'center_detail.dart';
-import 'email.dart';
 
 /// Lo que el panel lleva de un centro y puede cambiar: cómo se llama, a quién se llama,
 /// sus fechas y las notas. Se guarda entero: lo que no va, queda vacío.

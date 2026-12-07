@@ -1,6 +1,6 @@
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:embed_shared/ui/app_colors.dart';
@@ -10,11 +10,25 @@ class SignatureController extends ChangeNotifier {
   final _strokes = <List<Offset>>[];
   Size _size = Size.zero;
 
+  /// El contacto que está trazando ahora; `null` si nadie toca el recuadro. Solo traza
+  /// uno a la vez: si dos escribieran en el mismo trazo, saldría un garabato.
+  int? _tracing;
+
+  /// Ya se ha firmado con lápiz: desde entonces, lo que no es el lápiz es la mano apoyada
+  /// y no escribe.
+  bool _withPen = false;
+
   /// Todavía no se ha trazado nada.
   bool get isEmpty => _strokes.isEmpty;
 
-  /// Borra la firma para hacerla otra vez.
+  /// Cuántos trazos lleva la firma.
+  @visibleForTesting
+  int get strokeCount => _strokes.length;
+
+  /// Borra la firma para hacerla otra vez, con el lápiz o con el dedo.
   void clear() {
+    _tracing = null;
+    _withPen = false;
     if (_strokes.isNotEmpty) {
       _strokes.clear();
       notifyListeners();
@@ -44,14 +58,39 @@ class SignatureController extends ChangeNotifier {
     return bytes!.buffer.asUint8List();
   }
 
-  void _begin(Offset point) {
+  /// Alguien toca el recuadro. [pen]: es el lápiz, no un dedo ni la mano.
+  void _begin(int contact, Offset point, {required bool pen}) {
+    if (pen && !_withPen) {
+      // Empieza a firmar con el lápiz: si la mano ya estaba apoyada y trazando, eso que
+      // llevaba no era firma.
+      _withPen = true;
+      if (_tracing != null) {
+        _strokes.removeLast();
+        _tracing = null;
+      }
+    }
+    // La mano apoyada mientras se firma con el lápiz, o un segundo dedo: no escriben.
+    if ((_withPen && !pen) || _tracing != null) {
+      return;
+    }
+    _tracing = contact;
     _strokes.add([point]);
     notifyListeners();
   }
 
-  void _extend(Offset point) {
+  void _extend(int contact, Offset point) {
+    if (contact != _tracing) {
+      return;
+    }
     _strokes.last.add(point);
     notifyListeners();
+  }
+
+  /// Ese contacto se levanta: si era el que trazaba, el siguiente empieza otro trazo.
+  void _end(int contact) {
+    if (contact == _tracing) {
+      _tracing = null;
+    }
   }
 
   void _paintStrokes(Canvas canvas) {
@@ -83,7 +122,7 @@ class SignaturePad extends StatelessWidget {
     required this.label,
     required this.hint,
     required this.height,
-    this.enabled = true,
+    required this.enabled,
     super.key,
   });
 
@@ -120,12 +159,24 @@ class SignaturePad extends StatelessWidget {
                       // Quien firma ya no está escribiendo: el teclado se recoge y la
                       // pantalla vuelve a su sitio.
                       FocusManager.instance.primaryFocus?.unfocus();
-                      controller._begin(inside(event.localPosition));
+                      controller._begin(
+                        event.pointer,
+                        inside(event.localPosition),
+                        pen:
+                            event.kind == ui.PointerDeviceKind.stylus ||
+                            event.kind == ui.PointerDeviceKind.invertedStylus,
+                      );
                     }
                   : null,
               onPointerMove: enabled
-                  ? (event) => controller._extend(inside(event.localPosition))
+                  ? (event) => controller._extend(
+                      event.pointer,
+                      inside(event.localPosition),
+                    )
                   : null,
+              // Se levante o lo corte el sistema, ese contacto ya no traza.
+              onPointerUp: (event) => controller._end(event.pointer),
+              onPointerCancel: (event) => controller._end(event.pointer),
               child: ListenableBuilder(
                 listenable: controller,
                 builder: (context, _) => CustomPaint(

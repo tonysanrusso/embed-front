@@ -13,8 +13,6 @@ import 'dart:typed_data';
 import 'package:embed_api/src/model/client_credit_response.dart';
 import 'package:embed_api/src/model/credit_refund_request.dart';
 import 'package:embed_api/src/model/deposit_response.dart';
-import 'package:embed_api/src/model/fiscal_document_number_request.dart';
-import 'package:embed_api/src/model/fiscal_document_response.dart';
 import 'package:embed_api/src/model/pending_charge_response.dart';
 import 'package:embed_api/src/model/problem_detail.dart';
 import 'package:embed_api/src/model/quick_sale_request.dart';
@@ -24,6 +22,7 @@ import 'package:embed_api/src/model/sale_payment_request.dart';
 import 'package:embed_api/src/model/sale_response.dart';
 import 'package:embed_api/src/model/sale_update_request.dart';
 import 'package:embed_api/src/model/sale_void_request.dart';
+import 'package:embed_api/src/model/ticket_format.dart';
 import 'package:embed_api/src/model/undecided_deposit_response.dart';
 
 class AppSalesApi {
@@ -421,10 +420,11 @@ _responseData = rawData == null ? null : deserialize<SaleDocumentOptionsResponse
   }
 
   /// Ticket de una venta
-  /// El ticket, en PDF. En modo externo dice claramente que no es un comprobante de pago valido: el comprobante lo emite el centro fuera. 
+  /// El ticket, en PDF. En modo externo dice claramente que no es un comprobante de pago valido: el comprobante lo emite el centro fuera, y el ticket dice cual se pidio, a nombre de quien y que se entrega aparte, sin su serie ni su numero. Cuenta tambien lo que se devolvio despues (cada devolucion parcial, con su motivo, y la anulacion, con lo que volvio en dinero y como saldo a favor) y que cada nota de credito se entrega aparte. Una venta anulada tiene ticket; una descartada sin cobrar, no. Con &#x60;format&#x60; sale compuesto para el rollo de la impresora de tickets del centro, en una tira tan larga como su contenido. 
   ///
   /// Parameters:
   /// * [id] - Identificador del recurso (UUID)
+  /// * [format] - En que papel. Sin el, en una hoja A4.
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -436,6 +436,7 @@ _responseData = rawData == null ? null : deserialize<SaleDocumentOptionsResponse
   /// Throws [DioException] if API call or serialization fails
   Future<Response<Uint8List>> getSaleTicket({ 
     required String id,
+    TicketFormat? format,
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
     Map<String, dynamic>? extra,
@@ -463,9 +464,98 @@ _responseData = rawData == null ? null : deserialize<SaleDocumentOptionsResponse
       validateStatus: validateStatus,
     );
 
+    final _queryParameters = <String, dynamic>{
+      if (format != null) r'format': format,
+    };
+
     final _response = await _dio.request<Object>(
       _path,
       options: _options,
+      queryParameters: _queryParameters,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    Uint8List? _responseData;
+
+    try {
+final rawData = _response.data;
+_responseData = rawData == null ? null : rawData as Uint8List;
+
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<Uint8List>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
+  /// Ticket de muestra, para probar la impresora
+  /// Solo administradores. Un ticket sin venta detras, con el logo y el nombre del centro y unas lineas con tildes: lo que se imprime al configurar la impresora de tickets para ver que sale bien. No cuenta en la caja ni queda apuntado. 
+  ///
+  /// Parameters:
+  /// * [format] - En que papel
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [Uint8List] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<Uint8List>> getSampleTicket({ 
+    required TicketFormat format,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/app/sales/ticket-sample';
+    final _options = Options(
+      method: r'GET',
+      responseType: ResponseType.bytes,
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearerAuth',
+          },
+        ],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _queryParameters = <String, dynamic>{
+      r'format': format,
+    };
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      queryParameters: _queryParameters,
       cancelToken: cancelToken,
       onSendProgress: onSendProgress,
       onReceiveProgress: onReceiveProgress,
@@ -564,82 +654,6 @@ _responseData = rawData == null ? null : deserialize<List<PendingChargeResponse>
     }
 
     return Response<List<PendingChargeResponse>>(
-      data: _responseData,
-      headers: _response.headers,
-      isRedirect: _response.isRedirect,
-      requestOptions: _response.requestOptions,
-      redirects: _response.redirects,
-      statusCode: _response.statusCode,
-      statusMessage: _response.statusMessage,
-      extra: _response.extra,
-    );
-  }
-
-  /// Comprobantes pendientes de numero
-  /// Las ventas pendientes de comprobante - las que salen tambien en el cierre de caja.
-  ///
-  /// Parameters:
-  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
-  /// * [headers] - Can be used to add additional headers to the request
-  /// * [extras] - Can be used to add flags to the request
-  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
-  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
-  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
-  ///
-  /// Returns a [Future] containing a [Response] with a [List<FiscalDocumentResponse>] as data
-  /// Throws [DioException] if API call or serialization fails
-  Future<Response<List<FiscalDocumentResponse>>> listPendingDocuments({ 
-    CancelToken? cancelToken,
-    Map<String, dynamic>? headers,
-    Map<String, dynamic>? extra,
-    ValidateStatus? validateStatus,
-    ProgressCallback? onSendProgress,
-    ProgressCallback? onReceiveProgress,
-  }) async {
-    final _path = r'/app/fiscal-documents/pending';
-    final _options = Options(
-      method: r'GET',
-      headers: <String, dynamic>{
-        ...?headers,
-      },
-      extra: <String, dynamic>{
-        'secure': <Map<String, String>>[
-          {
-            'type': 'http',
-            'scheme': 'bearer',
-            'name': 'bearerAuth',
-          },
-        ],
-        ...?extra,
-      },
-      validateStatus: validateStatus,
-    );
-
-    final _response = await _dio.request<Object>(
-      _path,
-      options: _options,
-      cancelToken: cancelToken,
-      onSendProgress: onSendProgress,
-      onReceiveProgress: onReceiveProgress,
-    );
-
-    List<FiscalDocumentResponse>? _responseData;
-
-    try {
-final rawData = _response.data;
-_responseData = rawData == null ? null : deserialize<List<FiscalDocumentResponse>, FiscalDocumentResponse>(rawData, 'List<FiscalDocumentResponse>', growable: true);
-
-    } catch (error, stackTrace) {
-      throw DioException(
-        requestOptions: _response.requestOptions,
-        response: _response,
-        type: DioExceptionType.unknown,
-        error: error,
-        stackTrace: stackTrace,
-      );
-    }
-
-    return Response<List<FiscalDocumentResponse>>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,
@@ -1167,105 +1181,6 @@ _responseData = rawData == null ? null : deserialize<ClientCreditResponse, Clien
     }
 
     return Response<ClientCreditResponse>(
-      data: _responseData,
-      headers: _response.headers,
-      isRedirect: _response.isRedirect,
-      requestOptions: _response.requestOptions,
-      redirects: _response.redirects,
-      statusCode: _response.statusCode,
-      statusMessage: _response.statusMessage,
-      extra: _response.extra,
-    );
-  }
-
-  /// Anota el numero de un comprobante
-  /// En modo externo: el centro emite el comprobante en el portal de SUNAT o en su sistema y anota aqui su serie y su numero. Un numero no se repite en comprobantes del mismo tipo y serie (&#x60;ERR-SAL-4091&#x60;). 
-  ///
-  /// Parameters:
-  /// * [id] - Identificador del recurso (UUID)
-  /// * [fiscalDocumentNumberRequest] 
-  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
-  /// * [headers] - Can be used to add additional headers to the request
-  /// * [extras] - Can be used to add flags to the request
-  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
-  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
-  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
-  ///
-  /// Returns a [Future] containing a [Response] with a [FiscalDocumentResponse] as data
-  /// Throws [DioException] if API call or serialization fails
-  Future<Response<FiscalDocumentResponse>> registerDocumentNumber({ 
-    required String id,
-    required FiscalDocumentNumberRequest fiscalDocumentNumberRequest,
-    CancelToken? cancelToken,
-    Map<String, dynamic>? headers,
-    Map<String, dynamic>? extra,
-    ValidateStatus? validateStatus,
-    ProgressCallback? onSendProgress,
-    ProgressCallback? onReceiveProgress,
-  }) async {
-    final _path = r'/app/fiscal-documents/{id}/number'.replaceAll('{' r'id' '}', id.toString());
-    final _options = Options(
-      method: r'PUT',
-      headers: <String, dynamic>{
-        ...?headers,
-      },
-      extra: <String, dynamic>{
-        'secure': <Map<String, String>>[
-          {
-            'type': 'http',
-            'scheme': 'bearer',
-            'name': 'bearerAuth',
-          },
-        ],
-        ...?extra,
-      },
-      contentType: 'application/json',
-      validateStatus: validateStatus,
-    );
-
-    dynamic _bodyData;
-
-    try {
-      _bodyData = jsonEncode(fiscalDocumentNumberRequest);
-
-    } catch(error, stackTrace) {
-      throw DioException(
-         requestOptions: _options.compose(
-          _dio.options,
-          _path,
-        ),
-        type: DioExceptionType.unknown,
-        error: error,
-        stackTrace: stackTrace,
-      );
-    }
-
-    final _response = await _dio.request<Object>(
-      _path,
-      data: _bodyData,
-      options: _options,
-      cancelToken: cancelToken,
-      onSendProgress: onSendProgress,
-      onReceiveProgress: onReceiveProgress,
-    );
-
-    FiscalDocumentResponse? _responseData;
-
-    try {
-final rawData = _response.data;
-_responseData = rawData == null ? null : deserialize<FiscalDocumentResponse, FiscalDocumentResponse>(rawData, 'FiscalDocumentResponse', growable: true);
-
-    } catch (error, stackTrace) {
-      throw DioException(
-        requestOptions: _response.requestOptions,
-        response: _response,
-        type: DioExceptionType.unknown,
-        error: error,
-        stackTrace: stackTrace,
-      );
-    }
-
-    return Response<FiscalDocumentResponse>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,

@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app_colors.dart';
 
-/// Tipografías incluidas en la app (assets/fonts): Manrope para títulos y cifras, Inter
+/// Tipografías incluidas en este paquete (lib/fonts): Manrope para títulos y cifras, Inter
 /// para texto y datos.
 const _display = 'Manrope';
 const _body = 'Inter';

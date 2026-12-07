@@ -207,6 +207,14 @@ class DocumentsApiGateway implements DocumentsGateway {
   );
 
   @override
+  Future<void> discardDraft(String id) => guardSettings(
+    () => _client.send(
+      (api) => api.getAppTemplatesApi().discardTemplateDraft(id: id),
+    ),
+    reasons: _reasons,
+  );
+
+  @override
   Future<TemplateContent> adoptLibraryUpdate(String id) => guardSettings(
     () async {
       final adopted = await _client.send(

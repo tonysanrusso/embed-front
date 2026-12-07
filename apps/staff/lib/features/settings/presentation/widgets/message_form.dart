@@ -172,7 +172,7 @@ class _MessageFormState extends ConsumerState<MessageForm> {
 
     final flawText = switch (flaw) {
       MessageFlaw.strangeField => l10n.messageFlawStrange(
-        typed.strangerIn(_kind)!,
+        typed.strangerIn(_kind, _channel)!,
       ),
       MessageFlaw.looseBraces => l10n.messageFlawBraces,
       MessageFlaw.noBody || MessageFlaw.noSubject || null => null,
@@ -226,7 +226,7 @@ class _MessageFormState extends ConsumerState<MessageForm> {
                       spacing: 8,
                       runSpacing: 8,
                       children: [
-                        for (final field in _kind.fields)
+                        for (final field in _kind.fieldsFor(_channel))
                           OptionButton(
                             label: messageFieldName(l10n, field),
                             selected: false,

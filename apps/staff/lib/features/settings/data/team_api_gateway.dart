@@ -78,6 +78,7 @@ class TeamApiGateway implements TeamGateway {
           color: data.color,
           clinicalPermission: data.clinicalPermission,
           schedulingPermission: data.schedulingPermission,
+          chargingPermission: data.chargingPermission,
         ),
       ),
     );
@@ -102,6 +103,7 @@ class TeamApiGateway implements TeamGateway {
               color: data.color,
               clinicalPermission: data.clinicalPermission,
               schedulingPermission: data.schedulingPermission,
+              chargingPermission: data.chargingPermission,
               active: data.active,
             ),
           ),
@@ -201,6 +203,41 @@ class TeamApiGateway implements TeamGateway {
     await _putLevel(level, name: level.name, active: false);
   }, reasons: _reasons);
 
+  @override
+  Future<int> upcomingAppointments(String id) => guardSettings(() async {
+    final found = await _client.send(
+      (api) =>
+          api.getAppAgendaReviewApi().getAppointmentHandover(employeeId: id),
+    );
+    return found.appointments;
+  });
+
+  @override
+  Future<HandoverResult> handOver(String fromId, TeamMember to) =>
+      guardSettings(() async {
+        final done = await _client.send(
+          (api) => api.getAppAgendaReviewApi().handOverAppointments(
+            handoverRequest: dto.HandoverRequest(
+              fromEmployeeId: fromId,
+              toEmployeeId: to.id,
+            ),
+          ),
+        );
+        return HandoverResult(
+          toName: to.data.fullName,
+          moved: done.moved,
+          left: [
+            for (final left in done.left)
+              HandoverLeft(
+                // Se enseña en la hora de quien mira.
+                at: left.appointment.startsAt.toLocal(),
+                clientName: left.appointment.client?.fullName,
+                message: left.message,
+              ),
+          ],
+        );
+      }, reasons: _reasons);
+
   Future<List<dto.EmployeeLevelResponse>> _allLevels() =>
       _client.send((api) => api.getAppEmployeesApi().listEmployeeLevels());
 
@@ -246,6 +283,7 @@ class TeamApiGateway implements TeamGateway {
       color: employee.color?.toUpperCase(),
       clinicalPermission: employee.clinicalPermission,
       schedulingPermission: employee.schedulingPermission,
+      chargingPermission: employee.chargingPermission,
       active: employee.active,
     ),
   );

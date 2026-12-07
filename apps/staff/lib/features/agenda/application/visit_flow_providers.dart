@@ -1,8 +1,11 @@
 import '../domain/model/earlier_note.dart';
 
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../domain/model/agenda_day.dart';
+import '../domain/model/photo_moment.dart';
 import '../domain/model/session_note.dart';
 import '../domain/model/skip_reason.dart';
 import '../domain/model/visit_flow.dart';
@@ -46,6 +49,22 @@ final sessionNoteProvider = FutureProvider.autoDispose
     .family<SessionNote, SessionNoteKey>(
       (ref, key) =>
           ref.watch(sessionGatewayProvider).note(key.appointmentId, key.lineId),
+    );
+
+/// Las fotos de un momento de la sesión de un servicio.
+typedef SessionPhotosKey = ({
+  String appointmentId,
+  String lineId,
+  PhotoMoment moment,
+});
+
+/// Las fotos que esa sesión ya tenía guardadas al abrir su pantalla: las de un rato antes,
+/// o las que hizo otra persona. Las que se hacen después las lleva la propia pantalla.
+final savedSessionPhotosProvider = FutureProvider.autoDispose
+    .family<List<Uint8List>, SessionPhotosKey>(
+      (ref, key) => ref
+          .watch(sessionGatewayProvider)
+          .savedPhotos(key.appointmentId, key.lineId, moment: key.moment),
     );
 
 /// Los motivos que el centro ofrece para omitir un paso de ese tipo.

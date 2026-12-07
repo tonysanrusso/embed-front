@@ -64,6 +64,7 @@ class SettingsScreen extends StatefulWidget {
     required this.onPaymentMethodsChanged,
     required this.dataExportsVisits,
     required this.setupVisits,
+    required this.accountVisits,
     super.key,
   });
 
@@ -111,6 +112,10 @@ class SettingsScreen extends StatefulWidget {
   /// apartado.
   final int setupVisits;
 
+  /// Cuántas veces se ha pedido, desde otra sección, ver lo de la propia cuenta (el
+  /// horario de quien mira): cada vez que crece se abre ese apartado.
+  final int accountVisits;
+
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
 }
@@ -139,6 +144,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
     if (widget.setupVisits != oldWidget.setupVisits) {
       _section = _Section.setup;
+    }
+    if (widget.accountVisits != oldWidget.accountVisits) {
+      _section = _Section.account;
     }
   }
 
@@ -280,6 +288,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               currency: widget.currency,
             ),
             _Section.cash => CashSettingsPane(
+              currency: widget.currency,
               onMethodsChanged: widget.onPaymentMethodsChanged,
             ),
             _Section.devices => DevicesPane(

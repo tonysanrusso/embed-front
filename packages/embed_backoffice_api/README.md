@@ -45,6 +45,10 @@ expresar, y hay que mantenerla a mano.**
 |---|---|---|---|
 | `ERR-PLT-401` | 401 | openSession | La cuenta con la que se ha identificado no es la de un usuario activo del panel |
 | `ERR-PLT-4221` | 422 | setMinimumAppVersion | La version no son tres numeros separados por puntos |
+| `ERR-PLT-404` | 404 | changePlatformUserStatus, reissuePlatformUserInvitation | No hay un usuario del panel con ese identificador |
+| `ERR-PLT-409` | 409 | invitePlatformUser | Ya hay un usuario del panel con ese email, tenga acceso o no |
+| `ERR-PLT-4091` | 409 | reissuePlatformUserInvitation | No tiene acceso al panel, o ya ha entrado alguna vez |
+| `ERR-PLT-4222` | 422 | changePlatformUserStatus | Alguien intenta quitarse el acceso a si mismo |
 | `ERR-CTR-404` | 404 | getCenter, updateCenter, changeCenterStatus, updateCenterModules, getCenterUsage | No existe el centro |
 | `ERR-CAT-4045` | 404 | publishBaseTemplateVersion, updateBaseTemplate | No existe la plantilla base |
 | `ERR-CAT-409` | 409 | createBaseTemplate, updateBaseTemplate | Ya hay una plantilla base de ese tipo con ese nombre en ese pais |
@@ -154,6 +158,10 @@ Class | Method | HTTP request | Description
 [*BackofficeContentApi*](doc/BackofficeContentApi.md) | [**saveCenterType**](doc/BackofficeContentApi.md#savecentertype) | **PUT** /backoffice/center-types/{code} | Da de alta un tipo de centro o lo cambia
 [*BackofficeContentApi*](doc/BackofficeContentApi.md) | [**saveClientTerm**](doc/BackofficeContentApi.md#saveclientterm) | **PUT** /backoffice/client-terms/{code} | Da de alta un termino o lo cambia
 [*BackofficeContentApi*](doc/BackofficeContentApi.md) | [**updateBaseTemplate**](doc/BackofficeContentApi.md#updatebasetemplate) | **PUT** /backoffice/base-templates/{id} | Cambia el nombre de una plantilla base o la retira
+[*BackofficeUsersApi*](doc/BackofficeUsersApi.md) | [**changePlatformUserStatus**](doc/BackofficeUsersApi.md#changeplatformuserstatus) | **PUT** /backoffice/users/{id}/status | Quita o devuelve el acceso al panel a un usuario
+[*BackofficeUsersApi*](doc/BackofficeUsersApi.md) | [**invitePlatformUser**](doc/BackofficeUsersApi.md#inviteplatformuser) | **POST** /backoffice/users | Da de alta a un usuario del panel y le invita
+[*BackofficeUsersApi*](doc/BackofficeUsersApi.md) | [**listPlatformUsers**](doc/BackofficeUsersApi.md#listplatformusers) | **GET** /backoffice/users | Usuarios del panel
+[*BackofficeUsersApi*](doc/BackofficeUsersApi.md) | [**reissuePlatformUserInvitation**](doc/BackofficeUsersApi.md#reissueplatformuserinvitation) | **POST** /backoffice/users/{id}/invitation | Vuelve a enviar la invitacion a un usuario del panel
 
 
 ## Documentation For Models
@@ -193,8 +201,11 @@ Class | Method | HTTP request | Description
  - [CountryResponse](doc/CountryResponse.md)
  - [FieldError](doc/FieldError.md)
  - [PageMetadata](doc/PageMetadata.md)
+ - [PlatformUserInviteRequest](doc/PlatformUserInviteRequest.md)
+ - [PlatformUserInvitedResponse](doc/PlatformUserInvitedResponse.md)
  - [PlatformUserResponse](doc/PlatformUserResponse.md)
  - [PlatformUserRole](doc/PlatformUserRole.md)
+ - [PlatformUserStatusRequest](doc/PlatformUserStatusRequest.md)
  - [ProblemDetail](doc/ProblemDetail.md)
  - [TokenResponse](doc/TokenResponse.md)
 

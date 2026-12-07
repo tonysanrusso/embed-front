@@ -16,17 +16,118 @@ import 'package:embed_api/src/model/cash_rules.dart';
 import 'package:embed_api/src/model/center_logo_request.dart';
 import 'package:embed_api/src/model/clinical_rules.dart';
 import 'package:embed_api/src/model/own_center_response.dart';
+import 'package:embed_api/src/model/payment_method_fee_request.dart';
 import 'package:embed_api/src/model/payment_method_order_request.dart';
 import 'package:embed_api/src/model/payment_method_response.dart';
 import 'package:embed_api/src/model/payment_method_update_request.dart';
 import 'package:embed_api/src/model/problem_detail.dart';
 import 'package:embed_api/src/model/screen_lock_request.dart';
+import 'package:embed_api/src/model/ticket_printer_setup.dart';
 
 class AppCenterApi {
 
   final Dio _dio;
 
   const AppCenterApi(this._dio);
+
+  /// Dice la comision de un metodo de pago
+  /// Solo administradores. Lo que el proveedor del centro (el de la tarjeta, Yape, Plin) se queda de cada cobro con ese metodo: un tanto por ciento y, si la hay, una parte fija. Es un gasto del centro: lo que paga la clienta no cambia. Vale para los pagos que se hagan desde ahora; cada pago guarda la suya y no cambia despues. El efectivo no tiene. 
+  ///
+  /// Parameters:
+  /// * [id] - Identificador del recurso (UUID)
+  /// * [paymentMethodFeeRequest] 
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [PaymentMethodResponse] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<PaymentMethodResponse>> changePaymentMethodFee({ 
+    required String id,
+    required PaymentMethodFeeRequest paymentMethodFeeRequest,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/app/center/payment-methods/{id}/fee'.replaceAll('{' r'id' '}', id.toString());
+    final _options = Options(
+      method: r'PUT',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearerAuth',
+          },
+        ],
+        ...?extra,
+      },
+      contentType: 'application/json',
+      validateStatus: validateStatus,
+    );
+
+    dynamic _bodyData;
+
+    try {
+      _bodyData = jsonEncode(paymentMethodFeeRequest);
+
+    } catch(error, stackTrace) {
+      throw DioException(
+         requestOptions: _options.compose(
+          _dio.options,
+          _path,
+        ),
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    final _response = await _dio.request<Object>(
+      _path,
+      data: _bodyData,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    PaymentMethodResponse? _responseData;
+
+    try {
+final rawData = _response.data;
+_responseData = rawData == null ? null : deserialize<PaymentMethodResponse, PaymentMethodResponse>(rawData, 'PaymentMethodResponse', growable: true);
+
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<PaymentMethodResponse>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
 
   /// Reglas de reserva del centro
   /// 
@@ -415,6 +516,7 @@ _responseData = rawData == null ? null : deserialize<OwnCenterResponse, OwnCente
   /// Parameters:
   /// * [from] - Desde cuando, incluido
   /// * [to] - Hasta cuando, sin incluirlo
+  /// * [employeeId] - Solo lo que hizo esa persona del centro
   /// * [page] - Indice de pagina (base 0)
   /// * [size] - Tamano de pagina
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
@@ -429,6 +531,7 @@ _responseData = rawData == null ? null : deserialize<OwnCenterResponse, OwnCente
   Future<Response<ActivityPageResponse>> listActivity({ 
     DateTime? from,
     DateTime? to,
+    String? employeeId,
     int? page = 0,
     int? size = 20,
     CancelToken? cancelToken,
@@ -460,6 +563,7 @@ _responseData = rawData == null ? null : deserialize<OwnCenterResponse, OwnCente
     final _queryParameters = <String, dynamic>{
       if (from != null) r'from': from,
       if (to != null) r'to': to,
+      if (employeeId != null) r'employeeId': employeeId,
       if (page != null) r'page': page,
       if (size != null) r'size': size,
     };
@@ -723,6 +827,82 @@ _responseData = rawData == null ? null : deserialize<List<PaymentMethodResponse>
     );
 
     return _response;
+  }
+
+  /// Deja al centro sin impresora de tickets
+  /// Solo administradores. La app deja de ofrecer imprimir. Queda en la auditoria. 
+  ///
+  /// Parameters:
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [OwnCenterResponse] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<OwnCenterResponse>> removeTicketPrinter({ 
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/app/center/ticket-printer';
+    final _options = Options(
+      method: r'DELETE',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearerAuth',
+          },
+        ],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    OwnCenterResponse? _responseData;
+
+    try {
+final rawData = _response.data;
+_responseData = rawData == null ? null : deserialize<OwnCenterResponse, OwnCenterResponse>(rawData, 'OwnCenterResponse', growable: true);
+
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<OwnCenterResponse>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
   }
 
   /// Cambia las reglas de reserva del centro
@@ -1162,6 +1342,103 @@ _responseData = rawData == null ? null : deserialize<PaymentMethodResponse, Paym
 
     try {
       _bodyData = jsonEncode(screenLockRequest);
+
+    } catch(error, stackTrace) {
+      throw DioException(
+         requestOptions: _options.compose(
+          _dio.options,
+          _path,
+        ),
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    final _response = await _dio.request<Object>(
+      _path,
+      data: _bodyData,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    OwnCenterResponse? _responseData;
+
+    try {
+final rawData = _response.data;
+_responseData = rawData == null ? null : deserialize<OwnCenterResponse, OwnCenterResponse>(rawData, 'OwnCenterResponse', growable: true);
+
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<OwnCenterResponse>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
+  /// Configura la impresora de tickets del centro
+  /// Solo administradores. El ancho de su rollo, su direccion en la red del centro y si el ticket sale solo al cobrar. Cada tablet lo aplica la proxima vez que alguien entra. Queda en la auditoria. 
+  ///
+  /// Parameters:
+  /// * [ticketPrinterSetup] 
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [OwnCenterResponse] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<OwnCenterResponse>> updateTicketPrinter({ 
+    required TicketPrinterSetup ticketPrinterSetup,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/app/center/ticket-printer';
+    final _options = Options(
+      method: r'PUT',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearerAuth',
+          },
+        ],
+        ...?extra,
+      },
+      contentType: 'application/json',
+      validateStatus: validateStatus,
+    );
+
+    dynamic _bodyData;
+
+    try {
+      _bodyData = jsonEncode(ticketPrinterSetup);
 
     } catch(error, stackTrace) {
       throw DioException(

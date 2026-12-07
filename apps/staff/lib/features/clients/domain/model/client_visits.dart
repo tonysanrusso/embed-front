@@ -97,7 +97,6 @@ class VisitSale {
     required this.paymentMethods,
     required this.soldByName,
     this.documentName,
-    this.documentNumber,
   });
 
   /// Su número de ticket.
@@ -116,9 +115,7 @@ class VisitSale {
   /// Quién lo cobró.
   final String soldByName;
 
-  /// El comprobante que se pidió: «Boleta de venta»; `null` si no tiene.
+  /// El comprobante que se pidió: «Boleta de venta»; `null` si no tiene. Se emite fuera
+  /// de la app.
   final String? documentName;
-
-  /// Su serie y su número; `null` mientras el centro no lo anota.
-  final String? documentNumber;
 }

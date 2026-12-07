@@ -24,5 +24,10 @@ abstract interface class ReportsGateway {
 
   /// Un tramo del registro de actividad del centro, del más reciente al más antiguo.
   /// [since]: solo lo ocurrido desde ese momento; sin él, todo.
-  Future<ActivityPage> activity({required int page, DateTime? since});
+  /// [employeeId]: solo lo que hizo esa persona del centro; sin él, lo de todos.
+  Future<ActivityPage> activity({
+    required int page,
+    DateTime? since,
+    String? employeeId,
+  });
 }

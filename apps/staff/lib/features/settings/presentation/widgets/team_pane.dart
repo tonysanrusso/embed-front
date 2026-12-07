@@ -13,6 +13,7 @@ import 'team_exceptions_form.dart';
 import 'team_levels_form.dart';
 import 'team_member_form.dart';
 import 'team_pin_form.dart';
+import 'team_roster.dart';
 import 'team_schedule_form.dart';
 import 'team_services_form.dart';
 import 'team_shifts_form.dart';
@@ -82,6 +83,11 @@ class _TeamPaneState extends ConsumerState<TeamPane> {
                 onOpen: _open,
               ),
             ),
+            // El cuadrante, en cuanto se sabe quién hay en el equipo.
+            if (sheet != null) ...[
+              const SizedBox(height: 14),
+              TeamRoster(members: sheet.members, onOpen: _open),
+            ],
             const SizedBox(height: 14),
             SettingsCard(
               title: l10n.teamLevelsCard,

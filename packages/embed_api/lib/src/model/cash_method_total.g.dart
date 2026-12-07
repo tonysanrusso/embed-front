@@ -18,6 +18,7 @@ CashMethodTotal _$CashMethodTotalFromJson(Map<String, dynamic> json) =>
           'charged',
           'refunded',
           'net',
+          'fee',
         ],
       );
       final val = CashMethodTotal(
@@ -31,6 +32,7 @@ CashMethodTotal _$CashMethodTotalFromJson(Map<String, dynamic> json) =>
         charged: $checkedConvert('charged', (v) => v as num),
         refunded: $checkedConvert('refunded', (v) => v as num),
         net: $checkedConvert('net', (v) => v as num),
+        fee: $checkedConvert('fee', (v) => v as num),
       );
       return val;
     });
@@ -44,6 +46,7 @@ Map<String, dynamic> _$CashMethodTotalToJson(CashMethodTotal instance) =>
       'charged': instance.charged,
       'refunded': instance.refunded,
       'net': instance.net,
+      'fee': instance.fee,
     };
 
 const _$PaymentMethodKindEnumMap = {

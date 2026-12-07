@@ -32,9 +32,8 @@ class ClientsApiGateway implements ClientsGateway {
   /// Cuántas clientas trae cada tramo de una búsqueda.
   static const pageSize = 30;
 
-  // Códigos de error del back (tabla de app-api.yaml) que las clientas distinguen: la
-  // ficha ya no existe o ya no se puede modificar, el documento no vale para su tipo, y el
-  // centro suspendido, que consulta pero no guarda.
+  // Códigos de error del back (tabla de app-api.yaml) que las clientas distinguen; el
+  // resto llega como un fallo sin motivo propio.
   static const _reasons = {
     'ERR-CLI-404': ClientsFailureReason.gone,
     'ERR-CLI-4223': ClientsFailureReason.gone,
@@ -187,12 +186,12 @@ class ClientsApiGateway implements ClientsGateway {
   });
 
   @override
-  Future<ClientCredit> refundCredit(
+  Future<void> refundCredit(
     String clientId, {
     required double amount,
     required String methodId,
-  }) => _guarded(() async {
-    final credit = await _client.send(
+  }) => _guarded(
+    () => _client.send(
       (api) => api.getAppSalesApi().refundClientCredit(
         id: clientId,
         creditRefundRequest: dto.CreditRefundRequest(
@@ -200,9 +199,8 @@ class ClientsApiGateway implements ClientsGateway {
           paymentMethodId: methodId,
         ),
       ),
-    );
-    return _credit(credit);
-  });
+    ),
+  );
 
   /// Los movimientos llegan del más antiguo al más reciente; se enseñan al revés.
   Future<ClientCredit> _credit(dto.ClientCreditResponse credit) async {
@@ -223,7 +221,6 @@ class ClientsApiGateway implements ClientsGateway {
             },
             amount: movement.amount.toDouble(),
             at: branch.wallClock(movement.occurredAt),
-            note: movement.note,
           ),
       ],
     );
@@ -433,7 +430,6 @@ class ClientsApiGateway implements ClientsGateway {
               paymentMethods: sale.paymentMethods,
               soldByName: sale.soldByName,
               documentName: sale.documentName,
-              documentNumber: sale.documentNumber,
             ),
         ];
       });

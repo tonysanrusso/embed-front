@@ -19,7 +19,7 @@ class CatalogCategoryField extends ConsumerStatefulWidget {
     required this.kind,
     required this.selectedId,
     required this.onSelected,
-    this.missing = false,
+    required this.missing,
     super.key,
   });
 

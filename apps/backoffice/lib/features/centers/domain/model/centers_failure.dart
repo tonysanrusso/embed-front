@@ -13,6 +13,9 @@ enum CentersFailureReason {
   /// El servidor no acepta esos datos.
   invalid,
 
+  /// Quien tiene la sesión no puede hacer eso: es cosa de un superadmin.
+  forbidden,
+
   /// Esa persona ya no administra el centro: se le ha desactivado o ha dejado de serlo.
   administratorGone,
 

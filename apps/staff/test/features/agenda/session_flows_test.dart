@@ -111,6 +111,28 @@ void main() {
       expect(closed, 1);
     });
 
+    testWidgets('las que la sesión ya tenía guardadas se ven al abrir', (
+      tester,
+    ) async {
+      // Se hizo una antes y se salió de la pantalla: al volver, sigue ahí.
+      await pump(
+        tester,
+        screen,
+        setup: (session) => session.alreadySaved = [tinyPhoto],
+      );
+
+      expect(find.bySemanticsLabel('Foto 1'), findsOneWidget);
+      // Ya no es la primera: se ofrece hacer otra, y la nueva es la segunda.
+      expect(find.text('Hacer foto'), findsNothing);
+      await tester.tap(find.text('Hacer otra foto'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Disparar'));
+      await tester.pumpAndSettle();
+
+      expect(session.photos, hasLength(1));
+      expect(find.bySemanticsLabel('Foto 2'), findsOneWidget);
+    });
+
     testWidgets(
       'sin la respuesta de la clienta a la autorización no se hacen',
       (tester) async {

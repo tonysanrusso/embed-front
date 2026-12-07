@@ -1,3 +1,5 @@
+import 'package:embed_shared/validation/email.dart';
+
 /// Lo que alguien hace en el centro. Atender va aparte; de lo que lleva del centro, una
 /// sola cosa: administrar ya incluye la recepción y la caja.
 enum TeamRole { professional, reception, admin }
@@ -9,6 +11,7 @@ class TeamMemberData {
     required this.roles,
     required this.clinicalPermission,
     required this.schedulingPermission,
+    required this.chargingPermission,
     required this.active,
     this.email,
     this.phone,
@@ -18,8 +21,6 @@ class TeamMemberData {
     this.levelId,
     this.color,
   });
-
-  static final _email = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 
   final String fullName;
   final Set<TeamRole> roles;
@@ -47,6 +48,9 @@ class TeamMemberData {
   /// Una profesional que además puede reservar y mover citas.
   final bool schedulingPermission;
 
+  /// Una profesional que además cobra las citas en las que atiende, sin llevar la caja.
+  final bool chargingPermission;
+
   /// `false`: ya no trabaja aquí. Su historial se queda.
   final bool active;
 
@@ -61,13 +65,13 @@ class TeamMemberData {
       ? TeamRole.reception
       : null;
 
-  /// Reservar y mover citas ya va con la recepción y con la administración: el permiso
-  /// aparte solo tiene sentido para quien únicamente atiende.
-  bool get schedulingIsOptional => attends && roles.length == 1;
+  /// Solo atiende: no lleva nada del centro. Reservar y cobrar ya van con la recepción y
+  /// con la administración, así que esos dos permisos aparte son solo para ella.
+  bool get onlyAttends => attends && roles.length == 1;
 
   bool get emailMissing => administers && email == null;
 
-  bool get emailValid => email == null || _email.hasMatch(email!);
+  bool get emailValid => email == null || looksLikeEmail(email!);
 
   /// Hay número de documento, pero no se ha dicho qué documento es.
   bool get documentTypeMissing =>
@@ -85,6 +89,7 @@ class TeamMemberData {
     roles: roles,
     clinicalPermission: clinicalPermission,
     schedulingPermission: schedulingPermission,
+    chargingPermission: chargingPermission,
     active: active,
     email: email,
     phone: phone,
@@ -110,6 +115,7 @@ class TeamMemberData {
       other.color == color &&
       other.clinicalPermission == clinicalPermission &&
       other.schedulingPermission == schedulingPermission &&
+      other.chargingPermission == chargingPermission &&
       other.active == active;
 
   @override
@@ -125,6 +131,7 @@ class TeamMemberData {
     color,
     clinicalPermission,
     schedulingPermission,
+    chargingPermission,
     active,
   );
 }
@@ -213,4 +220,40 @@ class TeamSheet {
     }
     return null;
   }
+}
+
+/// Lo que resulta de pasar a otra persona las citas por venir de alguien.
+class HandoverResult {
+  const HandoverResult({
+    required this.toName,
+    required this.moved,
+    required this.left,
+  });
+
+  /// Quién las ha recibido.
+  final String toName;
+
+  /// Cuántas citas han pasado.
+  final int moved;
+
+  /// Las que no se han podido pasar, por hora: siguen con quien las tenía.
+  final List<HandoverLeft> left;
+}
+
+/// Una cita que no se ha podido pasar.
+class HandoverLeft {
+  const HandoverLeft({
+    required this.at,
+    required this.message,
+    this.clientName,
+  });
+
+  /// Cuándo es, en la hora de quien mira.
+  final DateTime at;
+
+  /// Vacío si es de una clienta de paso.
+  final String? clientName;
+
+  /// Por qué no se ha podido pasar, tal como lo dice el servidor.
+  final String message;
 }

@@ -51,6 +51,12 @@ OwnCenterResponse _$OwnCenterResponseFromJson(Map<String, dynamic> json) =>
           'clientTerm',
           (v) => ClientTermOption.fromJson(v as Map<String, dynamic>),
         ),
+        ticketPrinter: $checkedConvert(
+          'ticketPrinter',
+          (v) => v == null
+              ? null
+              : TicketPrinterSetup.fromJson(v as Map<String, dynamic>),
+        ),
       );
       return val;
     });
@@ -71,6 +77,7 @@ Map<String, dynamic> _$OwnCenterResponseToJson(OwnCenterResponse instance) =>
       'lockOnScreenOff': instance.lockOnScreenOff,
       'phonePrefix': instance.phonePrefix,
       'clientTerm': instance.clientTerm.toJson(),
+      'ticketPrinter': ?instance.ticketPrinter?.toJson(),
     };
 
 const _$OwnCenterStatusEnumMap = {

@@ -15,7 +15,7 @@ import 'settings_card.dart';
 import 'settings_failure_text.dart';
 
 /// Cómo se llama un paso de la puesta en marcha.
-String setupStepName(AppLocalizations l10n, SetupStep step) => switch (step) {
+String _setupStepName(AppLocalizations l10n, SetupStep step) => switch (step) {
   SetupStep.businessData => l10n.setupBusinessData,
   SetupStep.centerType => l10n.setupCenterType,
   SetupStep.openingHours => l10n.setupOpeningHours,
@@ -172,7 +172,7 @@ class _SetupPaneState extends ConsumerState<SetupPane> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    setupStepName(l10n, state.step),
+                    _setupStepName(l10n, state.step),
                     style: text.titleMedium?.copyWith(
                       color: skipped ? AppColors.inkMuted : AppColors.ink,
                     ),
@@ -261,7 +261,7 @@ class _SetupPaneState extends ConsumerState<SetupPane> {
                                 : l10n.setupNotReady(
                                     progress.missingToBook
                                         .map(
-                                          (step) => setupStepName(
+                                          (step) => _setupStepName(
                                             l10n,
                                             step,
                                           ).toLowerCase(),

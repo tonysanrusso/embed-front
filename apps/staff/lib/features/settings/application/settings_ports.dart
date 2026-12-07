@@ -21,6 +21,7 @@ import '../domain/model/skip_reasons.dart';
 import '../domain/model/staff_exception.dart';
 import '../domain/model/staff_schedule.dart';
 import '../domain/model/team_member.dart';
+import '../domain/model/ticket_printer_setup.dart';
 import '../domain/model/week_hours.dart';
 import '../domain/port/business_gateway.dart';
 import '../domain/port/cash_settings_gateway.dart';
@@ -59,6 +60,12 @@ final cashRulesProvider = FutureProvider.autoDispose<CashRules>(
 final acceptedMethodsProvider =
     FutureProvider.autoDispose<List<AcceptedMethod>>(
       (ref) => ref.watch(cashSettingsGatewayProvider).methods(),
+    );
+
+/// La impresora de tickets del centro, o `null` si no tiene.
+final ticketPrinterSetupProvider =
+    FutureProvider.autoDispose<TicketPrinterSetup?>(
+      (ref) => ref.watch(cashSettingsGatewayProvider).ticketPrinter(),
     );
 
 final businessGatewayProvider = Provider<BusinessGateway>(
@@ -110,6 +117,14 @@ final teamSheetProvider = FutureProvider.autoDispose<TeamSheet>(
   (ref) => ref.watch(teamGatewayProvider).sheet(),
 );
 
+/// Cuántas citas por venir tiene alguien del equipo. Se pide cada vez que se mira: las
+/// citas cambian desde la agenda sin que Ajustes se entere.
+final upcomingAppointmentsProvider = FutureProvider.autoDispose
+    .family<int, String>(
+      (ref, employeeId) =>
+          ref.watch(teamGatewayProvider).upcomingAppointments(employeeId),
+    );
+
 /// Los servicios que hace alguien del equipo, entre los que el centro ofrece.
 final memberServicesProvider = FutureProvider.autoDispose
     .family<MemberServices, String>((ref, employeeId) async {
@@ -129,6 +144,12 @@ final staffScheduleGatewayProvider = Provider<StaffScheduleGateway>(
 /// Los turnos en uso del centro.
 final workShiftsProvider = FutureProvider.autoDispose<List<WorkShift>>(
   (ref) => ref.watch(staffScheduleGatewayProvider).shifts(),
+);
+
+/// El cuadrante de una semana, contada desde la de hoy.
+final rosterProvider = FutureProvider.autoDispose.family<Roster, int>(
+  (ref, weeksAhead) =>
+      ref.watch(staffScheduleGatewayProvider).roster(weeksAhead),
 );
 
 /// El horario de una profesional, por su identificador.

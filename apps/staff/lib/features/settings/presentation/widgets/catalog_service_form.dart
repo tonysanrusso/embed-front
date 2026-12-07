@@ -17,6 +17,7 @@ import '../../application/catalog_editor.dart';
 import '../../domain/model/catalog.dart';
 import '../../domain/model/settings_failure.dart';
 import 'catalog_category_field.dart';
+import 'catalog_tax_field.dart';
 import 'save_row.dart';
 import 'settings_failure_text.dart';
 
@@ -81,6 +82,11 @@ class _CatalogServiceFormState extends ConsumerState<CatalogServiceForm> {
   /// Lo que hay guardado: con ello se sabe si algo ha cambiado.
   ServiceBasics? get _saved => _sheet?.basics;
 
+  /// Su impuesto: el que tiene o, en uno nuevo, el que la plataforma marca.
+  late String? _taxId = _saved == null
+      ? widget.catalog.preferredTaxId
+      : _saved?.taxId;
+
   @override
   void dispose() {
     _name.dispose();
@@ -98,6 +104,7 @@ class _CatalogServiceFormState extends ConsumerState<CatalogServiceForm> {
     durationMinutes: int.tryParse(_minutes.text.trim()),
     professionalIds: {..._professionals},
     note: _note.text.trim().isEmpty ? null : _note.text.trim(),
+    taxId: _taxId,
     active: _saved?.active ?? true,
   );
 
@@ -233,6 +240,11 @@ class _CatalogServiceFormState extends ConsumerState<CatalogServiceForm> {
           const SizedBox(height: 8),
           Text(l10n.catalogPhased(phased), style: hint),
         ],
+        CatalogTaxField(
+          taxes: widget.catalog.taxes,
+          selected: _taxId,
+          onChanged: _busy ? null : (id) => _touch(() => _taxId = id),
+        ),
         if (variants.isNotEmpty) ...[
           const SizedBox(height: 8),
           Text(l10n.catalogVariants(variants.join(' · ')), style: hint),

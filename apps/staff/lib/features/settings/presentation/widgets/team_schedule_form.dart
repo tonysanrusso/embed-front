@@ -275,7 +275,10 @@ class _TeamScheduleFormState extends ConsumerState<TeamScheduleForm> {
         ),
         if (_affected > 0) ...[
           const SizedBox(height: 12),
-          NoticeBanner(text: l10n.scheduleAffected(_affected), blocking: false),
+          NoticeBanner(
+            text: l10n.scheduleAffectedFrom(_affected),
+            blocking: false,
+          ),
         ],
       ],
     );

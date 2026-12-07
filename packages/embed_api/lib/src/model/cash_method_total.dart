@@ -32,6 +32,8 @@ class CashMethodTotal {
     required  this.refunded,
 
     required  this.net,
+
+    required  this.fee,
   });
 
   @JsonKey(
@@ -118,6 +120,19 @@ class CashMethodTotal {
 
 
 
+      /// Comision estimada que el proveedor del metodo se queda de lo cobrado con el en la sesion: la de cada cobro, calculada al hacerlo con la que el centro tenia puesta, menos la de lo devuelto por el mismo metodo. Lo que llega al centro es `net - fee`. Puede ser negativa si en la sesion solo se devolvio. 
+  @JsonKey(
+    
+    name: r'fee',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final num fee;
+
+
+
 
 
     @override
@@ -128,7 +143,8 @@ class CashMethodTotal {
       other.kind == kind &&
       other.charged == charged &&
       other.refunded == refunded &&
-      other.net == net;
+      other.net == net &&
+      other.fee == fee;
 
     @override
     int get hashCode =>
@@ -138,7 +154,8 @@ class CashMethodTotal {
         kind.hashCode +
         charged.hashCode +
         refunded.hashCode +
-        net.hashCode;
+        net.hashCode +
+        fee.hashCode;
 
   factory CashMethodTotal.fromJson(Map<String, dynamic> json) => _$CashMethodTotalFromJson(json);
 

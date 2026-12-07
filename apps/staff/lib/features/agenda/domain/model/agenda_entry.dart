@@ -10,6 +10,7 @@ class AgendaEntry {
     required this.serviceName,
     required this.state,
     this.clientName,
+    this.professionalName,
     this.waits = const [],
   });
 
@@ -27,6 +28,9 @@ class AgendaEntry {
   /// `null` si es una clienta de paso o si su ficha se suprimió.
   final String? clientName;
 
+  /// Quién lo hace. Solo se dice donde la columna no es la suya: en la de un espacio.
+  final String? professionalName;
+
   /// Fases de espera de un servicio por fases: la profesional queda libre en ellas.
   final List<MinuteSpan> waits;
 
@@ -38,6 +42,7 @@ class AgendaEntry {
     serviceName: serviceName,
     state: state,
     clientName: clientName,
+    professionalName: professionalName,
     waits: waits,
   );
 }

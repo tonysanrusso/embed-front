@@ -19,6 +19,8 @@ PaymentMethodResponse _$PaymentMethodResponseFromJson(
       'allowsOperationNumber',
       'enabled',
       'sortOrder',
+      'feePercent',
+      'feeFixed',
     ],
   );
   final val = PaymentMethodResponse(
@@ -35,6 +37,8 @@ PaymentMethodResponse _$PaymentMethodResponseFromJson(
     ),
     enabled: $checkedConvert('enabled', (v) => v as bool),
     sortOrder: $checkedConvert('sortOrder', (v) => (v as num).toInt()),
+    feePercent: $checkedConvert('feePercent', (v) => v as num),
+    feeFixed: $checkedConvert('feeFixed', (v) => v as num),
   );
   return val;
 });
@@ -49,6 +53,8 @@ Map<String, dynamic> _$PaymentMethodResponseToJson(
   'allowsOperationNumber': instance.allowsOperationNumber,
   'enabled': instance.enabled,
   'sortOrder': instance.sortOrder,
+  'feePercent': instance.feePercent,
+  'feeFixed': instance.feeFixed,
 };
 
 const _$PaymentMethodKindEnumMap = {

@@ -29,6 +29,9 @@ abstract interface class DocumentsGateway {
   /// Borra uno que nunca se ha publicado: nadie lo ha visto. Uno publicado no se borra.
   Future<void> discard(String id);
 
+  /// Tira el borrador de uno ya publicado: lo que está en uso sigue como estaba.
+  Future<void> discardDraft(String id);
+
   /// Trae como borrador lo nuevo de la biblioteca, y lo devuelve.
   Future<TemplateContent> adoptLibraryUpdate(String id);
 }

@@ -5,6 +5,7 @@ import 'package:embed_api/embed_api.dart' as dto;
 import '../../../core/api/api_client.dart';
 import '../domain/model/catalog.dart';
 import '../domain/model/center_resources.dart';
+import '../domain/model/list_order.dart';
 import '../domain/model/settings_failure.dart';
 import '../domain/port/catalog_gateway.dart';
 import 'settings_guard.dart';
@@ -44,7 +45,14 @@ class CatalogApiGateway implements CatalogGateway {
     final equipment = await _client.send(
       (api) => api.getAppResourcesApi().listEquipment(active: true),
     );
+    final taxes = await _client.send(
+      (api) => api.getAppCatalogApi().listTaxTypes(),
+    );
     return Catalog(
+      taxes: [
+        for (final tax in taxes)
+          TaxOption(id: tax.id, name: tax.name, preferred: tax.preferred),
+      ],
       categories: [
         for (final category in categories)
           if (category.active) _toCategory(category),
@@ -57,7 +65,6 @@ class CatalogApiGateway implements CatalogGateway {
             name: service.name,
             price: service.basePrice.toDouble(),
             durationMinutes: service.durationMinutes,
-            hasVariants: service.hasVariants,
             phased: service.phased,
             active: service.active,
           ),
@@ -108,6 +115,7 @@ class CatalogApiGateway implements CatalogGateway {
               categoryId: basics.categoryId!,
               name: basics.name,
               basePrice: basics.price!,
+              taxTypeId: basics.taxId,
               durationMinutes: basics.durationMinutes,
               internalDescription: basics.note,
               professionalIds: basics.professionalIds,
@@ -123,42 +131,53 @@ class CatalogApiGateway implements CatalogGateway {
       _resend(id, (now) => _request(now, basics: basics));
 
   @override
-  Future<ServiceSheet> saveVariants(String id, List<ServiceVariant> variants) =>
-      _resend(id, (now) {
-        final byId = {
-          for (final variant in now.variants)
-            if (variant.id != null) variant.id!: variant,
-        };
-        // Una variante quitada conserva su nombre: añadirla otra vez es volver a usarla.
-        dto.ServiceVariant? retired(String name) => now.variants
-            .where((variant) => !(variant.active ?? true))
-            .where(
-              (variant) => variant.name.toLowerCase() == name.toLowerCase(),
-            )
-            .firstOrNull;
-        return _request(
-          now,
-          variants: [
-            for (final variant in variants)
-              () {
-                final old = byId[variant.id] ?? retired(variant.name);
-                final phased = old?.phases?.isNotEmpty ?? false;
-                return dto.ServiceVariant(
-                  id: old?.id,
-                  name: variant.name,
-                  // Si va por fases, lo que dura es lo que suman: no se indica.
-                  durationMinutes: phased ? null : variant.durationMinutes,
-                  basePrice: variant.price,
-                  active: true,
-                  phases: old?.phases,
-                  levelPrices: old?.levelPrices,
-                  professionalPrices: old?.professionalPrices,
-                );
-              }(),
-            // Las que no vienen las desactiva el servidor.
-          ],
-        );
-      });
+  Future<ServiceSheet> saveVariants(
+    String id,
+    List<ServiceVariant> variants,
+  ) => _resend(id, (now) {
+    final byId = {
+      for (final variant in now.variants)
+        if (variant.id != null) variant.id!: variant,
+    };
+    // Una variante quitada conserva su nombre: añadirla otra vez es volver a usarla.
+    dto.ServiceVariant? retired(String name) => now.variants
+        .where((variant) => !(variant.active ?? true))
+        .where((variant) => variant.name.toLowerCase() == name.toLowerCase())
+        .firstOrNull;
+    return _request(
+      now,
+      variants: [
+        for (final variant in variants)
+          () {
+            final old = byId[variant.id] ?? retired(variant.name);
+            return dto.ServiceVariant(
+              id: old?.id,
+              name: variant.name,
+              // Si va por fases, lo que dura es lo que suman: no se indica.
+              durationMinutes: variant.phased ? null : variant.durationMinutes,
+              basePrice: variant.price,
+              active: true,
+              phases: _phaseDtos(variant.phases),
+              // Su precio por nivel es el que se indica; la duración propia de un
+              // nivel, que aquí no se toca, se conserva.
+              levelPrices: [
+                for (final entry in variant.levelPrices.entries)
+                  dto.LevelPrice(
+                    levelId: entry.key,
+                    price: entry.value,
+                    durationMinutes: old?.levelPrices
+                        ?.where((price) => price.levelId == entry.key)
+                        .firstOrNull
+                        ?.durationMinutes,
+                  ),
+              ],
+              professionalPrices: old?.professionalPrices,
+            );
+          }(),
+        // Las que no vienen las desactiva el servidor.
+      ],
+    );
+  });
 
   @override
   Future<ServiceSheet> savePrices(
@@ -194,6 +213,69 @@ class CatalogApiGateway implements CatalogGateway {
       ],
     );
   });
+
+  @override
+  Future<void> moveService(String id, int step) => guardSettings(() async {
+    final all = await _client.send(
+      (api) => api.getAppCatalogApi().listServices(),
+    );
+    final categoryId = all.firstWhere((one) => one.id == id).categoryId;
+    // Como llegan es como se ven: los que se ofrecen de su categoría.
+    final offered = [
+      for (final one in all)
+        if (one.active && one.categoryId == categoryId) one,
+    ];
+    final next = moved(
+      offered,
+      offered.indexWhere((one) => one.id == id),
+      step,
+    );
+    // Cada uno a su puesto: un servicio se guarda entero, así que se lee antes, y solo
+    // se guardan los que cambian.
+    for (final (index, one) in next.indexed) {
+      final now = await _client.send(
+        (api) => api.getAppCatalogApi().getService(id: one.id),
+      );
+      if (now.sortOrder != index + 1) {
+        await _client.send(
+          (api) => api.getAppCatalogApi().updateService(
+            id: one.id,
+            serviceRequest: _request(now, sortOrder: index + 1),
+          ),
+        );
+      }
+    }
+  }, reasons: _reasons);
+
+  @override
+  Future<void> moveProduct(String id, int step) => guardSettings(() async {
+    final all = await _client.send(
+      (api) => api.getAppCatalogApi().listProducts(),
+    );
+    final categoryId = all.firstWhere((one) => one.id == id).categoryId;
+    final sold = [
+      for (final one in all)
+        if (one.active && one.categoryId == categoryId) one,
+    ];
+    final next = moved(sold, sold.indexWhere((one) => one.id == id), step);
+    for (final (index, one) in next.indexed) {
+      if (one.sortOrder != index + 1) {
+        await _client.send(
+          (api) => api.getAppCatalogApi().updateProduct(
+            id: one.id,
+            productRequest: dto.ProductRequest(
+              categoryId: one.categoryId,
+              name: one.name,
+              price: one.price,
+              taxTypeId: one.taxTypeId,
+              sortOrder: index + 1,
+              active: one.active,
+            ),
+          ),
+        );
+      }
+    }
+  }, reasons: _reasons);
 
   /// Un servicio se guarda entero: se lee como está, se cambia lo que toca y se reenvía.
   Future<ServiceSheet> _resend(
@@ -266,21 +348,12 @@ class CatalogApiGateway implements CatalogGateway {
     Set<String>? roomIds,
     Set<String>? equipmentIds,
     ServiceRequirements? requirements,
+    int? sortOrder,
   }) {
     // Lo que pide, tal como queda guardado: con lo que arrastran el consentimiento y las
     // preguntas propias.
     final asked = requirements?.settled;
-    final phases = timing == null
-        ? now.phases
-        : [
-            for (final phase in timing.phases)
-              dto.ServicePhase(
-                type: phase.kind == PhaseKind.work
-                    ? dto.PhaseType.WORK
-                    : dto.PhaseType.WAIT,
-                durationMinutes: phase.minutes!,
-              ),
-          ];
+    final phases = timing == null ? now.phases : _phaseDtos(timing.phases);
     final phased = phases.isNotEmpty;
     var duration = basics == null
         ? now.durationMinutes
@@ -307,7 +380,7 @@ class CatalogApiGateway implements CatalogGateway {
           : basics.note,
       professionalIds: basics?.professionalIds ?? now.professionalIds.toSet(),
       active: basics?.active ?? now.active,
-      taxTypeId: now.taxTypeId,
+      taxTypeId: basics?.taxId ?? now.taxTypeId,
       cleanupMinutes: timing?.cleanupMinutes ?? now.cleanupMinutes,
       cleanupOccupiesProfessional:
           timing?.cleanupBusy ?? now.cleanupOccupiesProfessional,
@@ -334,7 +407,7 @@ class CatalogApiGateway implements CatalogGateway {
       sessionNoteTemplateId: asked == null
           ? now.sessionNoteTemplateId
           : asked.notesId,
-      sortOrder: now.sortOrder,
+      sortOrder: sortOrder ?? now.sortOrder,
       phases: phases,
       variants: variants ?? now.variants,
       roomIds: roomIds ?? now.roomIds.toSet(),
@@ -367,6 +440,7 @@ class CatalogApiGateway implements CatalogGateway {
             categoryId: data.categoryId!,
             name: data.name,
             price: data.price!,
+            taxTypeId: data.taxId,
             active: data.active,
           ),
         ),
@@ -378,7 +452,7 @@ class CatalogApiGateway implements CatalogGateway {
   @override
   Future<ProductItem> saveProduct(String id, ProductData data) =>
       guardSettings(() async {
-        // El orden no se toca aquí; el impuesto, si no se envía, se conserva.
+        // El orden no se toca aquí.
         final now = (await _client.send(
           (api) => api.getAppCatalogApi().listProducts(),
         )).firstWhere((product) => product.id == id);
@@ -390,6 +464,7 @@ class CatalogApiGateway implements CatalogGateway {
                 categoryId: data.categoryId!,
                 name: data.name,
                 price: data.price!,
+                taxTypeId: data.taxId ?? now.taxTypeId,
                 sortOrder: now.sortOrder,
                 active: data.active,
               ),
@@ -483,6 +558,7 @@ class CatalogApiGateway implements CatalogGateway {
       name: product.name,
       categoryId: product.categoryId,
       price: product.price.toDouble(),
+      taxId: product.taxTypeId,
       active: product.active,
     ),
   );
@@ -496,6 +572,7 @@ class CatalogApiGateway implements CatalogGateway {
       durationMinutes: service.durationMinutes,
       professionalIds: service.professionalIds.toSet(),
       note: service.internalDescription,
+      taxId: service.taxTypeId,
       active: service.active,
     ),
     variants: [
@@ -506,7 +583,12 @@ class CatalogApiGateway implements CatalogGateway {
             name: variant.name,
             durationMinutes: variant.durationMinutes,
             price: variant.basePrice?.toDouble(),
-            phased: variant.phases?.isNotEmpty ?? false,
+            phases: _phasesOf(variant.phases ?? const []),
+            levelPrices: {
+              for (final price
+                  in variant.levelPrices ?? const <dto.LevelPrice>[])
+                price.levelId: price.price.toDouble(),
+            },
           ),
     ],
     levelPrices: {
@@ -532,15 +614,7 @@ class CatalogApiGateway implements CatalogGateway {
       notesId: service.sessionNoteTemplateId,
     ),
     timing: ServiceTiming(
-      phases: [
-        for (final phase in service.phases)
-          ServicePhase(
-            kind: phase.type == dto.PhaseType.WORK
-                ? PhaseKind.work
-                : PhaseKind.wait,
-            minutes: phase.durationMinutes,
-          ),
-      ],
+      phases: _phasesOf(service.phases),
       cleanupMinutes: service.cleanupMinutes,
       cleanupBusy: service.cleanupOccupiesProfessional,
       minDaysBetween: service.minDaysBetweenSessions,
@@ -553,3 +627,23 @@ class CatalogApiGateway implements CatalogGateway {
     ),
   );
 }
+
+/// Las fases, del contrato a como las ve el formulario.
+List<ServicePhase> _phasesOf(Iterable<dto.ServicePhase> phases) => [
+  for (final phase in phases)
+    ServicePhase(
+      kind: phase.type == dto.PhaseType.WORK ? PhaseKind.work : PhaseKind.wait,
+      minutes: phase.durationMinutes,
+    ),
+];
+
+/// Las fases tal como las pide el contrato. Solo se llama con fases que valen.
+List<dto.ServicePhase> _phaseDtos(List<ServicePhase> phases) => [
+  for (final phase in phases)
+    dto.ServicePhase(
+      type: phase.kind == PhaseKind.work
+          ? dto.PhaseType.WORK
+          : dto.PhaseType.WAIT,
+      durationMinutes: phase.minutes!,
+    ),
+];

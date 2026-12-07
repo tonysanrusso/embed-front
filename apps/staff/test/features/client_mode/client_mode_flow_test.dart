@@ -22,7 +22,6 @@ void main() {
 
   late FakeClientModeGateway gateway;
   var returned = 0;
-  var aborted = 0;
 
   Future<void> pumpClientMode(
     WidgetTester tester, {
@@ -32,7 +31,6 @@ void main() {
     gateway = FakeClientModeGateway();
     setup?.call(gateway);
     returned = 0;
-    aborted = 0;
     await tester.pumpWidget(
       ProviderScope(
         retry: noRetry,
@@ -43,7 +41,6 @@ void main() {
             clientId: FakeClientModeGateway.clientId,
             centerName: 'Estética Lumière',
             onReturn: () => returned++,
-            onAbort: () => aborted++,
           ),
         ),
       ),
@@ -167,7 +164,6 @@ void main() {
       );
       await tester.tap(find.text('Soy del personal'));
       expect(returned, 1);
-      expect(aborted, 0);
     },
   );
 
@@ -597,7 +593,6 @@ void main() {
     expect(gateway.signature!.sublist(1, 4), 'PNG'.codeUnits);
     expect(gateway.guardianSignature!.sublist(1, 4), 'PNG'.codeUnits);
     expect(find.text('Gracias, Camila'), findsOneWidget);
-    expect(aborted, 0);
   });
 
   testWidgets('si no se puede preparar, el personal reintenta o vuelve', (
@@ -616,4 +611,21 @@ void main() {
     expect(find.text('Hola, Camila'), findsOneWidget);
     expect(find.byType(TextField), findsNothing);
   });
+
+  testWidgets(
+    'si no se puede preparar, volver a la agenda también pide el PIN',
+    (tester) async {
+      await pumpClientMode(
+        tester,
+        setup: (gateway) => gateway.loadFailure = const ClientModeFailure(
+          ClientModeFailureReason.unexpected,
+        ),
+      );
+
+      await tapText(tester, 'Volver a la agenda');
+
+      // La tablet ha podido cambiar de manos mientras cargaba: se sale bloqueando.
+      expect(returned, 1);
+    },
+  );
 }

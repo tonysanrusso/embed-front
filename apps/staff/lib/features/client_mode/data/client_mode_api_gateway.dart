@@ -28,11 +28,12 @@ class ClientModeApiGateway implements ClientModeGateway {
 
   // Códigos de error del back (tabla de app-api.yaml) que el modo clienta distingue: el
   // paso ya no está pendiente en la cita, a la ficha le faltan datos para firmar, y el
-  // centro suspendido.
+  // centro suspendido. «No corresponde en esta cita» (`ERR-CLN-4221`) no es «ya estaba
+  // guardado»: es un fallo, y se enseña.
   static const _reasons = {
     'ERR-APT-4234': ClientModeFailureReason.alreadyResolved,
     'ERR-CLN-409': ClientModeFailureReason.alreadyResolved,
-    'ERR-CLN-4221': ClientModeFailureReason.alreadyResolved,
+    'ERR-CLN-4232': ClientModeFailureReason.alreadyResolved,
     'ERR-CLN-4231': ClientModeFailureReason.recordIncomplete,
     'ERR-CTR-4031': ClientModeFailureReason.centerSuspended,
   };

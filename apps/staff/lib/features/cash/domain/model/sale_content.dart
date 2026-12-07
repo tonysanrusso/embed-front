@@ -68,9 +68,31 @@ class SaleContent {
     notes: notes,
   );
 
+  /// Lo mismo, apuntando quién vendió ese producto, o nadie en concreto con `null`. No
+  /// cambia ningún importe: el saldo a favor se queda como está.
+  SaleContent withSeller(String productId, String? professionalId) =>
+      SaleContent(
+        products: [
+          for (final product in products)
+            product.productId != productId
+                ? product
+                : SaleProduct(
+                    productId: productId,
+                    quantity: product.quantity,
+                    professionalId: professionalId,
+                    discount: product.discount,
+                  ),
+        ],
+        serviceDiscounts: serviceDiscounts,
+        discount: discount,
+        credit: credit,
+        notes: notes,
+      );
+
   /// Lo mismo, con esa cantidad de ese producto: lo añade si no estaba y lo quita si la
   /// cantidad es cero. El saldo a favor se suelta: cuánto cabe depende del total que salga.
-  SaleContent withProduct(String productId, double quantity) {
+  /// Uno nuevo nace vendido por [seller], si se sabe quién.
+  SaleContent withProduct(String productId, double quantity, {String? seller}) {
     final had = products.any((product) => product.productId == productId);
     return SaleContent(
       products: [
@@ -85,7 +107,11 @@ class SaleContent {
               discount: product.discount,
             ),
         if (!had && quantity > 0)
-          SaleProduct(productId: productId, quantity: quantity),
+          SaleProduct(
+            productId: productId,
+            quantity: quantity,
+            professionalId: seller,
+          ),
       ],
       serviceDiscounts: serviceDiscounts,
       discount: discount,

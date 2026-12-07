@@ -13,6 +13,7 @@ import 'package:embed_backoffice_api/src/api/backoffice_center_administrators_ap
 import 'package:embed_backoffice_api/src/api/backoffice_center_usage_api.dart';
 import 'package:embed_backoffice_api/src/api/backoffice_centers_api.dart';
 import 'package:embed_backoffice_api/src/api/backoffice_content_api.dart';
+import 'package:embed_backoffice_api/src/api/backoffice_users_api.dart';
 
 class EmbedBackofficeApi {
   static const String basePath = r'http://localhost';
@@ -139,5 +140,11 @@ class EmbedBackofficeApi {
   /// by doing that all interceptors will not be executed
   BackofficeContentApi getBackofficeContentApi() {
     return BackofficeContentApi(dio);
+  }
+
+  /// Get BackofficeUsersApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  BackofficeUsersApi getBackofficeUsersApi() {
+    return BackofficeUsersApi(dio);
   }
 }

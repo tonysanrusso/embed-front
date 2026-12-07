@@ -3,6 +3,7 @@ import 'dart:ui' show Size;
 import 'package:embed_staff/app/app.dart';
 import 'package:embed_staff/core/this_device.dart';
 import 'package:embed_staff/features/access/application/access_ports.dart';
+import 'package:embed_staff/features/access/domain/model/access_failure.dart';
 import 'package:embed_staff/features/access/domain/model/app_version.dart';
 import 'package:embed_staff/features/access/domain/model/pin_employee.dart';
 import 'package:embed_staff/features/agenda/application/agenda_ports.dart';
@@ -35,6 +36,7 @@ void main() {
     ThisDevice device = ThisDevice.tablet,
     bool readyToBook = true,
     FakeAccessGateway? access,
+    FakeAgendaGateway? agenda,
   }) async {
     useTabletScreen(tester);
     await tester.pumpWidget(
@@ -50,7 +52,9 @@ void main() {
           deviceTokenStoreProvider.overrideWithValue(
             MemoryDeviceTokenStore(deviceToken),
           ),
-          agendaGatewayProvider.overrideWithValue(FakeAgendaGateway()),
+          agendaGatewayProvider.overrideWithValue(
+            agenda ?? FakeAgendaGateway(),
+          ),
           offlineOutboxProvider.overrideWithValue(FakeOfflineOutbox()),
           clientsGatewayProvider.overrideWithValue(FakeClientsGateway()),
           cashGatewayProvider.overrideWithValue(FakeCashGateway()),
@@ -194,6 +198,68 @@ void main() {
 
       expect(find.text('¿QUIÉN ERES?'), findsOneWidget);
       expect(find.text('ESTÉTICA LUMIÈRE'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'si el equipo no llega por la red, lo dice, y reintentar lo vuelve a pedir',
+    (tester) async {
+      await pumpApp(
+        tester,
+        deviceToken: 'token',
+        access: FakeAccessGateway()
+          ..rosterFailure = const AccessFailure(
+            AccessFailureReason.unreachable,
+          ),
+      );
+      // No es un fallo cualquiera: es la red, y se dice.
+      expect(
+        find.text(
+          'No hay conexión con el servidor. Comprueba el wifi e inténtalo de nuevo.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('¿QUIÉN ERES?'), findsNothing);
+
+      await tester.tap(find.text('Reintentar'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('¿QUIÉN ERES?'), findsOneWidget);
+      expect(find.text('Rosa Mendoza'), findsOneWidget);
+    },
+  );
+
+  Future<void> enterAsValeria(WidgetTester tester) async {
+    await tester.tap(find.text('Valeria Quispe'));
+    await tester.pump();
+    await typePin(tester, '2580');
+  }
+
+  testWidgets(
+    'quien atiende y lleva el mostrador, con más profesionales, empieza por la agenda',
+    (tester) async {
+      await pumpApp(tester, deviceToken: 'token');
+      await enterAsValeria(tester);
+
+      // «Mi día» solo está en la barra: lo que se ve es la agenda de todas.
+      expect(find.text('Mi día'), findsOneWidget);
+      expect(find.text('CAJA'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'quien atiende y lleva el mostrador, si es la única que atiende, empieza por su día',
+    (tester) async {
+      await pumpApp(
+        tester,
+        deviceToken: 'token',
+        agenda: FakeAgendaGateway()..attending = 1,
+      );
+      await enterAsValeria(tester);
+
+      // Su día es el del centro: se abre por él, con la caja a la vista.
+      expect(find.text('Mi día'), findsNWidgets(2));
+      expect(find.text('CAJA'), findsOneWidget);
     },
   );
 

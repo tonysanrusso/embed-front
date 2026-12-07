@@ -111,6 +111,36 @@ class SessionApiGateway implements SessionGateway {
     );
   });
 
+  @override
+  Future<List<Uint8List>> savedPhotos(
+    String appointmentId,
+    String lineId, {
+    required PhotoMoment moment,
+  }) => _guarded(() async {
+    final wanted = switch (moment) {
+      PhotoMoment.before => dto.PhotoMoment.BEFORE,
+      PhotoMoment.after => dto.PhotoMoment.AFTER,
+    };
+    final saved = await _client.send(
+      (api) => api.getAppClinicalApi().listSessionPhotos(
+        id: appointmentId,
+        lineId: lineId,
+      ),
+    );
+    // Una detrás de otra: son pocas, y así un fallo se traduce como los demás.
+    final files = <Uint8List>[];
+    for (final photo in saved) {
+      if (photo.moment == wanted) {
+        files.add(
+          await _client.send(
+            (api) => api.getAppClinicalApi().getPhotoFile(id: photo.id),
+          ),
+        );
+      }
+    }
+    return files;
+  });
+
   Future<T> _guarded<T>(Future<T> Function() action) async {
     try {
       return await action();

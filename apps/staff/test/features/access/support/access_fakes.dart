@@ -19,6 +19,7 @@ const valeria = SessionEmployee(
   roles: {EmployeeRole.admin, EmployeeRole.professional},
   clinicalPermission: true,
   schedulingPermission: false,
+  chargingPermission: false,
   hasPin: true,
 );
 
@@ -29,6 +30,7 @@ const valeriaWithoutPin = SessionEmployee(
   roles: {EmployeeRole.admin, EmployeeRole.professional},
   clinicalPermission: true,
   schedulingPermission: false,
+  chargingPermission: false,
   hasPin: false,
 );
 
@@ -38,6 +40,7 @@ const rosa = SessionEmployee(
   roles: {EmployeeRole.reception},
   clinicalPermission: false,
   schedulingPermission: false,
+  chargingPermission: false,
   hasPin: true,
 );
 
@@ -111,9 +114,18 @@ class FakeAccessGateway implements AccessGateway {
   /// Quien administra ya tiene PIN al entrar con su cuenta.
   bool administratorHasPin = true;
 
+  /// Lo que falla la siguiente consulta del equipo de la pantalla de PIN, si se pone.
+  AccessFailure? rosterFailure;
+
   @override
-  Future<PinRoster> pinRoster({required String deviceToken}) async =>
-      PinRoster(centerName: 'Estética Lumière', employees: roster);
+  Future<PinRoster> pinRoster({required String deviceToken}) async {
+    final failure = rosterFailure;
+    if (failure != null) {
+      rosterFailure = null;
+      throw failure;
+    }
+    return PinRoster(centerName: 'Estética Lumière', employees: roster);
+  }
 
   /// Quienes salen en la pantalla de PIN.
   List<PinEmployee> roster = const [

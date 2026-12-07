@@ -19,6 +19,7 @@ import '../features/offering/data/center_types_api_gateway.dart';
 import '../features/offering/data/client_terms_api_gateway.dart';
 import '../features/platform/application/platform_ports.dart';
 import '../features/platform/data/app_versions_api_gateway.dart';
+import '../features/platform/data/panel_team_api_gateway.dart';
 import 'app.dart';
 
 /// Raíz de composición: el único sitio que sabe qué implementa cada puerto.
@@ -49,6 +50,7 @@ Widget composePanel(PanelConfig config) {
       appVersionsGatewayProvider.overrideWithValue(
         AppVersionsApiGateway(client),
       ),
+      panelTeamGatewayProvider.overrideWithValue(PanelTeamApiGateway(client)),
       datePickerProvider.overrideWithValue(pickDateWithMaterial),
     ],
     child: const PanelApp(),

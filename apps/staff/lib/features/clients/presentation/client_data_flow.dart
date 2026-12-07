@@ -14,12 +14,17 @@ import 'widgets/clients_failure_text.dart';
 class ClientDataFlow extends ConsumerWidget {
   const ClientDataFlow({
     required this.clientId,
+    required this.frontDesk,
     required this.onClose,
     required this.onSaved,
     super.key,
   });
 
   final String clientId;
+
+  /// Quien los completa lleva la recepción. Si no, es quien la atiende: completa sus
+  /// datos, pero no crea etiquetas.
+  final bool frontDesk;
   final VoidCallback onClose;
 
   /// Se ha guardado. [complete] dice si su ficha tiene ya el documento y la fecha de
@@ -34,6 +39,7 @@ class ClientDataFlow extends ConsumerWidget {
     if (loaded != null) {
       return ClientFormView(
         editing: loaded,
+        canCreateTags: frontDesk,
         onClose: onClose,
         onSaved: (_) async {
           // La ficha ya se ha dado por caducada al guardar: se lee como ha quedado.

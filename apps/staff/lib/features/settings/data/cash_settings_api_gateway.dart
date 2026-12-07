@@ -1,9 +1,12 @@
+import 'dart:typed_data';
+
 import 'package:embed_api/embed_api.dart' as dto;
 
 import '../../../core/api/api_client.dart';
 import '../domain/model/accepted_method.dart';
 import '../domain/model/cash_rules.dart';
 import '../domain/model/settings_failure.dart';
+import '../domain/model/ticket_printer_setup.dart';
 import '../domain/port/cash_settings_gateway.dart';
 import 'settings_guard.dart';
 
@@ -53,9 +56,28 @@ class CashSettingsApiGateway implements CashSettingsGateway {
           id: method.id,
           name: method.name,
           enabled: method.enabled,
+          cash: method.kind == dto.PaymentMethodKind.CASH,
+          fee: MethodFee(
+            percent: method.feePercent.toDouble(),
+            fixed: method.feeFixed.toDouble(),
+          ),
         ),
     ];
   });
+
+  @override
+  Future<void> setMethodFee(String methodId, MethodFee fee) =>
+      guardSettings(() async {
+        await _client.send(
+          (api) => api.getAppCenterApi().changePaymentMethodFee(
+            id: methodId,
+            paymentMethodFeeRequest: dto.PaymentMethodFeeRequest(
+              feePercent: fee.percent,
+              feeFixed: fee.fixed,
+            ),
+          ),
+        );
+      }, reasons: _reasons);
 
   @override
   Future<void> setMethod(String methodId, {required bool enabled}) =>
@@ -80,6 +102,55 @@ class CashSettingsApiGateway implements CashSettingsGateway {
       ),
     );
   }, reasons: _reasons);
+
+  @override
+  Future<TicketPrinterSetup?> ticketPrinter() => guardSettings(() async {
+    final center = await _client.send(
+      (api) => api.getAppCenterApi().getOwnCenter(),
+    );
+    final printer = center.ticketPrinter;
+    return printer == null
+        ? null
+        : TicketPrinterSetup(
+            roll: switch (printer.paper) {
+              dto.TicketPaper.ROLL_58 => PrinterRoll.mm58,
+              dto.TicketPaper.ROLL_80 => PrinterRoll.mm80,
+            },
+            host: printer.host,
+            printOnCharge: printer.printOnCharge,
+          );
+  });
+
+  @override
+  Future<void> saveTicketPrinter(TicketPrinterSetup? printer) =>
+      guardSettings(() async {
+        await _client.send(
+          (api) => printer == null
+              ? api.getAppCenterApi().removeTicketPrinter()
+              : api.getAppCenterApi().updateTicketPrinter(
+                  ticketPrinterSetup: dto.TicketPrinterSetup(
+                    paper: switch (printer.roll) {
+                      PrinterRoll.mm58 => dto.TicketPaper.ROLL_58,
+                      PrinterRoll.mm80 => dto.TicketPaper.ROLL_80,
+                    },
+                    host: printer.host,
+                    printOnCharge: printer.printOnCharge,
+                  ),
+                ),
+        );
+      });
+
+  @override
+  Future<Uint8List> sampleTicket(PrinterRoll roll) => guardSettings(
+    () => _client.send(
+      (api) => api.getAppSalesApi().getSampleTicket(
+        format: switch (roll) {
+          PrinterRoll.mm58 => dto.TicketFormat.ROLL_58,
+          PrinterRoll.mm80 => dto.TicketFormat.ROLL_80,
+        },
+      ),
+    ),
+  );
 
   static CashRules _rules(dto.CashRules rules) => CashRules(
     discountLimitPercent: rules.discountLimitPercent.toDouble(),

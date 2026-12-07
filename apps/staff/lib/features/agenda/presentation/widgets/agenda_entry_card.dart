@@ -31,6 +31,12 @@ class AgendaEntryCard extends StatelessWidget {
   /// Abre el detalle de la cita.
   final VoidCallback onTap;
 
+  /// El servicio y, en la columna de un espacio, quién lo hace.
+  String get _what => switch (entry.professionalName) {
+    null => entry.serviceName,
+    final who => '${entry.serviceName} · $who',
+  };
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -43,7 +49,7 @@ class AgendaEntryCard extends StatelessWidget {
 
     return Semantics(
       button: true,
-      label: '$time. $client. ${entry.serviceName}. $state',
+      label: '$time. $client. $_what. $state',
       excludeSemantics: true,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
@@ -167,7 +173,7 @@ class AgendaEntryCard extends StatelessWidget {
                 if (!compact) Text(client, style: _name, overflow: _ellipsis),
                 if (lines > 2)
                   Text(
-                    entry.serviceName,
+                    _what,
                     style: _small.copyWith(color: AppColors.inkSoft),
                     overflow: _ellipsis,
                   ),

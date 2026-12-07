@@ -1,4 +1,4 @@
-import 'email.dart';
+import 'package:embed_shared/validation/email.dart';
 
 /// Un país en el que opera la plataforma.
 class Country {

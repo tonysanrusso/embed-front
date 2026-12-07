@@ -17,7 +17,6 @@ import '../domain/model/deposit.dart';
 import '../domain/model/payment.dart';
 import '../domain/model/payment_method.dart';
 import '../domain/model/pending_charge.dart';
-import '../domain/model/pending_document.dart';
 import '../domain/model/product.dart';
 import '../domain/model/sale.dart';
 import '../domain/model/sale_content.dart';
@@ -27,10 +26,11 @@ import '../domain/model/sale_origin.dart';
 import '../domain/model/sale_refund.dart';
 import '../domain/model/sold_sale.dart';
 import '../domain/model/ticket_delivery.dart';
+import '../domain/model/ticket_printer.dart';
 import '../domain/port/cash_gateway.dart';
 
-/// La caja contra la API de la app. Los importes los calcula siempre el servidor: aquí no
-/// se suma ni se redondea nada.
+/// La caja contra la API de la app. Los importes de una venta los calcula siempre el
+/// servidor; aquí solo se suma lo ya cobrado de una venta de la lista, en céntimos.
 class CashApiGateway implements CashGateway {
   const CashApiGateway(this._client, this._branches);
 
@@ -55,9 +55,9 @@ class CashApiGateway implements CashGateway {
     // El saldo a favor ya no es el que se veía: se usó o se devolvió en otra parte.
     'ERR-SAL-4228': CashFailureReason.outdated,
     'ERR-SAL-4233': CashFailureReason.emailMissing,
+    'ERR-SAL-4234': CashFailureReason.phoneMissing,
     // El adelanto ya estaba resuelto: lo decidió otra tablet.
     'ERR-SAL-4231': CashFailureReason.outdated,
-    'ERR-SAL-4091': CashFailureReason.numberTaken,
     // El comprobante ya tenía número: otra tablet lo anotó.
     'ERR-SAL-4232': CashFailureReason.outdated,
     'ERR-SAL-4042': CashFailureReason.outdated,
@@ -118,22 +118,20 @@ class CashApiGateway implements CashGateway {
   );
 
   @override
-  Future<CashClosing> close({required double countedCash, String? notes}) =>
-      _guarded(() async {
-        final closed = await _client.send(
-          (api) => api.getAppCashApi().closeCashSession(
-            cashClosingRequest: dto.CashClosingRequest(
-              countedCash: countedCash,
-              notes: notes,
-            ),
-          ),
-        );
-        return CashClosing(
-          currency: closed.currency,
-          expectedCash: closed.expectedCash.toDouble(),
-          countedCash: (closed.countedCash ?? countedCash).toDouble(),
-        );
-      });
+  Future<CashClosing> close({required double countedCash}) => _guarded(
+    () async {
+      final closed = await _client.send(
+        (api) => api.getAppCashApi().closeCashSession(
+          cashClosingRequest: dto.CashClosingRequest(countedCash: countedCash),
+        ),
+      );
+      return CashClosing(
+        currency: closed.currency,
+        expectedCash: closed.expectedCash.toDouble(),
+        countedCash: (closed.countedCash ?? countedCash).toDouble(),
+      );
+    },
+  );
 
   @override
   Future<List<PaymentMethod>> paymentMethods() => _guarded(() async {
@@ -246,6 +244,17 @@ class CashApiGateway implements CashGateway {
           price: service.basePrice.toDouble(),
           hasVariants: service.hasVariants,
         ),
+    ];
+  });
+
+  @override
+  Future<List<Named>> sellers() => _guarded(() async {
+    final professionals = await _client.send(
+      (api) => api.getAppEmployeesApi().listProfessionals(),
+    );
+    return [
+      for (final professional in professionals)
+        (id: professional.id, name: professional.fullName),
     ];
   });
 
@@ -459,9 +468,37 @@ class CashApiGateway implements CashGateway {
   });
 
   @override
-  Future<Uint8List> ticket(String saleId) => _guarded(
-    () => _client.send((api) => api.getAppSalesApi().getSaleTicket(id: saleId)),
+  Future<Uint8List> ticket(String saleId, {TicketRoll? roll}) => _guarded(
+    () => _client.send(
+      (api) => api.getAppSalesApi().getSaleTicket(
+        id: saleId,
+        // Sin rollo, el servidor lo da en una hoja.
+        format: switch (roll) {
+          null => null,
+          TicketRoll.mm58 => dto.TicketFormat.ROLL_58,
+          TicketRoll.mm80 => dto.TicketFormat.ROLL_80,
+        },
+      ),
+    ),
   );
+
+  @override
+  Future<TicketPrinter?> ticketPrinter() => _guarded(() async {
+    final center = await _client.send(
+      (api) => api.getAppCenterApi().getOwnCenter(),
+    );
+    final printer = center.ticketPrinter;
+    return printer == null
+        ? null
+        : TicketPrinter(
+            roll: switch (printer.paper) {
+              dto.TicketPaper.ROLL_58 => TicketRoll.mm58,
+              dto.TicketPaper.ROLL_80 => TicketRoll.mm80,
+            },
+            host: printer.host,
+            printOnCharge: printer.printOnCharge,
+          );
+  });
 
   @override
   Future<TicketDelivery> sendTicket(String saleId, {String? email}) => _guarded(
@@ -479,42 +516,18 @@ class CashApiGateway implements CashGateway {
   );
 
   @override
-  Future<List<PendingDocument>> pendingDocuments() => _guarded(() async {
-    final documents = await _client.send(
-      (api) => api.getAppSalesApi().listPendingDocuments(),
-    );
-    final branch = await _branches.main();
-    return [
-      for (final document in documents)
-        PendingDocument(
-          id: document.id,
-          saleId: document.saleId,
-          typeName: document.typeName,
-          currency: document.currency,
-          total: document.total.toDouble(),
-          // Un comprobante guardado siempre dice cuándo nació.
-          createdAt: branch.wallClock(document.createdAt ?? DateTime.now()),
-          buyer: _buyerOf(document),
-        ),
-    ];
-  });
-
-  @override
-  Future<void> registerNumber(
-    String documentId, {
-    required String series,
-    required String number,
-  }) => _guarded(
-    () => _client.send(
-      (api) => api.getAppSalesApi().registerDocumentNumber(
-        id: documentId,
-        fiscalDocumentNumberRequest: dto.FiscalDocumentNumberRequest(
-          series: series,
-          number: number,
-        ),
-      ),
-    ),
-  );
+  Future<Uri> ticketWhatsapp(String saleId, {String? phone}) =>
+      _guarded(() async {
+        final notice = await _client.send(
+          (api) => api.getAppSaleFollowUpApi().prepareSaleTicketWhatsapp(
+            id: saleId,
+            ticketWhatsappRequest: phone == null
+                ? null
+                : dto.TicketWhatsappRequest(phone: phone),
+          ),
+        );
+        return Uri.parse(notice.whatsappUrl);
+      });
 
   @override
   Future<List<SoldSale>> sessionSales(String sessionId) => _guarded(() async {
@@ -682,7 +695,11 @@ class CashApiGateway implements CashGateway {
     return SessionDetail(
       byMethod: [
         for (final method in session.byMethod)
-          MethodTotal(name: method.name, net: method.net.toDouble()),
+          MethodTotal(
+            name: method.name,
+            net: method.net.toDouble(),
+            fee: method.fee.toDouble(),
+          ),
       ],
       movements: [
         for (final movement in session.movements)
@@ -806,9 +823,6 @@ class CashApiGateway implements CashGateway {
           ChargedDocument(
             typeName: document.typeName,
             buyer: _buyerOf(document),
-            number: document.series == null || document.number == null
-                ? null
-                : '${document.series}-${document.number}',
           ),
     ],
     notes: sale.notes,

@@ -145,32 +145,37 @@ class ReportsApiGateway implements ReportsGateway {
       });
 
   @override
-  Future<ActivityPage> activity({required int page, DateTime? since}) =>
-      guardSettings(() async {
-        final found = await _client.send(
-          (api) => api.getAppCenterApi().listActivity(
-            page: page,
-            size: _pageSize,
-            from: since?.toUtc(),
+  Future<ActivityPage> activity({
+    required int page,
+    DateTime? since,
+    String? employeeId,
+  }) => guardSettings(() async {
+    final found = await _client.send(
+      (api) => api.getAppCenterApi().listActivity(
+        page: page,
+        size: _pageSize,
+        from: since?.toUtc(),
+        employeeId: employeeId,
+      ),
+    );
+    return ActivityPage(
+      entries: [
+        for (final entry in found.content)
+          ActivityEntry(
+            id: entry.id,
+            // Se enseña en la hora de quien mira.
+            at: entry.occurredAt.toLocal(),
+            actor: switch (entry.actorType) {
+              dto.ActivityActor.EMPLOYEE => ActivityActor.employee,
+              dto.ActivityActor.PLATFORM_USER => ActivityActor.platform,
+              dto.ActivityActor.SYSTEM => ActivityActor.system,
+            },
+            actorName: entry.actorName,
+            action: entry.action,
+            subject: entry.subject,
           ),
-        );
-        return ActivityPage(
-          entries: [
-            for (final entry in found.content)
-              ActivityEntry(
-                id: entry.id,
-                // Se enseña en la hora de quien mira.
-                at: entry.occurredAt.toLocal(),
-                actor: switch (entry.actorType) {
-                  dto.ActivityActor.EMPLOYEE => ActivityActor.employee,
-                  dto.ActivityActor.PLATFORM_USER => ActivityActor.platform,
-                  dto.ActivityActor.SYSTEM => ActivityActor.system,
-                },
-                actorName: entry.actorName,
-                action: entry.action,
-              ),
-          ],
-          hasMore: found.page.number + 1 < found.page.totalPages,
-        );
-      });
+      ],
+      hasMore: found.page.number + 1 < found.page.totalPages,
+    );
+  });
 }

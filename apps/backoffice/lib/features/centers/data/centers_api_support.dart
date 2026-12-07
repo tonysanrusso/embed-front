@@ -13,6 +13,7 @@ const _reasons = {
   'ERR-STF-4092': CentersFailureReason.invitationAccepted,
   'ERR-CTR-422': CentersFailureReason.countryUnknown,
   'ERR-CORE-400': CentersFailureReason.invalid,
+  'ERR-CORE-403': CentersFailureReason.forbidden,
 };
 
 dto.CenterStatus statusDto(CenterStatus status) => switch (status) {

@@ -10,7 +10,6 @@ ServiceRow _service(String id, String categoryId, {bool active = true}) =>
       name: 'Servicio $id',
       price: 90,
       durationMinutes: 45,
-      hasVariants: false,
       phased: false,
       active: active,
     );

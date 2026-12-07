@@ -16,6 +16,9 @@ abstract interface class AgendaGateway {
   /// Qué día y qué hora es ahora en la sede.
   Future<BranchMoment> now();
 
+  /// Cuántas personas atienden en el centro. Si es una sola, su día es el del centro.
+  Future<int> attendingCount();
+
   /// La agenda de un día, por profesional, en la hora de la sede.
   Future<AgendaDay> loadDay(DateTime day);
 

@@ -22,7 +22,6 @@ CashSessionResponse _$CashSessionResponseFromJson(
       'byMethod',
       'movements',
       'sales',
-      'pendingDocuments',
     ],
   );
   final val = CashSessionResponse(
@@ -54,10 +53,6 @@ CashSessionResponse _$CashSessionResponseFromJson(
           .toList(),
     ),
     sales: $checkedConvert('sales', (v) => (v as num).toInt()),
-    pendingDocuments: $checkedConvert(
-      'pendingDocuments',
-      (v) => (v as num).toInt(),
-    ),
   );
   return val;
 });
@@ -80,5 +75,4 @@ Map<String, dynamic> _$CashSessionResponseToJson(
   'byMethod': instance.byMethod.map((e) => e.toJson()).toList(),
   'movements': instance.movements.map((e) => e.toJson()).toList(),
   'sales': instance.sales,
-  'pendingDocuments': instance.pendingDocuments,
 };

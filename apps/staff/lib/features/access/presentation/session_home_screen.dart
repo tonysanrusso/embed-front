@@ -8,17 +8,21 @@ import '../domain/model/own_center.dart';
 import '../domain/model/session_employee.dart';
 import 'change_pin_dialog.dart';
 
-/// Lo propio de quien tiene la sesión: quién es, con qué roles y permisos, y el cambio de
-/// su PIN. Es el apartado «Tu cuenta» de Ajustes.
+/// Lo propio de quien tiene la sesión: quién es, con qué roles y permisos, el cambio de su
+/// PIN y su horario. Es el apartado «Tu cuenta» de Ajustes.
 class SessionHomeScreen extends StatelessWidget {
   const SessionHomeScreen({
     required this.employee,
     required this.center,
+    required this.schedule,
     super.key,
   });
 
   final SessionEmployee employee;
   final OwnCenter center;
+
+  /// Su horario, semana a semana: lo pone el marco de la app.
+  final Widget schedule;
 
   Future<void> _changePin(BuildContext context) async {
     final l10n = AppLocalizations.of(context);
@@ -49,6 +53,7 @@ class SessionHomeScreen extends StatelessWidget {
             ? l10n.permissionClinical
             : l10n.permissionDocuments,
       if (employee.schedulingPermission) l10n.permissionScheduling,
+      if (employee.chargingPermission) l10n.permissionCharging,
     ];
     return SingleChildScrollView(
       padding: const EdgeInsets.symmetric(horizontal: 48, vertical: 40),
@@ -74,6 +79,11 @@ class SessionHomeScreen extends StatelessWidget {
             child: Text(
               employee.hasPin ? l10n.changePinAction : l10n.setPinAction,
             ),
+          ),
+          const SizedBox(height: 36),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 560),
+            child: schedule,
           ),
         ],
       ),

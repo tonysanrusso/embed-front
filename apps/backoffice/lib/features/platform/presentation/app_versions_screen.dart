@@ -34,7 +34,8 @@ class AppVersionsScreen extends ConsumerWidget {
           style: text.bodyLarge?.copyWith(color: AppColors.inkSoft),
         ),
         const SizedBox(height: 24),
-        if (loaded == null)
+        // Con un fallo manda el fallo: una versión de antes de cambiarla no es la que hay.
+        if (loaded == null || versions.hasError)
           versions.hasError
               ? Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

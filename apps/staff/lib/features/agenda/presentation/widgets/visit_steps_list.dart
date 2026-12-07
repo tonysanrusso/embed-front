@@ -15,10 +15,14 @@ class VisitStepsList extends StatelessWidget {
   const VisitStepsList({
     required this.steps,
     required this.serviceNames,
+    required this.visitOver,
     super.key,
   });
 
   final List<VisitStep> steps;
+
+  /// La visita ya ha terminado: lo que falta ya no le toca a nadie, quedó sin hacer.
+  final bool visitOver;
 
   /// El nombre de cada servicio de la cita, por su identificador.
   final Map<String, String> serviceNames;
@@ -30,7 +34,10 @@ class VisitStepsList extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(l10n.flowBeforeStart, style: text.labelSmall),
+        Text(
+          visitOver ? l10n.flowOfTheVisit : l10n.flowBeforeStart,
+          style: text.labelSmall,
+        ),
         const SizedBox(height: 4),
         for (final step in steps)
           ConstrainedBox(
@@ -44,7 +51,9 @@ class VisitStepsList extends StatelessWidget {
                     visitStepLabel(l10n, step, serviceNames),
                     style: text.bodyLarge?.copyWith(
                       fontWeight: FontWeight.w500,
-                      color: step.pending ? AppColors.ink : AppColors.inkMuted,
+                      color: step.pending && !visitOver
+                          ? AppColors.ink
+                          : AppColors.inkMuted,
                     ),
                   ),
                 ),
@@ -58,6 +67,11 @@ class VisitStepsList extends StatelessWidget {
                   ),
                   VisitStepStatus.skipped => StatusTag(
                     l10n.stepSkipped,
+                    tone: StatusTone.inactive,
+                  ),
+                  // Con la visita terminada ya no depende de nadie: no se hizo.
+                  VisitStepStatus.pending when visitOver => StatusTag(
+                    l10n.stepLeftUndone,
                     tone: StatusTone.inactive,
                   ),
                   VisitStepStatus.pending => Text(

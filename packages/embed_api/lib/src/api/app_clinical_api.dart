@@ -387,7 +387,7 @@ _responseData = rawData == null ? null : deserialize<SessionPhotoResponse, Sessi
   }
 
   /// Lo que la clienta tiene que rellenar y firmar
-  /// Lo que la tablet presenta en modo clienta, solo con lo que falta: el cuestionario de salud, si la cita lo tiene pendiente, y el consentimiento de cada servicio que lo requiere y aun no esta firmado, ya relleno con su nombre, su documento, el tratamiento, la fecha y la profesional.  La politica de privacidad y la autorizacion de fotos se presentan con las autorizaciones de la clienta (&#x60;listClientAuthorizations&#x60;). 
+  /// Lo que la tablet presenta en modo clienta, solo con lo que falta: el cuestionario de salud, si la cita lo tiene pendiente, y el consentimiento de cada servicio que lo requiere y aun no esta firmado, ya relleno con su nombre, su documento, el tratamiento, la fecha y la profesional. Si el cuestionario trae lo que respondio la ultima vez (&#x60;previousAnswers&#x60;), queda apuntado en el registro de accesos a la ficha.  La politica de privacidad y la autorizacion de fotos se presentan con las autorizaciones de la clienta (&#x60;listClientAuthorizations&#x60;). 
   ///
   /// Parameters:
   /// * [id] - Identificador del recurso (UUID)
@@ -939,6 +939,86 @@ _responseData = rawData == null ? null : deserialize<ClinicalAccessPageResponse,
     }
 
     return Response<ClinicalAccessPageResponse>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
+  /// Fotos ya guardadas de la sesion de un servicio
+  /// Con permiso clinico. Las de antes y las de despues de ese servicio en esa cita, por el orden en que se hicieron: quien sigue con la sesion las ve sin salir de ella. El archivo de cada una se pide con &#x60;getPhotoFile&#x60;, que es lo que queda en el registro de accesos. 
+  ///
+  /// Parameters:
+  /// * [id] - Identificador del recurso (UUID)
+  /// * [lineId] - Identificador del servicio (linea) dentro de la cita
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [List<SessionPhotoResponse>] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<List<SessionPhotoResponse>>> listSessionPhotos({ 
+    required String id,
+    required String lineId,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/app/appointments/{id}/lines/{lineId}/photos'.replaceAll('{' r'id' '}', id.toString()).replaceAll('{' r'lineId' '}', lineId.toString());
+    final _options = Options(
+      method: r'GET',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearerAuth',
+          },
+        ],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    List<SessionPhotoResponse>? _responseData;
+
+    try {
+final rawData = _response.data;
+_responseData = rawData == null ? null : deserialize<List<SessionPhotoResponse>, SessionPhotoResponse>(rawData, 'List<SessionPhotoResponse>', growable: true);
+
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<List<SessionPhotoResponse>>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,

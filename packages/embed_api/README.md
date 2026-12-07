@@ -72,6 +72,7 @@ campo `code`, no el status. **Esta tabla hay que mantenerla a mano.**
 | `ERR-SCH-4221` | 422 | assignSchedulePattern | El patron no es valido: semana fuera del ciclo, dia repetido o turno que no existe o esta desactivado |
 | `ERR-SCH-4222` | 422 | addScheduleException | La excepcion no es valida: acaba antes de empezar, o no lleva los datos de su tipo |
 | `ERR-SCH-4223` | 422 | listScheduleExceptions, getWorkSchedule | El periodo acaba antes de empezar o pasa de 62 dias |
+| `ERR-CLI-403` | 403 | updateClient, recordClientAuthorization | Quien actua no es administrador ni recepcion y no esta atendiendo a esa clienta ahora |
 | `ERR-CLI-404` | 404 | getClient, updateClient, anonymizeClient | No existe la clienta en este centro |
 | `ERR-CLI-4041` | 404 | updateClientTag | No existe la etiqueta en este centro |
 | `ERR-CLI-409` | 409 | createClientTag, updateClientTag | Ya hay otra etiqueta con ese nombre |
@@ -112,6 +113,7 @@ campo `code`, no el status. **Esta tabla hay que mantenerla a mano.**
 | `ERR-APT-4045` | 404 | skipFlowStep | La cita no tiene ese paso |
 | `ERR-APT-4046` | 404 | updateSkipReason | No existe el motivo de omision en este centro |
 | `ERR-APT-4031` | 403 | startAppointmentLine | El servicio lleva consentimiento: solo lo inicia la profesional que lo realiza |
+| `ERR-APT-4032` | 403 | markAppointmentArrived, undoAppointmentArrival | Quien actua no es administrador ni recepcion y no atiende ningun servicio de la cita |
 | `ERR-APT-4091` | 409 | createSkipReason, updateSkipReason | El centro ya tiene ese motivo de omision para ese paso |
 | `ERR-APT-409` | 409 | Reservar y cambiar citas | La profesional, la cabina o un equipo ya estan en otra cita a esa hora, o dos servicios de la propia cita se pisan. El detalle dice cual |
 | `ERR-APT-4221` | 422 | Reservar y cambiar citas, bloqueos, lista de espera, findAppointmentSlots | Algo de lo que se nombra no vale: la clienta, el servicio o la variante, la profesional (no habilitada o inactiva), la cabina (no valida para el servicio), un equipo desactivado o la cita |
@@ -135,7 +137,7 @@ campo `code`, no el status. **Esta tabla hay que mantenerla a mano.**
 | `ERR-CLN-4042` | 404 | deactivateClientAlert | No existe la alerta en este centro |
 | `ERR-CLN-4043` | 404 | Ficha clinica | No existe la clienta en este centro |
 | `ERR-CLN-409` | 409 | signConsent | Ese servicio ya tiene su consentimiento firmado en esa cita |
-| `ERR-CLN-4221` | 422 | Modo clienta, notas y fotos | No corresponde en esa cita: clienta de paso o que no ha llegado, servicio sin consentimiento o sin empezar, cuestionario que no esta pendiente, o documento aun sin cerrar que no es un consentimiento |
+| `ERR-CLN-4221` | 422 | Modo clienta, notas y fotos | No corresponde en esa cita: clienta de paso o que no ha llegado, servicio sin consentimiento o sin empezar, o documento aun sin cerrar que no es un consentimiento |
 | `ERR-CLN-4222` | 422 | submitHealthQuestionnaire | Faltan respuestas obligatorias, sobran, alguna no vale para su pregunta, o se confirma \"nada ha cambiado\" sin tener un cuestionario vigente |
 | `ERR-CLN-4223` | 422 | submitHealthQuestionnaire, signConsent | Falta la firma, o no es una imagen PNG o JPEG de hasta 8 MB |
 | `ERR-CLN-4224` | 422 | submitHealthQuestionnaire, signConsent | La clienta es menor de edad y falta el nombre, el documento o la firma de su tutor |
@@ -146,9 +148,10 @@ campo `code`, no el status. **Esta tabla hay que mantenerla a mano.**
 | `ERR-CLN-4229` | 422 | addClientAlert, addAllergyTest | Faltan datos de la alerta o de la prueba, o el tipo de alerta no se anota a mano |
 | `ERR-CLN-4230` | 422 | startAppointmentLine, syncOfflineActions | La clienta tiene alertas activas y quien inicia el servicio no ha enviado `alertsAcknowledged` |
 | `ERR-CLN-4231` | 422 | signConsent | A la ficha de la clienta le falta su documento: hay que completarla antes de que firme |
+| `ERR-CLN-4232` | 422 | submitHealthQuestionnaire | La cita ya no tiene pendiente el cuestionario de salud: ya se respondio |
 | `ERR-CTR-4222` | 422 | updateBookingRules | Un valor fuera de rango, o la regla de faltas activada sin todos sus datos |
-| `ERR-CTR-4223` | 422 | updateCashRules, updatePaymentMethod | Un valor de las reglas de caja fuera de rango, o el centro se quedaria sin ningun metodo de pago |
-| `ERR-CTR-4041` | 404 | updatePaymentMethod | El metodo de pago no existe en el pais del centro |
+| `ERR-CTR-4223` | 422 | updateCashRules, updatePaymentMethod, changePaymentMethodFee | Un valor de las reglas de caja fuera de rango, el centro se quedaria sin ningun metodo de pago, o una comision fuera de rango o puesta al efectivo |
+| `ERR-CTR-4041` | 404 | updatePaymentMethod, changePaymentMethodFee | El metodo de pago no existe en el pais del centro |
 | `ERR-CTR-4042` | 404 | getDataExportFile | No existe la exportacion en este centro, o su archivo ya no esta disponible |
 | `ERR-CTR-4043` | 404 | requestClientExport | No existe la clienta en este centro |
 | `ERR-CTR-4224` | 422 | markOnboardingStep | Ese paso se da por hecho solo y no se marca a mano, o no se puede saltar |
@@ -158,13 +161,12 @@ campo `code`, no el status. **Esta tabla hay que mantenerla a mano.**
 | `ERR-CTR-4044` | 404 | getCenterLogo | El centro no tiene logo |
 | `ERR-CTR-4228` | 422 | uploadCenterLogo | No es una imagen PNG o JPEG, o pesa mas de 2 MB |
 | `ERR-CTR-409` | 409 | updateBusinessData | Otro centro ya esta registrado con ese documento del contribuyente |
+| `ERR-SAL-403` | 403 | Operaciones sobre una venta que admiten a quien tiene el permiso de cobrar | Quien actua no lleva la caja y la venta no es de una cita en la que atiende |
 | `ERR-SAL-404` | 404 | Operaciones sobre una venta | No existe la venta en este centro |
 | `ERR-SAL-4041` | 404 | getCurrentCashSession, getCashSession | La caja esta cerrada, o no existe esa sesion de caja |
-| `ERR-SAL-4042` | 404 | registerDocumentNumber | No existe el comprobante en este centro |
 | `ERR-SAL-4043` | 404 | getAppointmentDeposit, resolveDeposit | La cita no tiene adelanto cobrado, o no existe el adelanto |
 | `ERR-SAL-4044` | 404 | getClientCredit, refundClientCredit | No existe la clienta en este centro |
 | `ERR-SAL-409` | 409 | openCashSession | La caja de la sede ya esta abierta |
-| `ERR-SAL-4091` | 409 | registerDocumentNumber | Ese numero ya esta anotado en otro comprobante del mismo tipo y serie |
 | `ERR-SAL-4221` | 422 | Ventas, cobros y movimientos de caja | La caja esta cerrada: hay que abrirla antes |
 | `ERR-SAL-4222` | 422 | Preparar y cambiar ventas | La cita aun no se puede cobrar o ya esta cobrada, no esta pendiente de adelanto, un producto no existe o esta desactivado, o la clienta no existe |
 | `ERR-SAL-4223` | 422 | updateSale, paySale, discardSale, voidSale | La venta ya esta cobrada o anulada, o el cobro de un adelanto no se anula |
@@ -176,8 +178,8 @@ campo `code`, no el status. **Esta tabla hay que mantenerla a mano.**
 | `ERR-SAL-4229` | 422 | Caja diaria | Fondo o conteo negativos, movimiento sin importe o sin motivo, o periodo no valido |
 | `ERR-SAL-4230` | 422 | paySale, voidSale | El centro no esta en modo de facturacion externo: los otros modos aun no estan disponibles |
 | `ERR-SAL-4231` | 422 | resolveDeposit | El adelanto ya se aplico, se devolvio, se retuvo o paso a saldo |
-| `ERR-SAL-4232` | 422 | registerDocumentNumber | El comprobante ya tiene numero |
 | `ERR-SAL-4233` | 422 | sendSaleTicket | La clienta no tiene email en su ficha y no se ha indicado otro, o el indicado no es valido |
+| `ERR-SAL-4234` | 422 | prepareSaleTicketWhatsapp | La venta es de una clienta de paso y no se ha indicado a que numero va, o el indicado no lleva el prefijo del pais |
 | `ERR-MSG-404` | 404 | markReminderSent | La cita no existe, o ya no hay nada que recordarle: se cancelo o la clienta ya llego |
 | `ERR-MSG-4221` | 422 | updateMessageTemplate | Falta el texto, falta el asunto de un email, o un WhatsApp lleva asunto |
 | `ERR-RPT-4221` | 422 | getReport, exportReport | El periodo acaba antes de empezar, o pasa de un ano |
@@ -276,7 +278,9 @@ Class | Method | HTTP request | Description
 [*AppAgendaApi*](doc/AppAgendaApi.md) | [**listWaitlist**](doc/AppAgendaApi.md#listwaitlist) | **GET** /app/waitlist | Lista de espera
 [*AppAgendaApi*](doc/AppAgendaApi.md) | [**markWaitlistEntryBooked**](doc/AppAgendaApi.md#markwaitlistentrybooked) | **POST** /app/waitlist/{id}/booking | La espera se atendio con una cita
 [*AppAgendaApi*](doc/AppAgendaApi.md) | [**removeEmployeeBlock**](doc/AppAgendaApi.md#removeemployeeblock) | **DELETE** /app/employee-blocks/{id} | Quita un bloqueo de agenda
+[*AppAgendaReviewApi*](doc/AppAgendaReviewApi.md) | [**getAppointmentHandover**](doc/AppAgendaReviewApi.md#getappointmenthandover) | **GET** /app/agenda/handover | Citas por venir de una persona del equipo
 [*AppAgendaReviewApi*](doc/AppAgendaReviewApi.md) | [**getDayReview**](doc/AppAgendaReviewApi.md#getdayreview) | **GET** /app/day-review | Revision del dia
+[*AppAgendaReviewApi*](doc/AppAgendaReviewApi.md) | [**handOverAppointments**](doc/AppAgendaReviewApi.md#handoverappointments) | **POST** /app/agenda/handover | Pasar a otra profesional las citas de alguien
 [*AppAgendaReviewApi*](doc/AppAgendaReviewApi.md) | [**listAffectedAppointments**](doc/AppAgendaReviewApi.md#listaffectedappointments) | **GET** /app/agenda/affected-appointments | Citas que un cambio ha dejado sin sitio
 [*AppAppointmentsApi*](doc/AppAppointmentsApi.md) | [**bookAppointment**](doc/AppAppointmentsApi.md#bookappointment) | **POST** /app/appointments | Reserva una cita
 [*AppAppointmentsApi*](doc/AppAppointmentsApi.md) | [**bookRecurringAppointment**](doc/AppAppointmentsApi.md#bookrecurringappointment) | **POST** /app/appointments/recurring | Reserva una cita que se repite
@@ -328,10 +332,12 @@ Class | Method | HTTP request | Description
 [*AppCatalogApi*](doc/AppCatalogApi.md) | [**listCategories**](doc/AppCatalogApi.md#listcategories) | **GET** /app/catalog/categories | Categorias del catalogo
 [*AppCatalogApi*](doc/AppCatalogApi.md) | [**listProducts**](doc/AppCatalogApi.md#listproducts) | **GET** /app/catalog/products | Productos de venta
 [*AppCatalogApi*](doc/AppCatalogApi.md) | [**listServices**](doc/AppCatalogApi.md#listservices) | **GET** /app/catalog/services | Servicios del catalogo
+[*AppCatalogApi*](doc/AppCatalogApi.md) | [**listTaxTypes**](doc/AppCatalogApi.md#listtaxtypes) | **GET** /app/catalog/tax-types | Impuestos entre los que el centro elige
 [*AppCatalogApi*](doc/AppCatalogApi.md) | [**setEmployeeServices**](doc/AppCatalogApi.md#setemployeeservices) | **PUT** /app/employees/{id}/services | Dice que servicios hace una persona del equipo
 [*AppCatalogApi*](doc/AppCatalogApi.md) | [**updateCategory**](doc/AppCatalogApi.md#updatecategory) | **PUT** /app/catalog/categories/{id} | Actualiza una categoria
 [*AppCatalogApi*](doc/AppCatalogApi.md) | [**updateProduct**](doc/AppCatalogApi.md#updateproduct) | **PUT** /app/catalog/products/{id} | Actualiza un producto de venta
 [*AppCatalogApi*](doc/AppCatalogApi.md) | [**updateService**](doc/AppCatalogApi.md#updateservice) | **PUT** /app/catalog/services/{id} | Actualiza un servicio
+[*AppCenterApi*](doc/AppCenterApi.md) | [**changePaymentMethodFee**](doc/AppCenterApi.md#changepaymentmethodfee) | **PUT** /app/center/payment-methods/{id}/fee | Dice la comision de un metodo de pago
 [*AppCenterApi*](doc/AppCenterApi.md) | [**getBookingRules**](doc/AppCenterApi.md#getbookingrules) | **GET** /app/center/booking-rules | Reglas de reserva del centro
 [*AppCenterApi*](doc/AppCenterApi.md) | [**getCashRules**](doc/AppCenterApi.md#getcashrules) | **GET** /app/center/cash-rules | Reglas de caja del centro
 [*AppCenterApi*](doc/AppCenterApi.md) | [**getCenterLogo**](doc/AppCenterApi.md#getcenterlogo) | **GET** /app/center/logo | Logo del centro
@@ -341,11 +347,13 @@ Class | Method | HTTP request | Description
 [*AppCenterApi*](doc/AppCenterApi.md) | [**listPaymentMethods**](doc/AppCenterApi.md#listpaymentmethods) | **GET** /app/center/payment-methods | Metodos de pago del centro
 [*AppCenterApi*](doc/AppCenterApi.md) | [**orderPaymentMethods**](doc/AppCenterApi.md#orderpaymentmethods) | **PUT** /app/center/payment-method-order | Ordena los metodos de pago
 [*AppCenterApi*](doc/AppCenterApi.md) | [**removeCenterLogo**](doc/AppCenterApi.md#removecenterlogo) | **DELETE** /app/center/logo | Quita el logo del centro
+[*AppCenterApi*](doc/AppCenterApi.md) | [**removeTicketPrinter**](doc/AppCenterApi.md#removeticketprinter) | **DELETE** /app/center/ticket-printer | Deja al centro sin impresora de tickets
 [*AppCenterApi*](doc/AppCenterApi.md) | [**updateBookingRules**](doc/AppCenterApi.md#updatebookingrules) | **PUT** /app/center/booking-rules | Cambia las reglas de reserva del centro
 [*AppCenterApi*](doc/AppCenterApi.md) | [**updateCashRules**](doc/AppCenterApi.md#updatecashrules) | **PUT** /app/center/cash-rules | Cambia las reglas de caja del centro
 [*AppCenterApi*](doc/AppCenterApi.md) | [**updateClinicalRules**](doc/AppCenterApi.md#updateclinicalrules) | **PUT** /app/center/clinical-rules | Cambia las reglas clinicas del centro
 [*AppCenterApi*](doc/AppCenterApi.md) | [**updatePaymentMethod**](doc/AppCenterApi.md#updatepaymentmethod) | **PUT** /app/center/payment-methods/{id} | Acepta o deja de aceptar un metodo de pago
 [*AppCenterApi*](doc/AppCenterApi.md) | [**updateScreenLock**](doc/AppCenterApi.md#updatescreenlock) | **PUT** /app/center/screen-lock | Cambia el bloqueo de la pantalla del centro
+[*AppCenterApi*](doc/AppCenterApi.md) | [**updateTicketPrinter**](doc/AppCenterApi.md#updateticketprinter) | **PUT** /app/center/ticket-printer | Configura la impresora de tickets del centro
 [*AppCenterApi*](doc/AppCenterApi.md) | [**uploadCenterLogo**](doc/AppCenterApi.md#uploadcenterlogo) | **PUT** /app/center/logo | Sube el logo del centro
 [*AppClientMaintenanceApi*](doc/AppClientMaintenanceApi.md) | [**confirmClientImport**](doc/AppClientMaintenanceApi.md#confirmclientimport) | **POST** /app/clients/imports/{id}/confirmation | Confirma una importacion
 [*AppClientMaintenanceApi*](doc/AppClientMaintenanceApi.md) | [**getClientImportTemplate**](doc/AppClientMaintenanceApi.md#getclientimporttemplate) | **GET** /app/clients/imports/template | Plantilla para importar clientas
@@ -376,6 +384,7 @@ Class | Method | HTTP request | Description
 [*AppClinicalApi*](doc/AppClinicalApi.md) | [**getPhotoFile**](doc/AppClinicalApi.md#getphotofile) | **GET** /app/clinical/photos/{id}/file | Archivo de una foto de sesion
 [*AppClinicalApi*](doc/AppClinicalApi.md) | [**getSessionNote**](doc/AppClinicalApi.md#getsessionnote) | **GET** /app/appointments/{id}/lines/{lineId}/session-note | La nota de un servicio y los campos de su plantilla
 [*AppClinicalApi*](doc/AppClinicalApi.md) | [**listClinicalAccesses**](doc/AppClinicalApi.md#listclinicalaccesses) | **GET** /app/clinical/access-log | Registro de accesos a fichas clinicas
+[*AppClinicalApi*](doc/AppClinicalApi.md) | [**listSessionPhotos**](doc/AppClinicalApi.md#listsessionphotos) | **GET** /app/appointments/{id}/lines/{lineId}/photos | Fotos ya guardadas de la sesion de un servicio
 [*AppClinicalApi*](doc/AppClinicalApi.md) | [**listSignedDocuments**](doc/AppClinicalApi.md#listsigneddocuments) | **GET** /app/clients/{id}/signed-documents | Lo que ha firmado una clienta
 [*AppClinicalApi*](doc/AppClinicalApi.md) | [**saveSessionNote**](doc/AppClinicalApi.md#savesessionnote) | **PUT** /app/appointments/{id}/lines/{lineId}/session-note | Guarda la nota de un servicio
 [*AppClinicalApi*](doc/AppClinicalApi.md) | [**signConsent**](doc/AppClinicalApi.md#signconsent) | **POST** /app/appointments/{id}/lines/{lineId}/consent | La clienta firma el consentimiento de un servicio
@@ -431,6 +440,7 @@ Class | Method | HTTP request | Description
 [*AppSaleFollowUpApi*](doc/AppSaleFollowUpApi.md) | [**addSaleExtraService**](doc/AppSaleFollowUpApi.md#addsaleextraservice) | **POST** /app/sales/{id}/extra-services | Anade a la venta de una cita un servicio extra que se hizo
 [*AppSaleFollowUpApi*](doc/AppSaleFollowUpApi.md) | [**assignSaleClient**](doc/AppSaleFollowUpApi.md#assignsaleclient) | **PUT** /app/sales/{id}/client | Pone una venta rapida a nombre de una clienta
 [*AppSaleFollowUpApi*](doc/AppSaleFollowUpApi.md) | [**listSaleRefunds**](doc/AppSaleFollowUpApi.md#listsalerefunds) | **GET** /app/sales/{id}/refunds | Devoluciones parciales de una venta
+[*AppSaleFollowUpApi*](doc/AppSaleFollowUpApi.md) | [**prepareSaleTicketWhatsapp**](doc/AppSaleFollowUpApi.md#preparesaleticketwhatsapp) | **POST** /app/sales/{id}/ticket/whatsapp | Prepara el ticket de una venta para enviarlo por WhatsApp
 [*AppSaleFollowUpApi*](doc/AppSaleFollowUpApi.md) | [**refundSaleLines**](doc/AppSaleFollowUpApi.md#refundsalelines) | **POST** /app/sales/{id}/refunds | Devuelve parte de una venta cobrada
 [*AppSaleFollowUpApi*](doc/AppSaleFollowUpApi.md) | [**removeSaleClient**](doc/AppSaleFollowUpApi.md#removesaleclient) | **DELETE** /app/sales/{id}/client | Deja de paso una venta rapida que aun se prepara
 [*AppSaleFollowUpApi*](doc/AppSaleFollowUpApi.md) | [**sendSaleTicket**](doc/AppSaleFollowUpApi.md#sendsaleticket) | **POST** /app/sales/{id}/ticket/delivery | Envia el ticket de una venta por email
@@ -440,15 +450,14 @@ Class | Method | HTTP request | Description
 [*AppSalesApi*](doc/AppSalesApi.md) | [**getSale**](doc/AppSalesApi.md#getsale) | **GET** /app/sales/{id} | Detalle de una venta
 [*AppSalesApi*](doc/AppSalesApi.md) | [**getSaleDocumentOptions**](doc/AppSalesApi.md#getsaledocumentoptions) | **GET** /app/sales/document-options | Comprobantes que el centro puede dar al cobrar
 [*AppSalesApi*](doc/AppSalesApi.md) | [**getSaleTicket**](doc/AppSalesApi.md#getsaleticket) | **GET** /app/sales/{id}/ticket | Ticket de una venta
+[*AppSalesApi*](doc/AppSalesApi.md) | [**getSampleTicket**](doc/AppSalesApi.md#getsampleticket) | **GET** /app/sales/ticket-sample | Ticket de muestra, para probar la impresora
 [*AppSalesApi*](doc/AppSalesApi.md) | [**listPendingCharges**](doc/AppSalesApi.md#listpendingcharges) | **GET** /app/sales/pending | Citas pendientes de cobro
-[*AppSalesApi*](doc/AppSalesApi.md) | [**listPendingDocuments**](doc/AppSalesApi.md#listpendingdocuments) | **GET** /app/fiscal-documents/pending | Comprobantes pendientes de numero
 [*AppSalesApi*](doc/AppSalesApi.md) | [**listUndecidedDeposits**](doc/AppSalesApi.md#listundecideddeposits) | **GET** /app/deposits/undecided | Adelantos de citas que acabaron sin servicio y siguen sin decidir
 [*AppSalesApi*](doc/AppSalesApi.md) | [**openQuickSale**](doc/AppSalesApi.md#openquicksale) | **POST** /app/sales/quick | Abre una venta rapida
 [*AppSalesApi*](doc/AppSalesApi.md) | [**paySale**](doc/AppSalesApi.md#paysale) | **POST** /app/sales/{id}/payment | Cobra una venta
 [*AppSalesApi*](doc/AppSalesApi.md) | [**prepareAppointmentSale**](doc/AppSalesApi.md#prepareappointmentsale) | **POST** /app/appointments/{id}/sale | Prepara la venta de una cita
 [*AppSalesApi*](doc/AppSalesApi.md) | [**prepareDepositSale**](doc/AppSalesApi.md#preparedepositsale) | **POST** /app/appointments/{id}/deposit-sale | Prepara el cobro del adelanto de una cita
 [*AppSalesApi*](doc/AppSalesApi.md) | [**refundClientCredit**](doc/AppSalesApi.md#refundclientcredit) | **POST** /app/clients/{id}/credit/refund | Devuelve saldo a favor en dinero
-[*AppSalesApi*](doc/AppSalesApi.md) | [**registerDocumentNumber**](doc/AppSalesApi.md#registerdocumentnumber) | **PUT** /app/fiscal-documents/{id}/number | Anota el numero de un comprobante
 [*AppSalesApi*](doc/AppSalesApi.md) | [**resolveDeposit**](doc/AppSalesApi.md#resolvedeposit) | **POST** /app/deposits/{id}/resolution | Decide que pasa con el adelanto de una cita cancelada
 [*AppSalesApi*](doc/AppSalesApi.md) | [**updateSale**](doc/AppSalesApi.md#updatesale) | **PUT** /app/sales/{id} | Cambia una venta abierta
 [*AppSalesApi*](doc/AppSalesApi.md) | [**voidSale**](doc/AppSalesApi.md#voidsale) | **POST** /app/sales/{id}/void | Anula una venta cobrada
@@ -465,6 +474,7 @@ Class | Method | HTTP request | Description
 [*AppTemplatesApi*](doc/AppTemplatesApi.md) | [**createSessionNoteTemplate**](doc/AppTemplatesApi.md#createsessionnotetemplate) | **POST** /app/catalog/session-note-templates | Crea una plantilla de notas de sesion
 [*AppTemplatesApi*](doc/AppTemplatesApi.md) | [**createTemplate**](doc/AppTemplatesApi.md#createtemplate) | **POST** /app/catalog/templates | Crea una plantilla
 [*AppTemplatesApi*](doc/AppTemplatesApi.md) | [**discardTemplate**](doc/AppTemplatesApi.md#discardtemplate) | **DELETE** /app/catalog/templates/{id} | Descarta una plantilla que nunca se ha publicado
+[*AppTemplatesApi*](doc/AppTemplatesApi.md) | [**discardTemplateDraft**](doc/AppTemplatesApi.md#discardtemplatedraft) | **DELETE** /app/catalog/templates/{id}/draft | Descarta el borrador de una plantilla ya publicada
 [*AppTemplatesApi*](doc/AppTemplatesApi.md) | [**listBaseTemplates**](doc/AppTemplatesApi.md#listbasetemplates) | **GET** /app/catalog/base-templates | Biblioteca base de plantillas
 [*AppTemplatesApi*](doc/AppTemplatesApi.md) | [**listSessionNoteTemplates**](doc/AppTemplatesApi.md#listsessionnotetemplates) | **GET** /app/catalog/session-note-templates | Plantillas de notas de sesion
 [*AppTemplatesApi*](doc/AppTemplatesApi.md) | [**listTemplates**](doc/AppTemplatesApi.md#listtemplates) | **GET** /app/catalog/templates | Plantillas de documentos del centro
@@ -617,7 +627,6 @@ Class | Method | HTTP request | Description
  - [EquipmentResponse](doc/EquipmentResponse.md)
  - [FieldError](doc/FieldError.md)
  - [FiscalDocumentKind](doc/FiscalDocumentKind.md)
- - [FiscalDocumentNumberRequest](doc/FiscalDocumentNumberRequest.md)
  - [FiscalDocumentResponse](doc/FiscalDocumentResponse.md)
  - [FiscalDocumentStatus](doc/FiscalDocumentStatus.md)
  - [FlowAuthorizationRequest](doc/FlowAuthorizationRequest.md)
@@ -627,6 +636,10 @@ Class | Method | HTTP request | Description
  - [FlowStepStatus](doc/FlowStepStatus.md)
  - [FlowStepType](doc/FlowStepType.md)
  - [GuardianSignature](doc/GuardianSignature.md)
+ - [HandoverLeftResponse](doc/HandoverLeftResponse.md)
+ - [HandoverRequest](doc/HandoverRequest.md)
+ - [HandoverResponse](doc/HandoverResponse.md)
+ - [HandoverSummaryResponse](doc/HandoverSummaryResponse.md)
  - [HealthQuestionnaireRequest](doc/HealthQuestionnaireRequest.md)
  - [IncidentJustificationRequest](doc/IncidentJustificationRequest.md)
  - [LateCancellationPolicy](doc/LateCancellationPolicy.md)
@@ -655,6 +668,7 @@ Class | Method | HTTP request | Description
  - [OwnCenterStatus](doc/OwnCenterStatus.md)
  - [PageMetadata](doc/PageMetadata.md)
  - [PaymentDirection](doc/PaymentDirection.md)
+ - [PaymentMethodFeeRequest](doc/PaymentMethodFeeRequest.md)
  - [PaymentMethodKind](doc/PaymentMethodKind.md)
  - [PaymentMethodOrderRequest](doc/PaymentMethodOrderRequest.md)
  - [PaymentMethodResponse](doc/PaymentMethodResponse.md)
@@ -757,6 +771,7 @@ Class | Method | HTTP request | Description
  - [SpecialDayResponse](doc/SpecialDayResponse.md)
  - [StepSkipRequest](doc/StepSkipRequest.md)
  - [TaxRegimeOption](doc/TaxRegimeOption.md)
+ - [TaxTypeResponse](doc/TaxTypeResponse.md)
  - [TemplateContent](doc/TemplateContent.md)
  - [TemplateCreateRequest](doc/TemplateCreateRequest.md)
  - [TemplateOrigin](doc/TemplateOrigin.md)
@@ -768,6 +783,11 @@ Class | Method | HTTP request | Description
  - [TemplateVersionResponse](doc/TemplateVersionResponse.md)
  - [TicketDeliveryRequest](doc/TicketDeliveryRequest.md)
  - [TicketDeliveryResponse](doc/TicketDeliveryResponse.md)
+ - [TicketFormat](doc/TicketFormat.md)
+ - [TicketPaper](doc/TicketPaper.md)
+ - [TicketPrinterSetup](doc/TicketPrinterSetup.md)
+ - [TicketWhatsappRequest](doc/TicketWhatsappRequest.md)
+ - [TicketWhatsappResponse](doc/TicketWhatsappResponse.md)
  - [TimeRange](doc/TimeRange.md)
  - [TreatmentAnswers](doc/TreatmentAnswers.md)
  - [TreatmentQuestions](doc/TreatmentQuestions.md)

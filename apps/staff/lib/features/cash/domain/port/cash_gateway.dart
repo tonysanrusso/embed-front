@@ -8,7 +8,6 @@ import '../model/deposit.dart';
 import '../model/payment.dart';
 import '../model/payment_method.dart';
 import '../model/pending_charge.dart';
-import '../model/pending_document.dart';
 import '../model/product.dart';
 import '../model/sale.dart';
 import '../model/sale_content.dart';
@@ -17,6 +16,7 @@ import '../model/sale_extras.dart';
 import '../model/sale_refund.dart';
 import '../model/sold_sale.dart';
 import '../model/ticket_delivery.dart';
+import '../model/ticket_printer.dart';
 
 /// Lo que la caja necesita del servidor. Las operaciones lanzan `CashFailure`. La llevan
 /// recepción y las administradoras.
@@ -35,7 +35,7 @@ abstract interface class CashGateway {
   });
 
   /// Cierra la caja con el efectivo contado, y dice cómo ha quedado.
-  Future<CashClosing> close({required double countedCash, String? notes});
+  Future<CashClosing> close({required double countedCash});
 
   /// Los métodos de pago que el centro acepta, en su orden.
   Future<List<PaymentMethod>> paymentMethods();
@@ -67,6 +67,9 @@ abstract interface class CashGateway {
 
   /// Las variantes de ese servicio y quién lo hace.
   Future<ExtraChoices> extraChoices(String serviceId);
+
+  /// Quiénes pueden haber vendido un producto: las personas que atienden, por nombre.
+  Future<List<Named>> sellers();
 
   /// Añade a la venta de una cita un servicio que se hizo en la sesión: queda también en
   /// la agenda, ya finalizado. No vale para uno con consentimiento.
@@ -107,21 +110,19 @@ abstract interface class CashGateway {
     SaleDocument? document,
   });
 
-  /// El ticket de una venta cobrada, en PDF.
-  Future<Uint8List> ticket(String saleId);
+  /// El ticket de una venta cobrada, en PDF: en una hoja, para verlo, o, con [roll], en una
+  /// tira del ancho de ese rollo, para imprimirlo.
+  Future<Uint8List> ticket(String saleId, {TicketRoll? roll});
+
+  /// La impresora de tickets del centro; `null` si no tiene.
+  Future<TicketPrinter?> ticketPrinter();
 
   /// Envía el ticket por email: a [email] o, sin él, al de la ficha de la clienta.
   Future<TicketDelivery> sendTicket(String saleId, {String? email});
 
-  /// Los comprobantes que esperan su número, del más antiguo al más reciente.
-  Future<List<PendingDocument>> pendingDocuments();
-
-  /// Anota la serie y el número de un comprobante emitido fuera.
-  Future<void> registerNumber(
-    String documentId, {
-    required String series,
-    required String number,
-  });
+  /// El enlace que abre WhatsApp con el mensaje del centro y el enlace al ticket: va a
+  /// [phone] o, sin él, al teléfono de la ficha de la clienta. No envía nada.
+  Future<Uri> ticketWhatsapp(String saleId, {String? phone});
 
   /// Las ventas cobradas en una caja, de la más reciente a la más antigua.
   Future<List<SoldSale>> sessionSales(String sessionId);

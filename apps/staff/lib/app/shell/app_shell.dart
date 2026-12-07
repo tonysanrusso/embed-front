@@ -18,6 +18,8 @@ import '../../features/access/domain/model/own_center.dart';
 import '../../features/access/domain/model/session_employee.dart';
 import '../../features/access/presentation/session_home_screen.dart';
 import '../../features/agenda/application/agenda_controller.dart';
+import '../../features/agenda/application/agenda_ports.dart';
+import '../../features/agenda/domain/model/agenda_failure.dart';
 import '../../features/agenda/domain/model/agenda_appointment.dart';
 import '../../features/agenda/domain/model/agenda_viewer.dart';
 import '../../features/agenda/domain/model/appointment_service.dart';
@@ -33,6 +35,7 @@ import '../../features/cash/application/cash_desk.dart';
 import '../../features/cash/application/cash_ports.dart';
 import '../../features/cash/domain/model/sale_origin.dart';
 import '../../features/cash/presentation/cash_screen.dart';
+import '../../features/cash/presentation/widgets/cash_glance.dart';
 import '../../features/cash/presentation/deposit_outcome_flow.dart';
 import '../../features/cash/presentation/widgets/sale_flow.dart';
 import '../../features/booking/domain/model/move_line.dart';
@@ -57,6 +60,7 @@ import '../../features/settings/domain/model/screen_lock.dart';
 import '../../features/settings/domain/model/settings_failure.dart';
 import '../../features/settings/application/settings_ports.dart';
 import '../../features/settings/presentation/settings_screen.dart';
+import '../../features/settings/presentation/widgets/own_schedule.dart';
 import '../../l10n/app_localizations.dart';
 import 'app_section.dart';
 import 'inactivity_watcher.dart';
@@ -85,7 +89,21 @@ class AppShell extends ConsumerStatefulWidget {
 }
 
 class _AppShellState extends ConsumerState<AppShell> {
-  late AppSection _section = AppSection.startOf(_roles);
+  late AppSection _section = _start();
+
+  /// Quien tiene la sesión ya ha ido por su cuenta a una sección: desde ahí no se la
+  /// lleva a otra.
+  bool _chose = false;
+
+  /// Por dónde empieza quien tiene la sesión, con lo que ya se sabe del equipo. Si aún
+  /// no se ha preguntado cuántas atienden, [_settleStart] lo corrige al saberlo.
+  AppSection _start() => AppSection.startOf(
+    _roles,
+    // Solo se pregunta por el equipo si de ello depende su inicio.
+    attendsAlone:
+        AppSection.startDependsOnTeam(_roles) &&
+        ref.read(attendingCountProvider).value == 1,
+  );
 
   /// La cita que se está reservando: el día para el que se abre y el de hoy en la sede.
   /// `null` si no hay ninguna en marcha.
@@ -111,29 +129,48 @@ class _AppShellState extends ConsumerState<AppShell> {
   /// Las veces que se ha llevado a quien administra a la puesta en marcha.
   int _setupVisits = 0;
 
+  /// Las veces que se ha ido, desde «Mi día», a ver el propio horario.
+  int _accountVisits = 0;
+
   @override
   void initState() {
     super.initState();
-    _startAtSetupIfNeeded();
+    _settleStart();
   }
 
+  /// Decide lo que del inicio no se sabe sin preguntar al servidor.
+  ///
   /// Quien administra un centro que aún no puede dar citas empieza por la puesta en
-  /// marcha: es lo único que tiene sentido hacer, y la agenda está vacía. Si no se puede
-  /// saber, empieza por donde siempre.
-  Future<void> _startAtSetupIfNeeded() async {
-    if (!_admin) {
+  /// marcha: es lo único que tiene sentido hacer, y la agenda está vacía. Y quien atiende
+  /// y además lleva el mostrador empieza por su día si es la única que atiende. Si algo
+  /// no se puede saber, empieza por donde siempre.
+  Future<void> _settleStart() async {
+    if (_admin) {
+      try {
+        final progress = await ref.read(setupProgressProvider.future);
+        if (mounted && !progress.readyToBook) {
+          setState(() {
+            _setupVisits++;
+            _section = AppSection.settings;
+          });
+          return;
+        }
+      } on SettingsFailure {
+        // Se sigue con lo demás.
+      }
+    }
+    if (!mounted || !AppSection.startDependsOnTeam(_roles)) {
       return;
     }
     try {
-      final progress = await ref.read(setupProgressProvider.future);
-      if (mounted && !progress.readyToBook) {
-        setState(() {
-          _setupVisits++;
-          _section = AppSection.settings;
-        });
+      final attending = await ref.read(attendingCountProvider.future);
+      // Solo si no se ha movido ya por su cuenta.
+      if (mounted && !_chose && attending == 1) {
+        setState(() => _section = AppSection.myDay);
       }
-    } on SettingsFailure {
-      return;
+    } on AgendaFailure {
+      // La próxima vez se vuelve a preguntar.
+      ref.invalidate(attendingCountProvider);
     }
   }
 
@@ -144,9 +181,9 @@ class _AppShellState extends ConsumerState<AppShell> {
   /// La lista de espera se ha abierto para ver quién encaja en ese hueco.
   ({DateTime day, FittingSlot slot})? _seeingFreed;
 
-  /// La cita que se está moviendo, con el día de hoy en la sede; `null` si no hay ninguna.
-  /// La cita que se está cambiando. [canNotify] dice si tiene a quién avisar por
-  /// WhatsApp: una clienta con ficha, que es quien tiene teléfono.
+  /// La cita que se está cambiando, con el día de hoy en la sede; `null` si no hay
+  /// ninguna. [canNotify] dice si tiene a quién avisar por WhatsApp: una clienta con
+  /// ficha, que es quien tiene teléfono.
   ({AppointmentToMove appointment, DateTime today, bool canNotify})? _moving;
 
   /// La cita cuya clienta tiene la tablet en la mano, y su ficha; `null` si no la tiene
@@ -178,15 +215,6 @@ class _AppShellState extends ConsumerState<AppShell> {
   @override
   void didUpdateWidget(AppShell oldWidget) {
     super.didUpdateWidget(oldWidget);
-    // Si quien entra tras el bloqueo es otra persona, empieza por su pantalla.
-    if (oldWidget.employee.id != widget.employee.id) {
-      _section = AppSection.startOf(_roles);
-      _startAtSetupIfNeeded();
-      // La lista de espera y su aviso eran de quien estaba antes.
-      _waitlistOpen = false;
-      _freed = null;
-      _seeingFreed = null;
-    }
     // Al volver de un bloqueo se enseña la agenda como está ahora, sin esperar a su
     // siguiente consulta: mientras tanto la clienta ha podido firmar en esta misma tablet.
     if (oldWidget.locked && !widget.locked) {
@@ -212,6 +240,10 @@ class _AppShellState extends ConsumerState<AppShell> {
   /// Reservar y mover citas es cosa suya y de la profesional con permiso expreso de agenda.
   bool get _canBook => _frontDesk || widget.employee.schedulingPermission;
 
+  /// Cobrar es cosa suya y de quien atiende con el permiso expreso de cobrar, que solo
+  /// cobra las citas en las que atiende: eso lo decide cada pantalla con `AgendaViewer`.
+  bool get _canCharge => _frontDesk || widget.employee.chargingPermission;
+
   void _startBooking() {
     final agenda = ref.read(agendaControllerProvider);
     final day = agenda.day;
@@ -220,6 +252,24 @@ class _AppShellState extends ConsumerState<AppShell> {
       setState(() {
         _booking = (
           day: day,
+          today: today,
+          waiting: null,
+          client: null,
+          walkIn: false,
+          wanted: null,
+        );
+      });
+    }
+  }
+
+  /// Desde «Mi día»: «Nueva cita» empezando por hoy, se esté viendo el día que se esté
+  /// viendo en la agenda.
+  void _startBookingToday() {
+    final today = ref.read(agendaControllerProvider).today;
+    if (today != null) {
+      setState(() {
+        _booking = (
+          day: today,
           today: today,
           waiting: null,
           client: null,
@@ -468,15 +518,11 @@ class _AppShellState extends ConsumerState<AppShell> {
     }
   }
 
-  /// Sale del modo clienta. Si la tablet ha estado en manos de la clienta, queda
-  /// bloqueada: quien la recoja entra con su PIN y, al entrar, la agenda se pone al día.
-  void _closeClientMode({required bool handedOver}) {
+  /// Sale del modo clienta. La tablet queda bloqueada siempre: quien la recoja entra con
+  /// su PIN y, al entrar, la agenda se pone al día.
+  void _closeClientMode() {
     setState(() => _clientMode = null);
-    if (handedOver) {
-      ref.read(sessionControllerProvider.notifier).lock();
-    } else {
-      ref.read(agendaControllerProvider.notifier).reload();
-    }
+    ref.read(sessionControllerProvider.notifier).lock();
   }
 
   /// Abre los datos de la clienta de una cita para completar los que sus servicios exigen.
@@ -746,6 +792,7 @@ class _AppShellState extends ConsumerState<AppShell> {
               Positioned.fill(
                 child: ClientDataFlow(
                   clientId: completing.clientId,
+                  frontDesk: _frontDesk,
                   onClose: () => setState(() => _completing = null),
                   onSaved: ({required complete}) =>
                       _dataSaved(completing.appointmentId, complete: complete),
@@ -776,8 +823,7 @@ class _AppShellState extends ConsumerState<AppShell> {
                   appointmentId: clientMode.appointmentId,
                   clientId: clientMode.clientId,
                   centerName: widget.center.tradeName,
-                  onReturn: () => _closeClientMode(handedOver: true),
-                  onAbort: () => _closeClientMode(handedOver: false),
+                  onReturn: _closeClientMode,
                 ),
               ),
           ],
@@ -792,6 +838,7 @@ class _AppShellState extends ConsumerState<AppShell> {
       employeeId: widget.employee.id,
       frontDesk: _frontDesk,
       clinicalPermission: widget.employee.clinicalPermission,
+      charges: widget.employee.chargingPermission,
     );
     return Row(
       children: [
@@ -820,7 +867,10 @@ class _AppShellState extends ConsumerState<AppShell> {
                     AppSection.settings => l10n.sectionSettings,
                   },
                   selected: _section == section,
-                  onPressed: () => setState(() => _section = section),
+                  onPressed: () => setState(() {
+                    _chose = true;
+                    _section = section;
+                  }),
                 ),
                 const SizedBox(height: 6),
               ],
@@ -873,12 +923,35 @@ class _AppShellState extends ConsumerState<AppShell> {
                               !widget.locked &&
                               _section == AppSection.myDay,
                           viewer: viewer,
+                          writes:
+                              widget.center.clinicalRecord &&
+                              widget.employee.clinicalPermission,
+                          onNewAppointment: _canBook
+                              ? _startBookingToday
+                              : null,
+                          onAttendNow: _canBook ? _startAttending : null,
+                          // La caja, solo a quien la lleva; tocarla lleva a ella.
+                          cash: _frontDesk
+                              ? ({required dayOver}) => CashGlance(
+                                  dayOver: dayOver,
+                                  onOpen: () => setState(() {
+                                    _chose = true;
+                                    _section = AppSection.cash;
+                                  }),
+                                )
+                              : null,
                           onMoveAppointment: _canBook ? _startMoving : null,
                           onHandOver: _handOver,
                           onCompleteData: _completeData,
-                          onCharge: _frontDesk ? _charge : null,
+                          onCharge: _canCharge ? _charge : null,
                           onDepositLeft: _frontDesk ? _depositLeft : null,
                           onSession: _openSession,
+                          // Su horario está con lo de su cuenta, en Ajustes.
+                          onSchedule: () => setState(() {
+                            _chose = true;
+                            _accountVisits++;
+                            _section = AppSection.settings;
+                          }),
                         ),
                         AppSection.agenda => AgendaScreen(
                           active:
@@ -906,7 +979,7 @@ class _AppShellState extends ConsumerState<AppShell> {
                           onMoveAppointment: _canBook ? _startMoving : null,
                           onHandOver: _handOver,
                           onCompleteData: _completeData,
-                          onCharge: _frontDesk ? _charge : null,
+                          onCharge: _canCharge ? _charge : null,
                           onDepositLeft: _frontDesk ? _depositLeft : null,
                           onSession: _openSession,
                         ),
@@ -957,9 +1030,13 @@ class _AppShellState extends ConsumerState<AppShell> {
                           admin: _admin,
                           dataExportsVisits: _dataExportsVisits,
                           setupVisits: _setupVisits,
+                          accountVisits: _accountVisits,
                           account: SessionHomeScreen(
                             employee: widget.employee,
                             center: widget.center,
+                            schedule: OwnSchedule(
+                              employeeId: widget.employee.id,
+                            ),
                           ),
                           onBusinessChanged: () => ref
                               .read(sessionControllerProvider.notifier)
@@ -981,9 +1058,14 @@ class _AppShellState extends ConsumerState<AppShell> {
                               ref.invalidate(productsProvider),
                           clinicalRecord: widget.center.clinicalRecord,
                           clinicalPhotos: widget.center.clinicalPhotos,
-                          onTeamChanged: () => ref
-                              .read(agendaControllerProvider.notifier)
-                              .reload(),
+                          // Con otra persona que atienda, o una menos, cambia por
+                          // dónde empieza quien además lleva el mostrador.
+                          onTeamChanged: () {
+                            ref.invalidate(attendingCountProvider);
+                            ref
+                                .read(agendaControllerProvider.notifier)
+                                .reload();
+                          },
                           // La caja y la ficha de la clienta los tienen leídos.
                           onPaymentMethodsChanged: () => ref
                             ..invalidate(paymentMethodsProvider)

@@ -414,7 +414,7 @@ void main() {
       // Se ha cerrado, y el centro ya se llama así.
       expect(find.widgetWithText(FilledButton, 'Guardar'), findsNothing);
       expect(find.text('Lumière Estética'), findsNWidgets(2));
-      expect(inFact('Teléfono', '—'), findsOneWidget);
+      expect(inFact('Teléfono', 'Sin anotar'), findsOneWidget);
     });
 
     testWidgets('sin nombre o con un correo que no vale no se guarda', (

@@ -20,6 +20,9 @@ enum MyServiceMoment {
   /// El servicio está en marcha.
   inProgress,
 
+  /// Finalizado, y la clienta aún no ha pagado: solo lo ve así quien puede cobrárselo.
+  toCharge,
+
   /// Finalizado, con sus notas o sus fotos de después por dejar hechas.
   toWrite,
 
@@ -30,18 +33,57 @@ enum MyServiceMoment {
   dropped,
 }
 
+/// En qué va con retraso un servicio.
+enum MyDelayKind {
+  /// Ya era su hora y la clienta no ha llegado.
+  late,
+
+  /// Sigue en curso pasada la hora a la que tenía que acabar.
+  overrun,
+}
+
 /// Un servicio del día de una profesional, con la cita a la que pertenece.
 class MyService {
   const MyService({
     required this.appointment,
     required this.service,
     required this.moment,
+    required this.owesWriting,
     required this.notesPending,
+    this.endMinute,
   });
+
+  /// Los minutos de margen antes de decir que algo va con retraso: menos es ruido.
+  static const graceMinutes = 10;
 
   final AgendaAppointment appointment;
   final AppointmentService service;
   final MyServiceMoment moment;
+
+  /// A qué hora tenía que acabar, en minutos desde la medianoche de la sede; `null` si
+  /// no ocupa agenda.
+  final int? endMinute;
+
+  /// Si a esa hora va con retraso, en qué y cuántos minutos: la clienta que no llega, o
+  /// el servicio que se alarga y va a pisar al siguiente. `null` si va en hora, o dentro
+  /// del margen.
+  ({MyDelayKind kind, int minutes})? delayAt(int nowMinute) {
+    final end = endMinute;
+    if (moment == MyServiceMoment.expected &&
+        nowMinute - service.startMinute >= graceMinutes) {
+      return (kind: MyDelayKind.late, minutes: nowMinute - service.startMinute);
+    }
+    if (moment == MyServiceMoment.inProgress &&
+        end != null &&
+        nowMinute - end >= graceMinutes) {
+      return (kind: MyDelayKind.overrun, minutes: nowMinute - end);
+    }
+    return null;
+  }
+
+  /// Finalizado, con sus notas o sus fotos de después por dejar hechas. Puede estar además
+  /// por cobrar: lo uno no quita lo otro.
+  final bool owesWriting;
 
   /// Lo que falta por escribir son las notas; si no, son solo las fotos de después.
   final bool notesPending;
@@ -61,11 +103,22 @@ class MyDay {
     required Map<String, VisitFlow> flows,
     required AgendaViewer viewer,
   }) {
+    // Hasta cuándo ocupa cada servicio su hueco, tal como lo pinta la agenda.
+    final ends = {
+      for (final column in day.columns)
+        for (final entry in column.entries) entry.lineId: entry.span.end,
+    };
     final services = [
       for (final appointment in day.appointments)
         for (final service in appointment.services)
           if (service.professionalId == viewer.employeeId)
-            _service(appointment, service, flows[appointment.id], viewer),
+            _service(
+              appointment,
+              service,
+              flows[appointment.id],
+              viewer,
+              ends[service.lineId],
+            ),
     ]..sort((a, b) => a.service.startMinute.compareTo(b.service.startMinute));
     return MyDay(services);
   }
@@ -84,19 +137,15 @@ class MyDay {
       ? null
       : _first(MyServiceMoment.inReception) ?? _first(MyServiceMoment.expected);
 
-  /// Cuántos de sus servicios de hoy ha hecho ya, le falte o no algo por escribir.
+  /// Cuántos de sus servicios de hoy ha hecho ya, le falte o no algo por escribir o por
+  /// cobrar.
   int get performed => services
-      .where(
-        (service) =>
-            service.moment == MyServiceMoment.done ||
-            service.moment == MyServiceMoment.toWrite,
-      )
+      .where((service) => service.service.status == LineStatus.completed)
       .length;
 
   /// Lo que dejó para después al finalizar.
-  List<MyService> get toWrite => services
-      .where((service) => service.moment == MyServiceMoment.toWrite)
-      .toList();
+  List<MyService> get toWrite =>
+      services.where((service) => service.owesWriting).toList();
 
   MyService? _first(MyServiceMoment moment) =>
       services.where((service) => service.moment == moment).firstOrNull;
@@ -106,6 +155,7 @@ class MyDay {
     AppointmentService service,
     VisitFlow? flow,
     AgendaViewer viewer,
+    int? endMinute,
   ) {
     final notes = flow != null && flow.notesPending(service.lineId);
     // Las notas y las fotos las deja hechas quien puede escribir en la ficha.
@@ -115,6 +165,10 @@ class MyDay {
         (notes || flow.photosDue(service.lineId, PhotoMoment.after));
     final moment = switch (service.status) {
       LineStatus.notPerformed => MyServiceMoment.dropped,
+      // Que se vaya sin pagar corre más prisa que lo que queda por escribir.
+      LineStatus.completed
+          when appointment.toCharge && viewer.mayCharge(appointment) =>
+        MyServiceMoment.toCharge,
       LineStatus.completed =>
         owes ? MyServiceMoment.toWrite : MyServiceMoment.done,
       LineStatus.inProgress => MyServiceMoment.inProgress,
@@ -129,7 +183,9 @@ class MyDay {
       appointment: appointment,
       service: service,
       moment: moment,
+      owesWriting: service.status == LineStatus.completed && owes,
       notesPending: notes,
+      endMinute: endMinute,
     );
   }
 }

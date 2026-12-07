@@ -3,6 +3,7 @@ import 'package:embed_shared/ui/widgets/notice_banner.dart';
 import 'package:embed_shared/ui/widgets/status_tag.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/ui/widgets/load_error_row.dart';
 import '../../../../l10n/app_localizations.dart';
 
 /// Una fila de la lista: cómo se llama, qué se dice de ella y si se ofrece.
@@ -174,7 +175,9 @@ class OfferedListScreen extends StatelessWidget {
                     horizontal: 22,
                     vertical: 10,
                   ),
-                  child: rows != null
+                  // Con un fallo manda el fallo: una lista de antes de guardar no es la
+                  // que hay.
+                  child: rows != null && !failed
                       ? rows.isEmpty
                             ? Padding(
                                 padding: const EdgeInsets.symmetric(
@@ -190,16 +193,9 @@ class OfferedListScreen extends StatelessWidget {
                                 ],
                               )
                       : failed
-                      ? Row(
-                          children: [
-                            Expanded(
-                              child: Text(l10n.offeredLoadError, style: muted),
-                            ),
-                            TextButton(
-                              onPressed: onRetry,
-                              child: Text(l10n.retry),
-                            ),
-                          ],
+                      ? LoadErrorRow(
+                          text: l10n.offeredLoadError,
+                          onRetry: onRetry,
                         )
                       : const Padding(
                           padding: EdgeInsets.all(10),

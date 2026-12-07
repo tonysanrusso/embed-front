@@ -42,8 +42,7 @@ abstract interface class AccessGateway {
   /// El centro de quien tiene la sesión abierta.
   Future<OwnCenter> ownCenter();
 
-  /// Cambia el PIN de quien tiene la sesión abierta.
-  /// Pone o cambia el PIN propio. [currentPin] es `null` si aún no tiene ninguno.
+  /// Pone o cambia el PIN de quien tiene la sesión abierta. [currentPin] es `null` si aún no tiene ninguno.
   Future<void> changeOwnPin({
     required String? currentPin,
     required String newPin,

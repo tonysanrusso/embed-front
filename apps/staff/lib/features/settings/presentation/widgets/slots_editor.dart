@@ -14,7 +14,7 @@ class SlotsEditor extends ConsumerWidget {
   const SlotsEditor({
     required this.slots,
     required this.onChanged,
-    this.enabled = true,
+    required this.enabled,
     super.key,
   });
 

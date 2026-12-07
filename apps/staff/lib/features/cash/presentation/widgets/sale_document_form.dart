@@ -39,7 +39,8 @@ class _BuyerFields {
 }
 
 /// El comprobante del cobro: cuál se da y, si hace falta o se quiere, quién compra. Sale
-/// elegido el que el país propone, sin datos de nadie.
+/// elegido el que el país propone: a nombre de la clienta si tiene ficha (con su documento
+/// si lo tiene), y sin datos de nadie si es de paso.
 class SaleDocumentForm extends ChangeNotifier {
   final _person = _BuyerFields();
   final _taxpayer = _BuyerFields();
@@ -47,10 +48,27 @@ class SaleDocumentForm extends ChangeNotifier {
   /// El comprobante elegido; `null` mientras vale el que el país propone.
   String? _typeCode;
 
-  /// En un comprobante que no pide nada de quien compra, se ponen sus datos igualmente.
-  bool _named = false;
+  /// Se sabe quién es: la venta es de una clienta con ficha.
+  bool _known = false;
 
-  bool get named => _named;
+  /// Se decidió a mano si un comprobante que no pide nada lleva sus datos; `null` mientras
+  /// vale lo de siempre: los lleva si se sabe quién es.
+  bool? _namedChoice;
+
+  /// Se están escribiendo sus datos, en vez de verlos en una línea.
+  bool _editing = false;
+
+  /// Se ofrecen otros documentos además del primero (en Perú, CE o pasaporte además del
+  /// DNI). Casi nunca hace falta: por eso no se enseñan de entrada.
+  bool _otherDocuments = false;
+
+  /// En un comprobante que no pide nada de quien compra, se ponen sus datos igualmente.
+  bool get named => _namedChoice ?? _known;
+
+  /// Sus datos se escriben en campos; si no, se ven en una línea.
+  bool get editing => _editing || !_known;
+
+  bool get otherDocuments => _otherDocuments;
 
   SaleDocumentType? type(DocumentOptions options) =>
       options.types.where((type) => type.code == _typeCode).firstOrNull ??
@@ -61,13 +79,21 @@ class SaleDocumentForm extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Pone o quita sus datos. Al ponerlos a mano se escriben en campos.
   void setNamed(bool named) {
-    _named = named;
+    _namedChoice = named;
+    _editing = named;
+    notifyListeners();
+  }
+
+  void showOtherDocuments() {
+    _otherDocuments = true;
     notifyListeners();
   }
 
   /// Lo que ya se sabe de la clienta llega escrito, sin pisar lo que se haya puesto.
   void prefill(BuyerHints hints) {
+    _known = _known || hints.person != null;
     _person.fill(hints.person);
     _taxpayer.fill(hints.taxpayer);
     notifyListeners();
@@ -96,7 +122,7 @@ class SaleDocumentForm extends ChangeNotifier {
 
   /// Quien compra tal como se ha dejado; `null` si no se ponen sus datos.
   Buyer? _buyer(DocumentOptions options, BuyerNeed need) {
-    if (need == BuyerNeed.none && !_named) {
+    if (need == BuyerNeed.none && !named) {
       return null;
     }
     final fields = _fields(need);
@@ -197,6 +223,23 @@ class SaleDocumentSection extends StatelessWidget {
               ),
             ],
           )
+        // De una clienta con ficha basta una línea: a nombre de quién va.
+        else if (need == BuyerNeed.none && !form.editing)
+          Row(
+            children: [
+              Flexible(
+                child: Text(
+                  l10n.saleBuyerFor(_summary(need)),
+                  style: text.bodyMedium,
+                ),
+              ),
+              const SizedBox(width: 4),
+              TextButton(
+                onPressed: () => form.setNamed(false),
+                child: Text(l10n.saleBuyerRemove),
+              ),
+            ],
+          )
         else ...[
           if (need != BuyerNeed.none)
             Padding(
@@ -225,12 +268,28 @@ class SaleDocumentSection extends StatelessWidget {
     );
   }
 
+  /// Quien compra, en una línea: su nombre y, si se tiene, su documento.
+  String _summary(BuyerNeed need) {
+    final fields = form._fields(need);
+    final number = fields.number.text.trim();
+    final type = form.buyerType(options, need)?.code;
+    return [
+      if (fields.name.text.trim().isNotEmpty) fields.name.text.trim(),
+      if (number.isNotEmpty) [?type, number].join(' '),
+    ].join(' · ');
+  }
+
   List<Widget> _buyer(AppLocalizations l10n, BuyerNeed need) {
     final fields = form._fields(need);
     final offered = options.buyerTypesFor(need);
     final chosen = form.buyerType(options, need);
+    // Los otros documentos de persona solo se ven si se piden, o si ya se usa uno.
+    final choosing =
+        need == BuyerNeed.taxpayer ||
+        form.otherDocuments ||
+        chosen?.code != offered.firstOrNull?.code;
     return [
-      if (offered.length > 1) ...[
+      if (offered.length > 1 && choosing) ...[
         Wrap(
           spacing: 8,
           runSpacing: 8,
@@ -245,7 +304,8 @@ class SaleDocumentSection extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 10),
-      ],
+      ] else
+        const SizedBox(height: 10),
       Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -259,7 +319,9 @@ class SaleDocumentSection extends StatelessWidget {
                   : TextInputType.text,
               onChanged: (_) => form.touch(),
               decoration: InputDecoration(
-                labelText: l10n.saleBuyerNumber(chosen?.code ?? ''),
+                labelText: need == BuyerNeed.none
+                    ? l10n.saleBuyerNumberOptional(chosen?.code ?? '')
+                    : l10n.saleBuyerNumber(chosen?.code ?? ''),
                 counterText: '',
               ),
             ),
@@ -281,6 +343,14 @@ class SaleDocumentSection extends StatelessWidget {
           ),
         ],
       ),
+      if (offered.length > 1 && !choosing)
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: TextButton(
+            onPressed: form.showOtherDocuments,
+            child: Text(l10n.saleBuyerOtherDocument),
+          ),
+        ),
       if (need == BuyerNeed.taxpayer) ...[
         const SizedBox(height: 10),
         TextField(

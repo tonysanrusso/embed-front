@@ -55,7 +55,7 @@ class NowStrip extends StatelessWidget {
                 _NowChip(
                   label:
                       '${appointment.clientName ?? walkIn} · '
-                      '${moneyText(appointment.total, appointment.currency)}',
+                      '${moneyText(appointment.due, appointment.currency)}',
                   onTap: () => onOpen(appointment.id),
                 ),
             ],

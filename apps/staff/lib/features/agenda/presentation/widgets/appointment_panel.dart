@@ -86,7 +86,7 @@ class AppointmentPanel extends ConsumerStatefulWidget {
   final VoidCallback onCompleteData;
 
   /// Abre el cobro de la cita, o el de su adelanto si aún lo espera; `null` si quien mira
-  /// no lleva la caja.
+  /// no puede cobrar.
   final VoidCallback? onCharge;
 
   /// Abre, a pantalla completa, lo que se hace con la sesión de un servicio: sus fotos de
@@ -373,7 +373,7 @@ class _AppointmentPanelState extends ConsumerState<AppointmentPanel> {
             child: GestureDetector(
               onTap: widget.onClose,
               child: const ColoredBox(
-                color: Color(0x66222120),
+                color: AppColors.veil,
                 child: SizedBox.expand(),
               ),
             ),
@@ -447,6 +447,8 @@ class _AppointmentPanelState extends ConsumerState<AppointmentPanel> {
                           VisitStepsList(
                             steps: beforeCabin,
                             serviceNames: serviceNames,
+                            visitOver:
+                                appointment.visit == VisitStatus.completed,
                           ),
                           const SizedBox(height: 18),
                         ] else if (flowFailed) ...[
@@ -689,6 +691,14 @@ class _AppointmentPanelState extends ConsumerState<AppointmentPanel> {
     VisitFlow? flow,
   ) {
     final manages = widget.viewer.frontDesk;
+    // La llegada también la marca quien atiende en la cita; cobrarla, quien puede.
+    final receives = widget.viewer.mayReceive(appointment);
+    // Los datos de su ficha los completa quien la recibe: sin nadie en recepción, quien
+    // la atiende no podría seguir si su servicio los exige.
+    final completes = receives;
+    final charge = widget.viewer.mayCharge(appointment)
+        ? widget.onCharge
+        : null;
     final onMove = appointment.canMove ? widget.onMove : null;
     // Sin sus datos completos no puede firmar: antes de darle la tablet, se completan.
     final dataFirst =
@@ -704,7 +714,7 @@ class _AppointmentPanelState extends ConsumerState<AppointmentPanel> {
       padding: const EdgeInsets.symmetric(horizontal: 8),
     );
     final big = FilledButton.styleFrom(minimumSize: const Size(0, 64));
-    final onCharge = appointment.canCharge ? widget.onCharge : null;
+    final onCharge = appointment.canCharge ? charge : null;
     // Con la visita acabada, cobrar es lo que queda; antes, es una opción más.
     final chargesFirst = appointment.visit == VisitStatus.completed;
     final secondary = [
@@ -767,15 +777,15 @@ class _AppointmentPanelState extends ConsumerState<AppointmentPanel> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         // Mientras espera su adelanto, lo primero es cobrarlo.
-        if (appointment.awaitsDeposit && widget.onCharge != null) ...[
+        if (appointment.awaitsDeposit && charge != null) ...[
           FilledButton(
-            onPressed: _busy ? null : widget.onCharge,
+            onPressed: _busy ? null : charge,
             style: big,
             child: Text(l10n.detailChargeDeposit),
           ),
           const SizedBox(height: 12),
         ],
-        if (manages && appointment.canArrive && !widget.upcoming) ...[
+        if (receives && appointment.canArrive && !widget.upcoming) ...[
           FilledButton(
             onPressed: _busy ? null : () => _runVisit(VisitAction.arrive),
             style: big,
@@ -784,15 +794,16 @@ class _AppointmentPanelState extends ConsumerState<AppointmentPanel> {
           const SizedBox(height: 12),
         ],
         // Le faltan datos que sus servicios exigen: es lo primero, antes de que firme nada.
-        // Los completa quien lleva la recepción.
+        // Los completa quien lleva la recepción o quien la está atendiendo; otra
+        // profesional, que solo mira la cita, no.
         if (dataFirst) ...[
           Text(
-            manages ? l10n.completeDataFirst : l10n.completeDataByReception,
+            completes ? l10n.completeDataFirst : l10n.completeDataByReception,
             style: Theme.of(context).textTheme.bodyMedium
                 ?.copyWith(color: AppColors.inkSoft),
           ),
           const SizedBox(height: 10),
-          if (manages) ...[
+          if (completes) ...[
             FilledButton(
               onPressed: _busy ? null : widget.onCompleteData,
               style: big,
@@ -817,7 +828,7 @@ class _AppointmentPanelState extends ConsumerState<AppointmentPanel> {
           const SizedBox(height: 12),
         ],
         if (advance != null && advanceLabel != null) ...[
-          if (handsOver || (dataFirst && manages))
+          if (handsOver || (dataFirst && completes))
             OutlinedButton(
               onPressed: _busy ? null : advance,
               style: OutlinedButton.styleFrom(minimumSize: const Size(0, 56)),
@@ -896,7 +907,7 @@ class _AppointmentPanelState extends ConsumerState<AppointmentPanel> {
             child: Text(l10n.walkInCancelAction),
           ),
         ],
-        if (manages && appointment.canUndoArrival) ...[
+        if (receives && appointment.canUndoArrival) ...[
           const SizedBox(height: 4),
           TextButton(
             onPressed: _busy ? null : () => _runVisit(VisitAction.undoArrival),

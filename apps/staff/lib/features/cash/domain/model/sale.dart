@@ -128,6 +128,17 @@ class Sale {
   /// Aún se está preparando: se le puede cambiar el contenido y cobrar.
   bool get open => !paid && !voided;
 
+  /// Quien hizo todos los servicios de la venta, si fue una sola persona: es quien, salvo
+  /// que se diga otra cosa, vendió lo que la clienta se lleva. `null` si no hay servicios
+  /// o los hicieron varias.
+  String? get soleProfessionalId {
+    final who = {
+      for (final line in lines)
+        if (line.appointmentLineId != null) line.professionalId,
+    };
+    return who.length == 1 ? who.single : null;
+  }
+
   /// El comprobante que se pidió al cobrarla; vacío mientras no se cobra.
   final List<ChargedDocument> documents;
 
@@ -135,13 +146,13 @@ class Sale {
   final double changeGiven;
   final String? notes;
 
-  /// Lo más que puede usar de su saldo a favor en esta venta: todo el que tiene, sin
-  /// pasar de lo que quedaría por cobrar sin él.
   /// Ese importe del saldo a favor se puede usar en esta venta: es algo, y no pasa de lo
   /// que cabe.
   bool creditFits(double amount) =>
       amount > 0 && toCents(amount) <= toCents(usableCredit);
 
+  /// Lo más que puede usar de su saldo a favor en esta venta: todo el que tiene, sin
+  /// pasar de lo que quedaría por cobrar sin él.
   double get usableCredit => fromCents(
     min(toCents(availableCredit), toCents(balanceDue) + toCents(creditApplied)),
   );

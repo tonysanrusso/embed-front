@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../domain/model/center_type.dart';
+import '../domain/port/center_types_gateway.dart';
 import 'offered_controller.dart';
 import 'offering_ports.dart';
 
@@ -13,12 +14,7 @@ final centerTypesControllerProvider =
 class CenterTypesController
     extends OfferedController<CenterType, CenterTypeData> {
   @override
-  Future<List<CenterType>> load() =>
-      ref.read(centerTypesGatewayProvider).list();
-
-  @override
-  Future<void> store(String code, CenterTypeData data, {int? order}) =>
-      ref.read(centerTypesGatewayProvider).save(code, data, order: order);
+  CenterTypesGateway gateway() => ref.read(centerTypesGatewayProvider);
 
   @override
   CenterTypeData dataOf(CenterType item) => item.data;

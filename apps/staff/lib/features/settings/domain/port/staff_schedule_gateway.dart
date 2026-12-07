@@ -18,6 +18,10 @@ abstract interface class StaffScheduleGateway {
 
   Future<StaffSchedule> schedule(String employeeId);
 
+  /// El cuadrante de una semana, contada desde la de hoy: 0, esta; 1, la que viene; -1,
+  /// la pasada.
+  Future<Roster> roster(int weeksAhead);
+
   /// Le pone un horario desde un día. El que tenía se conserva hasta la víspera.
   Future<void> assign(String employeeId, StaffPattern pattern);
 

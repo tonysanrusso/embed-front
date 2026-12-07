@@ -2,6 +2,7 @@ import 'package:embed_shared/ui/app_colors.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/ui/widgets/load_error_row.dart';
 import '../../../../core/ui/widgets/panel_card.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../application/centers_ports.dart';
@@ -20,7 +21,7 @@ class CenterDataCard extends StatelessWidget {
 
     FactRow row(String label, String? value) => FactRow(
       label: label,
-      value: value ?? '—',
+      value: value ?? l10n.centerNotNoted,
       valueColor: value == null ? AppColors.inkMuted : null,
     );
 
@@ -70,6 +71,12 @@ class CenterBusinessCard extends ConsumerWidget {
         row(l10n.centerLegalName, center.legalName),
         row(l10n.centerTaxId, center.taxId),
         row(l10n.centerTypes, types),
+        // Sin sus nombres salen los códigos: se dice, y se puede volver a pedir.
+        if (loaded == null && names.hasError && center.centerTypes.isNotEmpty)
+          LoadErrorRow(
+            text: l10n.centerTypesError,
+            onRetry: () => ref.invalidate(centerTypeNamesProvider),
+          ),
         row(l10n.centerBilling, switch (center.billingMode) {
           BillingMode.external => l10n.centerBillingExternal,
           BillingMode.managed => l10n.centerBillingManaged,

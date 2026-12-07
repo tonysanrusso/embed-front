@@ -21,13 +21,16 @@ dependencies:
   flutter_riverpod: ^3.5.0
   flutter_secure_storage: ^11.2.0
   intl: any
-  oidc: ^5.0.2
   timezone: ^0.11.2
   package_info_plus: ^10.2.2
   camera: ^0.12.2
   # La hora de verdad, que las pruebas pueden mover: el bloqueo cuenta el tiempo dormida.
   clock: ^1.1.2
   pdfx: ^2.11.0
+  # La carpeta temporal de la app, para borrar de ella los PDF que deja el visor.
+  path_provider: ^2.1.6
+  # El navegador, para imprimir el ticket desde la versión web.
+  web: ^1.1.0
 dev_dependencies:
   flutter_test:
     sdk: flutter

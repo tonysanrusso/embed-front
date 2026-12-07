@@ -140,19 +140,16 @@ class FakeClientsGateway implements ClientsGateway {
                   origin: CreditOrigin.cashRefund,
                   amount: -refund.amount,
                   at: DateTime(2026, 11, 19, 12),
-                  note: null,
                 ),
               CreditMovement(
                 origin: CreditOrigin.saleUse,
                 amount: -10,
                 at: DateTime(2026, 11, 12, 10),
-                note: null,
               ),
               CreditMovement(
                 origin: CreditOrigin.deposit,
                 amount: 50,
                 at: DateTime(2026, 11, 5, 9),
-                note: null,
               ),
             ],
           )
@@ -166,7 +163,7 @@ class FakeClientsGateway implements ClientsGateway {
   ];
 
   @override
-  Future<ClientCredit> refundCredit(
+  Future<void> refundCredit(
     String clientId, {
     required double amount,
     required String methodId,
@@ -174,7 +171,6 @@ class FakeClientsGateway implements ClientsGateway {
     _failIfAsked();
     creditRefunds.add((clientId: clientId, amount: amount, methodId: methodId));
     camilaCredit -= amount;
-    return credit(clientId);
   }
 
   @override
@@ -483,7 +479,7 @@ class FakeClientsGateway implements ClientsGateway {
   Future<List<VisitSale>> visitSales(String appointmentId) async {
     salesAsked.add(appointmentId);
     return switch (appointmentId) {
-      // Con su adelanto, y la boleta ya anotada.
+      // Con su adelanto; los dos pidieron boleta.
       'cita-19' => const [
         VisitSale(
           number: 58,
@@ -493,7 +489,6 @@ class FakeClientsGateway implements ClientsGateway {
           paymentMethods: ['Yape', 'Efectivo'],
           soldByName: 'Rita Paz',
           documentName: 'Boleta de venta',
-          documentNumber: 'B001-00000031',
         ),
         VisitSale(
           number: 51,

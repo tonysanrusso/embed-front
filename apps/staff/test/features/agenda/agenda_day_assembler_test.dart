@@ -28,12 +28,14 @@ void main() {
     bool? unbooked,
     String? variant,
     String? room,
+    String? roomId,
     String? actualEnd,
   }) => {
     'id': id,
     'serviceId': facial,
     'variantName': ?variant,
     'roomName': ?room,
+    'roomId': ?roomId,
     'professionalId': professional,
     'equipmentIds': <String>[],
     'plannedStart': start,
@@ -367,6 +369,127 @@ void main() {
       expect(schedule.opening.span, const MinuteSpan(9 * 60, 20 * 60));
       expect(schedule.opening.ownHours, isTrue);
       expect(schedule.opening.occasion, 'Campaña de Navidad');
+    },
+  );
+
+  test(
+    'por espacio: qué lo ocupa, con quién lo hace, y cuándo está bloqueado',
+    () {
+      const cabin = '01a1eb20-5555-7000-8000-000000000001';
+      const chair = '01a1eb20-5555-7000-8000-000000000002';
+      const retired = '01a1eb20-5555-7000-8000-000000000003';
+      dto.RoomResponse room(
+        String id,
+        String name,
+        int order, {
+        bool active = true,
+      }) => dto.RoomResponse.fromJson({
+        'id': id,
+        'branchId': '01a1eb1f-f90d-71f7-ba3f-7963d50c515b',
+        'name': name,
+        'color': id == cabin ? '#2E86AB' : null,
+        'sortOrder': order,
+        'active': active,
+      });
+      dto.ResourceBlockResponse block(
+        String type,
+        String resource,
+        String from,
+        String to,
+      ) => dto.ResourceBlockResponse.fromJson({
+        'id': 'b-$resource-$from',
+        'resourceType': type,
+        'resourceId': resource,
+        'startsAt': from,
+        'endsAt': to,
+        'reason': type == 'ROOM' ? 'Avería' : null,
+      });
+
+      final day = assembler.assemble(
+        professionals: [
+          dto.ProfessionalResponse.fromJson({
+            'id': carla,
+            'fullName': 'Carla Rojas',
+          }),
+        ],
+        workDays: [workDay(carla, 'WORKING', '09:00', '18:00')],
+        services: const [],
+        appointments: [
+          dto.AppointmentResponse.fromJson(
+            appointment(
+              visit: 'CONFIRMED',
+              client: 'Ana Torres Vega',
+              lines: [
+                line(
+                  id: 'l1',
+                  professional: carla,
+                  start: '2026-11-18T15:00:00Z',
+                  end: '2026-11-18T16:00:00Z',
+                  roomId: cabin,
+                ),
+                // Sin espacio: no ocupa ninguno.
+                line(
+                  id: 'l2',
+                  professional: carla,
+                  start: '2026-11-18T16:00:00Z',
+                  end: '2026-11-18T16:30:00Z',
+                ),
+              ],
+            ),
+          ),
+        ],
+        blocks: const [],
+        branchDay: dto.BranchDayResponse.fromJson({
+          'date': '2026-11-18',
+          'status': 'OPEN',
+          'ownHours': false,
+          'slots': [
+            {'opensAt': '09:00', 'closesAt': '20:00'},
+          ],
+        }),
+        awaitingConsent: const {},
+        // Llegan desordenados: mandan en su orden.
+        rooms: [
+          room(chair, 'Sillón', 2),
+          room(retired, 'Cabina vieja', 3, active: false),
+          room(cabin, 'Cabina 1', 1),
+        ],
+        roomBlocks: [
+          // Empezó ayer y acaba hoy a las 11:00 de Lima: hoy se ve desde la medianoche.
+          block('ROOM', chair, '2026-11-17T20:00:00Z', '2026-11-18T16:00:00Z'),
+          // El de un equipo no ocupa ningún espacio; el de mañana no es de hoy.
+          block(
+            'EQUIPMENT',
+            chair,
+            '2026-11-18T15:00:00Z',
+            '2026-11-18T16:00:00Z',
+          ),
+          block('ROOM', cabin, '2026-11-19T15:00:00Z', '2026-11-19T16:00:00Z'),
+        ],
+      );
+
+      // El retirado no sale: ese día no tiene nada.
+      expect([for (final room in day.rooms) room.name], ['Cabina 1', 'Sillón']);
+      final first = day.rooms.first;
+      expect(first.color, 0xFF2E86AB);
+      expect(first.blocks, isEmpty);
+      expect(first.entries.single.lineId, 'l1');
+      expect(first.entries.single.span, const MinuteSpan(10 * 60, 11 * 60));
+      expect(first.entries.single.clientName, 'Ana Torres Vega');
+      expect(first.entries.single.professionalName, 'Carla Rojas');
+      final second = day.rooms.last;
+      expect(second.entries, isEmpty);
+      expect(second.blocks.single.span, const MinuteSpan(0, 11 * 60));
+      expect(second.blocks.single.reason, 'Avería');
+      // En la columna de la profesional siguen los dos, y sin decir quién.
+      expect(day.columns.single.entries, hasLength(2));
+      expect(day.columns.single.entries.first.professionalName, isNull);
+      // El bloqueo del espacio también cabe en lo que se pinta.
+      expect(day.visibleSpan.start, 0);
+
+      // Lo que se pide por instantes: de medianoche a medianoche en la sede.
+      expect(assembler.from, DateTime.utc(2026, 11, 18, 5));
+      expect(assembler.to, DateTime.utc(2026, 11, 19, 5));
     },
   );
 

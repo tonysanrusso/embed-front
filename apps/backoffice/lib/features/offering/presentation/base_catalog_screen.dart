@@ -1,6 +1,9 @@
 import 'package:embed_shared/ui/app_colors.dart';
 import 'package:embed_shared/ui/widgets/option_button.dart';
 import 'package:embed_shared/ui/widgets/status_tag.dart';
+
+import '../../../core/ui/widgets/load_error_row.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -212,25 +215,16 @@ class _BaseCatalogScreenState extends ConsumerState<BaseCatalogScreen> {
                             ],
                           )
                   : failed
-                  ? Row(
-                      children: [
-                        Expanded(
-                          child: Text(l10n.baseCatalogLoadError, style: muted),
-                        ),
-                        TextButton(
-                          onPressed: () {
-                            ref
-                              ..invalidate(offerCountriesProvider)
-                              ..invalidate(centerTypesControllerProvider);
-                            if (country != null) {
-                              ref.invalidate(
-                                baseCatalogsProvider(country.code),
-                              );
-                            }
-                          },
-                          child: Text(l10n.retry),
-                        ),
-                      ],
+                  ? LoadErrorRow(
+                      text: l10n.baseCatalogLoadError,
+                      onRetry: () {
+                        ref
+                          ..invalidate(offerCountriesProvider)
+                          ..invalidate(centerTypesControllerProvider);
+                        if (country != null) {
+                          ref.invalidate(baseCatalogsProvider(country.code));
+                        }
+                      },
                     )
                   : const Padding(
                       padding: EdgeInsets.all(10),

@@ -38,7 +38,9 @@ class CenterUntil extends StatelessWidget {
   String _phrase(AppLocalizations l10n) {
     final date = center.until;
     if (date == null) {
-      return center.status == CenterStatus.active ? l10n.untilNoPayment : '—';
+      return center.status == CenterStatus.active
+          ? l10n.untilNoPayment
+          : l10n.centerNoDate;
     }
     final day = dates.format(date);
     return center.status == CenterStatus.trial

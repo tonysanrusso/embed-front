@@ -12,6 +12,7 @@ String centersFailureText(
   CentersFailureReason.emailTaken => l10n.centerEmailTaken,
   CentersFailureReason.countryUnknown => l10n.centerCountryUnknown,
   CentersFailureReason.invalid => l10n.centerInvalid,
+  CentersFailureReason.forbidden => l10n.centerForbidden,
   CentersFailureReason.administratorGone => l10n.centerAccessGone,
   CentersFailureReason.invitationAccepted => l10n.centerAccessAlreadyIn,
   CentersFailureReason.unexpected => fallback,

@@ -5,7 +5,7 @@
 // ignore_for_file: unused_element
 import 'package:json_annotation/json_annotation.dart';
 
-/// PENDING_NUMBER: en modo externo, el centro aun no ha anotado su numero. ACCEPTED: tiene serie y numero. QUEUED y REJECTED son de la facturacion gestionada, aun no disponible. 
+/// PENDING_NUMBER: en modo externo, el unico disponible - el centro lo emite fuera de la app y aqui no llega a tener serie ni numero. QUEUED, ACCEPTED y REJECTED son de la facturacion que emita la propia app, aun no disponible. 
 enum FiscalDocumentStatus {
   @JsonValue(r'PENDING_NUMBER')
   PENDING_NUMBER(r'PENDING_NUMBER'),

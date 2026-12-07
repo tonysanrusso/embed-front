@@ -4,18 +4,19 @@ import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/printing/ticket_printing.dart';
 import '../domain/model/cash_history.dart';
 import '../domain/model/cash_session.dart';
 import '../domain/model/deposit.dart';
 import '../domain/model/payment_method.dart';
 import '../domain/model/pending_charge.dart';
-import '../domain/model/pending_document.dart';
 import '../domain/model/product.dart';
 import '../domain/model/sale.dart';
 import '../domain/model/sale_extras.dart';
 import '../domain/model/sale_document.dart';
 import '../domain/model/sale_origin.dart';
 import '../domain/model/sold_sale.dart';
+import '../domain/model/ticket_printer.dart';
 import '../domain/port/cash_gateway.dart';
 
 // Puerto de la caja. Quién lo implementa se decide en la raíz de composición
@@ -62,10 +63,14 @@ final saleProvider = FutureProvider.autoDispose.family<Sale, SaleOrigin>((
       : gateway.saleOf(origin.id);
 });
 
-/// Los productos que el centro vende.
 /// Los servicios que se pueden añadir a un cobro porque se hicieron sin estar reservados.
 final extraServicesProvider = FutureProvider.autoDispose<List<ExtraService>>(
   (ref) => ref.watch(cashGatewayProvider).extraServices(),
+);
+
+/// Quiénes pueden haber vendido un producto.
+final sellersProvider = FutureProvider.autoDispose<List<Named>>(
+  (ref) => ref.watch(cashGatewayProvider).sellers(),
 );
 
 /// Las variantes de un servicio y quién lo hace, para añadirlo a un cobro.
@@ -81,6 +86,7 @@ final saleClientsProvider = FutureProvider.autoDispose
       (ref, text) => ref.watch(cashGatewayProvider).searchClients(text),
     );
 
+/// Los productos que el centro vende.
 final productsProvider = FutureProvider.autoDispose<List<Product>>(
   (ref) => ref.watch(cashGatewayProvider).products(),
 );
@@ -102,21 +108,22 @@ final buyerHintsProvider = FutureProvider.autoDispose
           : gateway.buyerHints(clientId);
     });
 
-/// El ticket de una venta cobrada, en PDF.
+/// El ticket de una venta cobrada, en PDF, para verlo.
 final saleTicketProvider = FutureProvider.autoDispose.family<Uint8List, String>(
   (ref, saleId) => ref.watch(cashGatewayProvider).ticket(saleId),
 );
 
-/// Los comprobantes que esperan su número.
-final pendingDocumentsProvider =
-    FutureProvider.autoDispose<List<PendingDocument>>(
-      (ref) => ref.watch(cashGatewayProvider).pendingDocuments(),
-    );
-
-/// La venta de un comprobante, para ver lo que se cobró.
-final documentSaleProvider = FutureProvider.autoDispose.family<Sale, String>(
-  (ref, saleId) => ref.watch(cashGatewayProvider).sale(saleId),
-);
+/// La impresora de tickets del centro, si este dispositivo puede imprimir en ella; `null`
+/// si el centro no tiene, o si desde aquí no se llega a la que tiene.
+final ticketPrinterProvider = FutureProvider.autoDispose<TicketPrinter?>((
+  ref,
+) async {
+  final printer = await ref.watch(cashGatewayProvider).ticketPrinter();
+  return printer != null &&
+          ref.watch(ticketPrintingProvider).reaches(printer.host)
+      ? printer
+      : null;
+});
 
 /// Las ventas cobradas en una caja.
 final sessionSalesProvider = FutureProvider.autoDispose

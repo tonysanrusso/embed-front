@@ -157,7 +157,9 @@ class _BaseCatalogEditorViewState extends ConsumerState<BaseCatalogEditorView> {
       await ref
           .read(baseCatalogEditorProvider)
           .save(widget.country.code, _draft, typeName: widget.type.data.name);
-      widget.onClose();
+      if (mounted) {
+        widget.onClose();
+      }
     } on OfferingFailure catch (failure) {
       if (mounted) {
         setState(() {

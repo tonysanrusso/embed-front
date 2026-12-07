@@ -75,3 +75,49 @@ class StaffSchedule {
   /// El último que se le ha puesto: de él se parte para cambiarlo.
   StaffPattern? get latest => upcoming ?? current;
 }
+
+/// Qué hace alguien un día del cuadrante: trabaja, no le toca, o una ausencia le libra.
+enum RosterDayKind { working, off, vacation, leave, dayOff }
+
+/// Un día de alguien en el cuadrante.
+class RosterDay {
+  const RosterDay({required this.kind, this.slots = const []});
+
+  /// No trabaja y no hay más que decir: es lo que vale para quien no sale en lo leído.
+  static const off = RosterDay(kind: RosterDayKind.off);
+
+  final RosterDayKind kind;
+
+  /// Los tramos en los que trabaja, en orden; vacía si no trabaja.
+  final List<OpeningSlot> slots;
+}
+
+/// El cuadrante de una semana: qué horario hace cada persona cada día, ya con su patrón
+/// y sus ausencias aplicados.
+class Roster {
+  const Roster({required this.monday, required this.today, required this.days});
+
+  /// Los días de una semana.
+  static const length = 7;
+
+  /// El lunes de esa semana y el día de hoy, en la sede.
+  final DateTime monday;
+  final DateTime today;
+
+  /// Los siete días de cada persona, de lunes a domingo, por su identificador.
+  final Map<String, List<RosterDay>> days;
+
+  DateTime get sunday => day(length - 1);
+
+  /// El día que ocupa ese puesto en la semana: 0, el lunes.
+  DateTime day(int index) =>
+      DateTime(monday.year, monday.month, monday.day + index);
+
+  /// La semana de esa persona. Quien no tiene horario no trabaja ningún día.
+  List<RosterDay> of(String employeeId) =>
+      days[employeeId] ?? List.filled(length, RosterDay.off);
+
+  /// Trabaja algún día de esa semana.
+  bool works(String employeeId) =>
+      of(employeeId).any((day) => day.kind == RosterDayKind.working);
+}

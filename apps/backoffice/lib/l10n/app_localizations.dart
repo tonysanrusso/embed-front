@@ -490,6 +490,12 @@ abstract class AppLocalizations {
   /// **'Ese país ya no está en uso en la plataforma.'**
   String get centerCountryUnknown;
 
+  /// No description provided for @centerForbidden.
+  ///
+  /// In es, this message translates to:
+  /// **'Eso solo lo puede hacer un superadmin.'**
+  String get centerForbidden;
+
   /// No description provided for @centerInvalid.
   ///
   /// In es, this message translates to:
@@ -723,6 +729,18 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Comprobantes'**
   String get centerBilling;
+
+  /// No description provided for @centerNotNoted.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin anotar'**
+  String get centerNotNoted;
+
+  /// No description provided for @centerTypesError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se han podido cargar los nombres de sus tipos.'**
+  String get centerTypesError;
 
   /// No description provided for @centerNotSet.
   ///
@@ -1407,6 +1425,210 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'LA APP'**
   String get navApp;
+
+  /// No description provided for @sectionPanelTeam.
+  ///
+  /// In es, this message translates to:
+  /// **'Equipo del panel'**
+  String get sectionPanelTeam;
+
+  /// No description provided for @navPanel.
+  ///
+  /// In es, this message translates to:
+  /// **'EL PANEL'**
+  String get navPanel;
+
+  /// No description provided for @panelTeamAbout.
+  ///
+  /// In es, this message translates to:
+  /// **'Quién entra a este panel. Superadmin lo puede todo; soporte da de alta centros y edita sus datos y lo que se les ofrece, pero no cambia su estado, sus módulos ni su acceso, ni la versión de la app, ni este equipo.'**
+  String get panelTeamAbout;
+
+  /// No description provided for @panelTeamCard.
+  ///
+  /// In es, this message translates to:
+  /// **'PERSONAS'**
+  String get panelTeamCard;
+
+  /// No description provided for @panelTeamAdd.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir persona'**
+  String get panelTeamAdd;
+
+  /// No description provided for @panelTeamYou.
+  ///
+  /// In es, this message translates to:
+  /// **'Eres tú'**
+  String get panelTeamYou;
+
+  /// No description provided for @panelTeamNoAccess.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin acceso'**
+  String get panelTeamNoAccess;
+
+  /// No description provided for @panelTeamNever.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no ha entrado'**
+  String get panelTeamNever;
+
+  /// No description provided for @panelTeamLast.
+  ///
+  /// In es, this message translates to:
+  /// **'Última vez: {when}'**
+  String panelTeamLast(String when);
+
+  /// No description provided for @panelTeamReissue.
+  ///
+  /// In es, this message translates to:
+  /// **'Reenviar invitación'**
+  String get panelTeamReissue;
+
+  /// No description provided for @panelTeamRemove.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar acceso'**
+  String get panelTeamRemove;
+
+  /// No description provided for @panelTeamRemoveConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} dejará de entrar al panel. Se le puede devolver el acceso cuando haga falta.'**
+  String panelTeamRemoveConfirm(String name);
+
+  /// No description provided for @panelTeamRemoveYes.
+  ///
+  /// In es, this message translates to:
+  /// **'Sí, quitar acceso'**
+  String get panelTeamRemoveYes;
+
+  /// No description provided for @panelTeamRemoved.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} ya no entra al panel.'**
+  String panelTeamRemoved(String name);
+
+  /// No description provided for @panelTeamRestore.
+  ///
+  /// In es, this message translates to:
+  /// **'Devolver acceso'**
+  String get panelTeamRestore;
+
+  /// No description provided for @panelTeamRestored.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} vuelve a entrar al panel.'**
+  String panelTeamRestored(String name);
+
+  /// No description provided for @panelTeamInvited.
+  ///
+  /// In es, this message translates to:
+  /// **'Invitación enviada a {email}.'**
+  String panelTeamInvited(String email);
+
+  /// No description provided for @panelTeamInvitedNotSent.
+  ///
+  /// In es, this message translates to:
+  /// **'{email} ya tiene acceso, pero el correo de invitación no ha salido. Reenvíasela desde aquí.'**
+  String panelTeamInvitedNotSent(String email);
+
+  /// No description provided for @panelTeamLoadError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se ha podido cargar el equipo.'**
+  String get panelTeamLoadError;
+
+  /// No description provided for @panelTeamSaveError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se ha podido guardar. Vuelve a intentarlo.'**
+  String get panelTeamSaveError;
+
+  /// No description provided for @panelTeamEmailTaken.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya hay alguien del equipo con ese correo.'**
+  String get panelTeamEmailTaken;
+
+  /// No description provided for @panelTeamNotPending.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya ha entrado alguna vez: si ha olvidado la contraseña, la recupera desde la pantalla de acceso.'**
+  String get panelTeamNotPending;
+
+  /// No description provided for @panelTeamSelf.
+  ///
+  /// In es, this message translates to:
+  /// **'Nadie se quita el acceso a sí mismo: tiene que hacerlo otro superadmin.'**
+  String get panelTeamSelf;
+
+  /// No description provided for @panelTeamGone.
+  ///
+  /// In es, this message translates to:
+  /// **'Esa persona ya no está en el equipo.'**
+  String get panelTeamGone;
+
+  /// No description provided for @panelTeamForbidden.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo un superadmin lleva el equipo del panel.'**
+  String get panelTeamForbidden;
+
+  /// No description provided for @panelTeamInvalid.
+  ///
+  /// In es, this message translates to:
+  /// **'Revisa el nombre y el correo.'**
+  String get panelTeamInvalid;
+
+  /// No description provided for @panelTeamNew.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva persona'**
+  String get panelTeamNew;
+
+  /// No description provided for @panelTeamNewAbout.
+  ///
+  /// In es, this message translates to:
+  /// **'Recibirá un correo para fijar su contraseña y entrar al panel.'**
+  String get panelTeamNewAbout;
+
+  /// No description provided for @panelTeamName.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre y apellidos'**
+  String get panelTeamName;
+
+  /// No description provided for @panelTeamEmail.
+  ///
+  /// In es, this message translates to:
+  /// **'Correo con el que entra'**
+  String get panelTeamEmail;
+
+  /// No description provided for @panelTeamRole.
+  ///
+  /// In es, this message translates to:
+  /// **'QUÉ PUEDE HACER'**
+  String get panelTeamRole;
+
+  /// No description provided for @panelTeamRoleSupportHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Da de alta centros y edita sus datos y lo que se les ofrece. No cambia su estado, sus módulos ni su acceso, ni la versión de la app, ni este equipo.'**
+  String get panelTeamRoleSupportHint;
+
+  /// No description provided for @panelTeamRoleSuperadminHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo puede todo, también dar y quitar el acceso a este panel.'**
+  String get panelTeamRoleSuperadminHint;
+
+  /// No description provided for @panelTeamInvite.
+  ///
+  /// In es, this message translates to:
+  /// **'Dar acceso'**
+  String get panelTeamInvite;
 
   /// No description provided for @appVersionAbout.
   ///

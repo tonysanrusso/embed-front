@@ -11,7 +11,8 @@ import '../../application/clients_ports.dart';
 import '../../domain/model/clinical_record.dart';
 
 /// Algo de la ficha a pantalla completa, sobre fondo oscuro: una foto o un documento. Se
-/// pide al servidor al abrirlo y no se guarda en la tablet.
+/// pide al servidor al abrirlo y no se queda en la tablet: lo que el visor de PDF deja en
+/// la carpeta temporal se borra al cerrarlo.
 class _FullView extends StatelessWidget {
   const _FullView({
     required this.content,

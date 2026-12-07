@@ -15,6 +15,7 @@ export 'package:embed_backoffice_api/src/api/backoffice_center_administrators_ap
 export 'package:embed_backoffice_api/src/api/backoffice_center_usage_api.dart';
 export 'package:embed_backoffice_api/src/api/backoffice_centers_api.dart';
 export 'package:embed_backoffice_api/src/api/backoffice_content_api.dart';
+export 'package:embed_backoffice_api/src/api/backoffice_users_api.dart';
 
 export 'package:embed_backoffice_api/src/model/administrator_invitation_request.dart';
 export 'package:embed_backoffice_api/src/model/administrator_login_email_request.dart';
@@ -51,8 +52,11 @@ export 'package:embed_backoffice_api/src/model/client_term_response.dart';
 export 'package:embed_backoffice_api/src/model/country_response.dart';
 export 'package:embed_backoffice_api/src/model/field_error.dart';
 export 'package:embed_backoffice_api/src/model/page_metadata.dart';
+export 'package:embed_backoffice_api/src/model/platform_user_invite_request.dart';
+export 'package:embed_backoffice_api/src/model/platform_user_invited_response.dart';
 export 'package:embed_backoffice_api/src/model/platform_user_response.dart';
 export 'package:embed_backoffice_api/src/model/platform_user_role.dart';
+export 'package:embed_backoffice_api/src/model/platform_user_status_request.dart';
 export 'package:embed_backoffice_api/src/model/problem_detail.dart';
 export 'package:embed_backoffice_api/src/model/token_response.dart';
 

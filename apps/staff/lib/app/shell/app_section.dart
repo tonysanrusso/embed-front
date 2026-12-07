@@ -25,12 +25,24 @@ enum AppSection {
       roles.contains(EmployeeRole.admin) ||
       roles.contains(EmployeeRole.reception);
 
-  /// Por dónde empieza: el inicio sale de los roles, no del tamaño del centro. Quien lleva
-  /// la agenda (administradora o recepción) empieza por ella, aunque también atienda; la
-  /// profesional, por su día.
-  static AppSection startOf(Set<EmployeeRole> roles) {
-    return roles.contains(EmployeeRole.professional) && !_frontDesk(roles)
-        ? myDay
-        : agenda;
+  /// Por dónde empieza cada persona.
+  ///
+  /// - Quien solo atiende, por su día.
+  /// - Quien no atiende (recepción o administración), por la agenda.
+  /// - Quien atiende y además lleva el mostrador: por su día si es la única que atiende
+  ///   en el centro ([attendsAlone]), porque entonces su día es el del centro; si hay más
+  ///   profesionales, por la agenda, que es donde ve llegar a las clientas de todas.
+  static AppSection startOf(
+    Set<EmployeeRole> roles, {
+    required bool attendsAlone,
+  }) {
+    if (!roles.contains(EmployeeRole.professional)) {
+      return agenda;
+    }
+    return !_frontDesk(roles) || attendsAlone ? myDay : agenda;
   }
+
+  /// Su inicio depende de cuántas personas atienden en el centro: hay que preguntarlo.
+  static bool startDependsOnTeam(Set<EmployeeRole> roles) =>
+      roles.contains(EmployeeRole.professional) && _frontDesk(roles);
 }

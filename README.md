@@ -45,10 +45,13 @@ embed-front/
 ├── apps/backoffice/         el panel de plataforma: mismas capas que la app del personal
 ├── packages/embed_api/      cliente Dart de la app, generado desde el contrato. No se edita
 ├── packages/embed_backoffice_api/  cliente Dart del panel, generado. No se edita
-├── packages/embed_shared/   lo que comparten las dos: colores, tema, componentes,
-│                            tipografías, selector de fechas, fallos de la API, y lo que
-│                            dice un documento (texto y preguntas) con su editor
-└── tool/                    generación de los clientes
+├── packages/embed_shared/   lo que comparten las dos: colores, tema, componentes
+│                            (también el panel lateral, `SidePanel`), tipografías,
+│                            selector de fechas, fallos de la API, la entrada con
+│                            Keycloak (`OidcSignIn`), validaciones en Dart puro
+│                            (`validation/`), y lo que dice un documento (texto y
+│                            preguntas) con su editor
+└── tool/                    generación de los clientes y la impresora de tickets de mentira
 ```
 
 Las funcionalidades siguen los contextos del back. Cada una depende solo de sí misma y de
@@ -56,7 +59,7 @@ Las funcionalidades siguen los contextos del back. Cada una depende solo de sí 
 
 | Capa | Puede conocer | No conoce |
 |---|---|---|
-| `domain` | Nada: Dart puro | Flutter, HTTP, DTO, las demás capas |
+| `domain` | Nada: Dart puro. De `embed_shared`, solo `templates/` y `validation/`, que también lo son | Flutter, HTTP, DTO, las demás capas |
 | `application` | `domain` | El cliente de la API, los adaptadores, las pantallas |
 | `data` | `domain`, `core`, el cliente generado | Las pantallas y el estado |
 | `presentation` | `application`, `domain` | El cliente de la API y los adaptadores |
@@ -110,6 +113,8 @@ contrato en `embed-back`.
   cerrar la app o bloquearse la sesión hay que volver a entrar.
 - Los errores se deciden por el `code` del back (`ERR-XXX-NNN`), nunca por el estado HTTP.
   La correspondencia está en `features/access/data/access_api_gateway.dart`.
+- Si la pantalla de PIN no puede traer el equipo, dice si es la red («No hay conexión con
+  el servidor…») o un fallo, y «Reintentar» enseña que se está volviendo a pedir.
 
 ## Arrancar en local
 
@@ -162,12 +167,83 @@ Para otro entorno, las direcciones se fijan al compilar:
 | `EMBED_IDENTITY_ISSUER` | Realm de Keycloak | `http://localhost:8080/realms/embed` |
 | `EMBED_IDENTITY_CLIENT_ID` | Cliente público de la app en el realm | `embed-app` |
 
-## Por dónde empieza cada persona
+## Perfiles y permisos
+
+Lo que alguien puede hacer en la app sale de su ficha del equipo (Ajustes › Equipo), que
+son dos preguntas y, para quien solo atiende, dos permisos:
+
+- **¿Atiende?** Sí o no.
+- **¿Qué lleva del centro?** Una sola cosa: nada, recepción y caja, o lo administra
+  (administrar ya incluye la recepción y la caja).
+- **Permisos aparte, solo de quien únicamente atiende** (`TeamMemberData.onlyAttends`):
+  «Puede reservar y mover citas» y «Puede cobrar sus citas». Quien lleva algo del centro ya
+  hace las dos cosas, así que no se le ofrecen ni se le guardan: no vuelven solos el día
+  que deje de llevarlo.
+- **Ve la ficha clínica**, para cualquiera, si el centro tiene ese módulo.
+
+Qué puede cada perfil:
+
+| | Solo atiende | + puede reservar | + puede cobrar | Recepción y caja | Administra |
+|---|---|---|---|---|---|
+| Ver la agenda y las fichas | sí | sí | sí | sí | sí |
+| Ver su propio horario | sí | sí | sí | sí | sí |
+| Iniciar y finalizar un servicio | los suyos | los suyos | los suyos | cualquiera | cualquiera |
+| Marcar la llegada y deshacerla | sus citas | sus citas | sus citas | cualquiera | cualquiera |
+| Reservar, cambiar, atender sin cita | — | sí | — | sí | sí |
+| Cobrar una cita (y su adelanto) | — | — | sus citas | cualquiera | cualquiera |
+| Cancelar, confirmar, marcar una falta | — | — | — | sí | sí |
+| Completar los datos de una ficha | de quien atiende ahora | igual | igual | cualquiera | cualquiera |
+| Dar de alta fichas y crear etiquetas | — | — | — | sí | sí |
+| La caja: abrir, cerrar, ventas rápidas, «Preparar» | — | — | — | sí | sí |
+| Anular, devolver, aprobar descuentos | — | — | — | — | sí |
+| Ajustes del centro | — | — | — | — | sí |
+
+«Sus citas» son aquellas en las que hace algún servicio. Los dos permisos se pueden tener a
+la vez. Quien atiende y además lleva recepción o administra suma las dos columnas.
+
+Dónde está cada regla, para no repetirla por las pantallas:
+
+- Las secciones y el inicio, en `AppSection` (`app/shell/app_section.dart`).
+- Reservar y cobrar, en el armazón: `_canBook` y `_canCharge` deciden a qué pantallas se
+  les pasa la acción.
+- De quién es cada cita, en `AgendaViewer` (`mayAdvance`, `mayReceive`, `mayCharge`): lo
+  usan el detalle de la cita y «Mi día».
+- Lo que solo es de quien administra (`_admin`), en la caja y en Ajustes.
+
+El servidor repite cada una: la app solo evita ofrecer lo que va a rechazar.
+
+### Su horario
+
+Cada persona ve **su horario** en Ajustes › «Tu cuenta» (`OwnSchedule`, que el marco pone en
+`SessionHomeScreen`): su semana, día a día, con sus horas, sus descansos y sus ausencias
+(vacaciones, permiso, día libre), hoy señalado, y con las flechas pasa a otras semanas.
+Solo se lee: es su fila del cuadrante (`rosterProvider`), y lo cambia quien administra en
+la ficha del equipo; quien no tiene horario puesto lo lee así. Quien atiende llega además
+con un toque desde «Mi día» («Mi horario», arriba). El cuadrante de todo el equipo sigue
+siendo de quien administra, en Ajustes › Equipo.
+
+### Por dónde empieza cada persona
 
 Quien administra un centro que aún no puede dar citas empieza por «Puesta en marcha», en
 Ajustes: el armazón lo pregunta al entrar (`setupProgressProvider`, `readyToBook`) y, si
-falta lo mínimo, la lleva ahí. En cuanto el centro puede dar citas, empieza por la agenda
-como siempre. Si no se puede saber, también.
+falta lo mínimo, la lleva ahí. Si no se puede saber, empieza por donde le toca.
+
+Con el centro en marcha, el inicio sale de lo que cada persona hace en él
+(`AppSection.startOf`, `app/shell/app_section.dart`):
+
+| Perfil | Empieza por |
+|---|---|
+| Solo atiende (con o sin permiso de reservar) | Mi día |
+| Solo recepción y caja, o solo administra | Agenda |
+| Atiende y además lleva el mostrador, y es la única que atiende | Mi día |
+| Atiende y además lleva el mostrador, con más profesionales | Agenda |
+
+Quien atiende y lleva el mostrador empieza por su día solo si su día es el del centro. Con
+más profesionales tiene que ver llegar a las clientas de todas, y eso es la agenda. Cuántas
+atienden se pregunta una vez (`attendingCountProvider`, `AgendaGateway.attendingCount`) y
+se recuerda; al cambiar el equipo en Ajustes se vuelve a preguntar. Mientras no se sabe,
+empieza por la agenda y el armazón la lleva a su día al saberlo (`_settleStart`), salvo
+que ya se haya movido ella.
 
 ## Tests
 
@@ -371,6 +447,19 @@ Al reservar o cambiar una cita en un día en que el centro no abre se dice eso, 
 motivo (`BookingOffer.closed`, `noSlotsText`), en vez de «la cita no cabe a ninguna hora», y
 no se ofrece la lista de espera para ese día.
 
+### El día por espacio
+
+Si el centro tiene espacios (cabinas, sillones, consultorios), en la barra aparece
+**Espacios** entre «Día» y «Semana»: el mismo día, con una columna por espacio en el orden
+que tienen en Ajustes y con su color. Cada servicio sale en el espacio que ocupa, con quién
+lo hace detrás del nombre («Limpieza facial · Carla Rojas»), y los bloqueos del espacio (una
+avería, una reforma) se ven en su columna con su motivo. Lo que no ocupa ningún espacio no
+sale aquí. Es una vista para mirar: tocar un servicio abre su cita, como siempre, pero un
+rato libre no reserva ni bloquea nada (se reserva con una profesional, y los bloqueos de
+espacio se llevan en Ajustes). La ve todo el que ve la agenda. Un centro sin espacios no
+ve la opción. Los espacios y sus bloqueos llegan con el día (`AgendaDay.rooms`,
+`AgendaRoom`); la rejilla es la misma (`DayGrid`, con `byRoom`).
+
 ### La semana
 
 En la barra de la agenda se elige **Día** o **Semana** (`Segments`, común con Informes).
@@ -398,6 +487,22 @@ Siete veces las de un día serían medio centenar de peticiones. Se guarda en
 o en otra tablet. Modelo: `AgendaWeek`.
 
 ## Detalle de la cita
+
+Lo que ofrece depende de quién lo abre (`AgendaViewer`): «Ha llegado» y «Deshacer la
+llegada», a recepción y a quien atiende en esa cita; «Cobrar» y «Cobrar el adelanto», a
+recepción y a quien atiende en ella con el permiso de cobrar; confirmar, cancelar y «No se
+ha presentado», solo a recepción. Quien abre la cita de otra profesional sin llevar la
+recepción solo la consulta.
+
+Con la visita ya terminada, los pasos de antes de empezar se siguen viendo, pero como lo
+que fueron: el bloque se titula «Lo de antes de empezar» y lo que quedó pendiente dice
+«No se hizo», sin a quién le tocaba (`VisitStepsList.visitOver`). El servicio se puede
+iniciar sin la política de privacidad ni el cuestionario; solo el consentimiento lo impide.
+
+Si a la clienta le faltan datos que su servicio exige, «Completar sus datos» se ofrece a
+quien puede marcar su llegada: recepción, o quien la atiende. Así, sin nadie en recepción,
+quien atiende no se queda parada. Completa los datos pero no crea etiquetas
+(`ClientFormView.canCreateTags`); a otra profesional se le dice quién lo hace.
 
 A una cita de un día que aún no ha llegado no se le ofrece «Ha llegado» ni «No se ha
 presentado» (`AppointmentPanel.upcoming`): nadie llega ni falta antes de su día; si viene
@@ -548,10 +653,46 @@ entrar con el PIN sin red.
 
 ## Mi día
 
-Es lo primero que ve una profesional al entrar (`MyDayScreen`, en `features/agenda`):
-sus servicios de hoy por hora, cada uno con cómo va —aún no ha llegado, en recepción porque
-le falta algo, lista para pasar, en curso, finalizada—, arriba el que le toca ahora y, a un
-lado, lo que dejó **por escribir** al finalizar (notas o fotos de después), a un toque.
+Es el día de quien atiende (`MyDayScreen`, en `features/agenda`): sus servicios de hoy
+por hora, cada uno con cómo va —aún no ha llegado, en recepción porque le falta algo, lista
+para pasar, en curso, finalizada—, arriba el que le toca ahora y, a un lado, lo que tiene
+pendiente, a un toque.
+
+Es una sola pantalla que crece con lo que hace cada persona; no hay una pantalla «Hoy»
+aparte para la dueña:
+
+| En «Mi día» | Solo atiende | + puede reservar | + puede cobrar | Recepción y caja, o administra |
+|---|---|---|---|---|
+| Sus servicios y el detalle de cada cita | sí | sí | sí | sí |
+| «Por escribir» (si el centro tiene ficha clínica y ella permiso) | sí | sí | sí | sí |
+| «Ha llegado» en la tarjeta de «a continuación» | discreto | discreto | discreto | destacado |
+| «Atender ahora» y «Nueva cita» | — | sí | — | sí |
+| «Por cobrar», con su botón «Cobrar» | — | — | sus citas | todo el centro |
+| La caja de un vistazo | — | — | — | sí |
+
+Quien no atiende no tiene «Mi día». Lo que solo puede quien administra (anular, devolver)
+está en la caja, no aquí. El cuadro completo, en [Perfiles y permisos](#perfiles-y-permisos).
+
+- **Reservar** (`onNewAppointment`, `onAttendNow`): los mismos «Nueva cita» y «Atender
+  ahora» de la agenda. «Nueva cita» se abre para hoy, se esté viendo el día que se esté
+  viendo en la agenda. Con el día sin citas no van arriba sino en la tarjeta del día vacío,
+  con «Atender ahora» como acción principal: es el día corriente de una barbería.
+- **La llegada** se marca sin abrir la cita, solo en la siguiente por llegar. Para quien
+  recibe es su tarea y el botón va relleno; quien solo atiende también puede (sin nadie en
+  recepción no podría empezar su servicio) y lo tiene como un botón más. Si fue un error,
+  «Deshacer la llegada» está en la cita. No se ofrece a quien le falta el adelanto.
+- **Por cobrar** (`AgendaAppointment.toCharge`, `due`): quien ha terminado y no ha pagado,
+  de las que quien mira puede cobrar (`AgendaViewer.mayCharge`): todas si lleva la caja,
+  las suyas si tiene el permiso de cobrar.
+  En la línea del día su servicio dice «Por cobrar» en vez de «Finalizada»
+  (`MyServiceMoment.toCharge`), y si además le faltan las notas siguen en «Por escribir».
+  El importe descuenta el adelanto ya pagado; la franja de la agenda usa el mismo.
+- **La caja** (`CashGlance`, de `features/cash`; la pone el armazón, porque una
+  funcionalidad no conoce a otra): cerrada, pide abrirla; abierta, el efectivo que hay;
+  abierta desde otro día, lo avisa; y con el día hecho (`AgendaDay.over`: todo atendido y
+  cobrado) ofrece cerrarla. Tocarla lleva a la caja, que es donde se hace.
+- **Por escribir** no se enseña a quien no escribe en la ficha (centro sin módulo clínico
+  o profesional sin permiso), salvo que tenga algo pendiente de antes.
 
 Lo que le toca **ahora** (en curso o lista para pasar) va en una tarjeta oscura, la única
 de la pantalla: se ve antes que nada. Si ahora no le toca nada, en su sitio va lo que viene
@@ -570,10 +711,9 @@ otro día (`listMyPendingNotes`, `EarlierNote`), con «Ayer» o su fecha. Se abr
 tocar una se trae la agenda de aquel día para dar con su cita. Solo las notas: las fotos de
 después, pasado el día, ya no se pueden hacer. Salen aunque hoy no tenga citas.
 
-Qué secciones tiene cada persona y por cuál empieza sale de sus roles
-(`app/shell/app_section.dart`): quien realiza servicios tiene «Mi día»; la profesional
-empieza por él, y quien lleva la agenda —recepción o una administradora, aunque también
-atienda— empieza por la agenda.
+Qué secciones tiene cada persona sale de sus roles (`app/shell/app_section.dart`): quien
+realiza servicios tiene «Mi día». Por cuál empieza, en
+[Por dónde empieza cada persona](#por-dónde-empieza-cada-persona).
 
 ## Clientas
 
@@ -667,7 +807,9 @@ atienda— empieza por la agenda.
   alergia; una alerta anotada a mano se puede retirar, con confirmación: deja de avisar
   pero no se borra. Las que salen de su cuestionario no se retiran, porque son sus
   respuestas. Cada documento firmado se abre con «Ver», a pantalla completa: su PDF. Se
-  descarga al abrirlo (cada descarga queda registrada) y no se guarda en la tablet. Un
+  descarga al abrirlo (cada descarga queda registrada) y no se queda en la tablet: el
+  visor (`pdfx`) lo guarda en la carpeta temporal mientras lo pinta, y la app lo borra al
+  cerrarlo y al arrancar (`core/files/viewed_pdfs.dart`). Un
   consentimiento cuyo servicio aún no ha empezado, o no llegó a hacerse, lleva «Sin
   cerrar» y se lee igual: el PDF lo dice y no lleva la confirmación de la profesional. Las
   fotos salen por visita, con las de antes y las de después una al lado de la otra; tocar
@@ -751,8 +893,10 @@ de su descuento.
   prepara; cobrada, solo se le pone a alguien si era de paso. `SaleOrigin` dice de dónde
   sale la venta que se cobra (de una cita o una venta rápida) y es la clave de
   `saleProvider`.
-- **Cobrado:** dice el vuelto, el comprobante que se pidió (a nombre de quién, y su
-  número o «Sin número» con dónde anotarlo) y deja ver o enviar el ticket.
+- **Cobrado:** dice el vuelto, el comprobante que se pidió (cuál y a nombre de quién) y
+  deja ver, imprimir o enviar el ticket. Los comprobantes se emiten fuera de la app, con
+  el sistema de la SUNAT o de Hacienda: la app no guarda su serie ni su número, y el
+  ticket dice que el comprobante se entrega aparte.
 - **Adelanto:** una cita que espera su adelanto tiene «Cobrar el adelanto» en su detalle.
   Es el mismo cobro, sin productos, descuento ni saldo a favor (`SaleOrigin.deposit`).
 - **El adelanto de una cita cancelada:** al cancelar una cita que lo tenía pagado, o si la
@@ -767,6 +911,11 @@ de su descuento.
 - **Cobrado y ticket:** al cobrar no se vuelve sola a la caja: queda «Cobrado», con el
   vuelto a la vista, «Ver el ticket» (el PDF del servidor) y enviarlo por email, con el de
   la ficha ya escrito. Se sale con «Listo».
+- **Imprimir el ticket:** si el centro tiene impresora de tickets y desde ese dispositivo
+  se llega a ella, la venta cobrada lleva además «Imprimir el ticket», también al volver a
+  ella desde «Ventas de la caja»; si el centro lo ha puesto así, sale solo al cobrar. Que
+  no salga no deshace el cobro: se dice ahí mismo y se reintenta. Ver «La impresora de
+  tickets».
 - **Descuento:** «Añadir descuento», bajo los importes, pone uno sobre el total, en
   porcentaje o en importe; lo que descuenta y cómo quedan la base y el impuesto lo calcula
   el servidor. Hasta el límite del centro recepción lo aplica sola. Por encima, la venta
@@ -788,11 +937,15 @@ de su descuento.
   cobrada sin pago.
 - **Comprobante:** los que el centro puede dar los dice el servidor
   (`getSaleDocumentOptions`), con lo que cada uno pide de quien compra; en la app no hay
-  nada fijado de ningún país. Sale elegido el que el país propone, sin datos de nadie. Si
-  el elegido pide el documento de contribuyente y la razón social (en Perú, la factura), o
-  el documento de quien compra por encima de un importe (la boleta de más de S/ 700), sus
-  campos aparecen, con lo que ya se sabe de la clienta escrito. El formato del número lo
-  comprueba el servidor.
+  nada fijado de ningún país. Sale elegido el que el país propone. Si no pide nada de quien
+  compra (la boleta normal), va a nombre de la clienta si tiene ficha, con su documento si
+  lo tiene, en una sola línea y sin campos; «Quitar sus datos» la deja sin datos, y una
+  venta de paso sale sin datos de nadie, con «Poner sus datos». Al escribirlos, el
+  documento es opcional y es el primero que ofrece el país (DNI): los demás (CE,
+  pasaporte) solo salen con «Otro documento». Si el elegido pide el documento de
+  contribuyente y la razón social (en Perú, la factura), o el documento de quien compra por
+  encima de un importe (la boleta de más de S/ 700), sus campos aparecen, con lo que ya se
+  sabe de la clienta escrito. El formato del número lo comprueba el servidor.
 - **Desde la cita:** quien lleva la caja tiene «Cobrar» en el detalle de la cita desde que
   la clienta llega, y como botón principal cuando la visita ha acabado. Abre el mismo
   cobro, sin pasar por la sección Caja; al cerrarlo, la agenda y la caja se ponen al día.
@@ -808,11 +961,16 @@ de su descuento.
   cómo vuelve el dinero: con un método de pago (en efectivo sale del cajón) o como saldo a
   favor, si la clienta tiene ficha. Si no se cobró dinero basta el motivo. El cobro de un
   adelanto no se anula. Lo demás lo hace el servidor: la cita vuelve a estar por cobrar y
-  nace la nota de crédito.
+  nace la nota de crédito. La venta anulada se sigue pudiendo ver e imprimir: su ticket
+  dice «VENTA ANULADA», el motivo, cuánto volvió en dinero y cuánto como saldo a favor, y
+  que la nota de crédito se entrega aparte. Una venta descartada sin cobrar no tiene
+  ticket.
 - **Cajas anteriores:** arriba a la derecha de la Caja, esté abierta o cerrada. Las de
   los últimos treinta días, de la más reciente a la más antigua, cada una con cómo cuadró
   (justo, o cuánto sobró o faltó). La elegida enseña su fondo, lo que debía haber y lo que
   se contó, lo cobrado con cada método, sus entradas y salidas y el paso a sus ventas.
+  Debajo de un método con comisión, lo que se queda su proveedor y lo que llega al centro
+  («Comisión estimada S/ 9.15 · te llegan S/ 300.85»); la caja abierta no lo enseña.
   Una caja que sigue abierta desde otro día lo dice, en la Caja y en sus movimientos. La
   que se cerró otro día distinto del que se abrió lo dice con sus dos fechas («Del dom, 29
   nov a las 15:33 al lun, 30 nov a las 14:09»): solo con las horas no se entendería.
@@ -822,15 +980,56 @@ de su descuento.
   en dinero y cuánto como saldo lo reparte el servidor, y la pantalla lo dice después. Lo
   devuelto queda marcado en la venta; todas las líneas no se devuelven así: para eso la
   venta se anula. Tras devolver, la venta se relee: si luego se anula, vuelve solo lo que
-  quedaba cobrado.
-- **Comprobantes sin número:** el centro emite sus comprobantes fuera y anota aquí su
-  serie y su número. La Caja dice cuántos faltan; al abrirlos salen del más antiguo al más
-  reciente, con el día y la hora del cobro, y el elegido enseña lo que hace falta para
-  emitirlo: a nombre de quién y lo que se cobró. Anotado uno, pasa al siguiente. Un número
-  repetido en la misma serie se rechaza y se dice.
+  quedaba cobrado. El ticket marca las líneas devueltas y cuenta cada devolución: cuándo,
+  su motivo, cuánto volvió en dinero y cuánto como saldo, y su nota de crédito, aparte.
 - **Entrada o salida de efectivo** que no es una venta, siempre con su motivo.
 - **Cerrar la caja:** se cuenta el efectivo y se compara con lo esperado. Lo que sobre o
   falte queda anotado y a la vista; no se ajusta nada.
+- **El ticket por WhatsApp:** en la venta cobrada, «Pasar el ticket por WhatsApp» abre
+  WhatsApp con el mensaje del centro y un enlace que abre el ticket en PDF, sin entrar en
+  ningún sitio (vale 30 días). Con ficha va a su teléfono; a una clienta de paso se le pide
+  el número, con su prefijo. No se envía nada hasta que quien cobra pulsa enviar en
+  WhatsApp. El texto se cambia en Ajustes, en los mensajes («Envío del comprobante ·
+  WhatsApp»), y lleva el dato «Enlace al comprobante». Por correo sigue yendo adjunto.
+
+### La impresora de tickets
+
+Una térmica de rollo, de 58 u 80 mm, que el centro pone en Ajustes › Caja y métodos de
+pago. Es del centro, no de cada dispositivo: su rollo, su dirección en la red y si el
+ticket sale solo al cobrar (`TicketPrinterSetup` en Ajustes, `TicketPrinter` en la Caja;
+las dos lo leen de `getOwnCenter`).
+
+El ticket lo compone siempre el servidor, en PDF: para la impresora, en una tira del ancho
+que imprime el rollo y tan larga como su contenido (`getSaleTicket` con `format`). Lo que
+cambia es cómo llega al papel, y eso va detrás de un puerto, `TicketPrinting`
+(`core/printing`), que la raíz de composición resuelve según dónde corre la app:
+
+- **En una tablet** (`NetworkTicketPrinting`): dibuja el PDF con los puntos de la impresora
+  (203 por pulgada: 576 de ancho en 80 mm, 384 en 58), lo pasa a blanco y negro
+  (`TicketRaster`) y se lo envía en ESC/POS (`escPosTicket`) por la red del centro, a su
+  puerto 9100. El ticket va dibujado, como imagen: las tildes y la tipografía no dependen
+  de la impresora. Vale para cualquier térmica de red, por cable o por wifi, sin instalar
+  nada; la impresora necesita una **dirección fija** en la red del centro (reservada en el
+  router o puesta en la propia impresora), que es la que se escribe en Ajustes. Sin
+  dirección, en una tablet no se ofrece imprimir.
+- **En la versión web** (`BrowserTicketPrinting`): le pasa el PDF al navegador y abre su
+  «Imprimir», en la impresora que el ordenador tiene instalada, con el papel de su
+  controlador. La dirección de la red no se usa. Para que salga sin preguntar, Chrome se
+  abre con `--kiosk-printing` y esa impresora como predeterminada.
+
+Por Bluetooth no se imprime.
+
+**Sin la impresora** se prueba con una de mentira, que guarda en un PNG lo que le llega
+(`tickets-impresos/`), punto a punto:
+
+```bash
+python tool/fake_printer.py
+```
+
+En Ajustes se pone como dirección la de este ordenador en la red (la de `ipconfig`,
+también desde el emulador) y se pulsa «Imprimir una prueba». No vale `10.0.2.2` ni
+`localhost` mientras haya un `flutter run` abierto: en el propio ordenador, el 9100 lo
+ocupa DevTools de Flutter, y el ticket se iría ahí sin que nada falle.
 
 ### Buscar un producto
 
@@ -992,11 +1191,20 @@ traducción de los fallos del servidor (`guardSettings`).
   caja; debajo se dice qué abre cada una. Cada bloque sale solo si
   hace falta: lo de profesional (color en la agenda, nivel, colegiatura) si atiende; quién
   ve la ficha clínica y la colegiatura, solo si el centro lleva ficha clínica
-  (`OwnCenter.clinicalRecord`); «puede reservar y mover citas», solo para quien
-  únicamente atiende; el correo es obligatorio para quien administra. El PIN se pone aparte
+  (`OwnCenter.clinicalRecord`); «puede reservar y mover citas» y «puede cobrar sus citas»,
+  solo para quien únicamente atiende, y al guardar a quien lleva algo del centro van
+  apagados (ver [Perfiles y permisos](#perfiles-y-permisos)); el correo es obligatorio
+  para quien administra. El PIN se pone aparte
   y se guarda al momento. «Ya no trabaja aquí» se confirma y no borra nada; el servidor no
   lo deja si le quedan citas por delante, ni deja al centro sin nadie que administre, y se
-  dice. Debajo de la lista, los **niveles** de profesional (para los centros donde el
+  dice. Si le quedan citas, al decir que se va (o al fallar el guardado por eso) sale
+  cuántas son y a quién pasárselas de una vez (`TeamHandover`): solo a quien atiende y
+  sigue en el equipo. Las que no caben —la otra no hace ese servicio, o está ocupada o
+  fuera de turno— se quedan como estaban y se listan con su motivo, para moverlas desde
+  la agenda. Debajo de la lista, el **cuadrante** (`TeamRoster`): una semana con qué
+  horario hace cada cual cada día, ya con su patrón y sus ausencias aplicados
+  (`getWorkSchedule`), con flechas para cambiar de semana; salen quienes atienden y
+  quien, sin atender, tenga horario esa semana, y tocar a alguien abre su ficha. Después, los **niveles** de profesional (para los centros donde el
   precio depende de quién atiende): se añaden, se renombran y se quitan, y cada cambio se
   guarda al momento. Uno que tiene alguien del equipo no se puede quitar; añadir otra vez
   uno quitado lo recupera, porque el servidor no los borra. Su orden, del más básico al
@@ -1269,7 +1477,11 @@ traducción de los fallos del servidor (`guardSettings`).
   sin guardar al salir. Las dos primeras: **Variantes** («Axilas»,
   «Piernas completas»): se añaden, se cambian y se quitan, y cada cambio se guarda al
   momento; la que no dice duración o precio hereda los del servicio, y si a alguna le
-  falta la duración hay que ponerla en el servicio. Quitar una la retira, y añadirla otra
+  falta la duración hay que ponerla en el servicio. Cada variante puede llevar además
+  **su precio según el nivel** de quien la hace (un campo por nivel del centro; en
+  blanco, el de la variante) y **sus fases propias**, que sustituyen a las del servicio:
+  con ellas ya no dice otra duración. Las fases se editan con la misma pieza que las del
+  servicio (`CatalogPhasesEditor`). Quitar una la retira, y añadirla otra
   vez la recupera con lo que tuviera. **Precio según quién lo hace**: otro precio para un
   nivel o para una persona de las que lo hacen; el de la persona manda sobre el de su
   nivel, y vaciar el campo vuelve al del servicio. Cada parte toca solo lo suyo: el
@@ -1326,9 +1538,21 @@ traducción de los fallos del servidor (`guardSettings`).
   métodos de pago del país se encienden y se apagan al
   momento, y el último encendido no se puede apagar: el centro ha de poder cobrar. Al
   cambiarlos, el armazón pone al día la Caja y la ficha de la clienta, que los tenían
-  leídos. Las reglas se guardan juntas con su botón, que solo se enciende si algo ha
+  leídos. Cada método, menos el efectivo, dice su **comisión** («Comisión 3,99 % + S/ 0.30
+  por cobro» o «Sin comisión»): lo que el proveedor del centro se queda de cada cobro.
+  «Cambiar» abre ahí mismo sus dos campos, el porcentaje (de 0 a 30) y el fijo por cobro,
+  con un ejemplo que se calcula mientras se escribe («De un cobro de S/ 100.00 te llegan
+  S/ 96.01.»); vacíos, el método queda sin comisión (`changePaymentMethodFee`,
+  `MethodFee`). Vale para lo que se cobre desde entonces, y la clienta paga lo mismo. Las
+  reglas se guardan juntas con su botón, que solo se enciende si algo ha
   cambiado y vale: hasta qué descuento aplica recepción sola, qué pasa con el adelanto
-  si la clienta cancela tarde o no viene, y si el saldo a favor caduca.
+  si la clienta cancela tarde o no viene, y si el saldo a favor caduca. Debajo, la
+  **impresora de tickets**, con su propio botón: sin impresora, o con rollo de 58 u 80 mm,
+  su dirección en la red (solo la dirección, sin puerto) y si el ticket sale solo al
+  cobrar (`updateTicketPrinter`, `removeTicketPrinter`). «Imprimir una prueba» imprime un
+  ticket de muestra (`getSampleTicket`) con lo escrito, sin guardarlo, y dice si no ha
+  salido; desde una tablet hace falta la dirección. Ver «La impresora de tickets», en la
+  Caja.
 
 ### Importar fichas
 
@@ -1356,7 +1580,10 @@ el archivo, no en la tablet: subido otra vez, las que ya están no se repiten. E
   cambiado, con una flecha y sin color: que suban las devoluciones no es bueno. Debajo,
   las demás en una lista con lo de ahora y lo de antes, y las tablas. Si no hay nada más
   que contar, se dice en una línea en vez de enseñar una pared de ceros. Las cifras, las
-  tablas y sus títulos los da el servidor; la app solo los escribe según su unidad.
+  tablas y sus títulos los da el servidor; la app solo los escribe según su unidad. Así
+  llegan, sin nada propio en la app, las comisiones de los métodos de pago al informe de
+  ventas: la cifra «Comisiones estimadas» y las columnas «Comisión estimada» y «Te llega»,
+  solo si el centro tiene alguna.
   «Guardar en Excel» saca el mismo informe para el contador.
 - **Accesos a fichas clínicas**: quién ha visto qué de la ficha de quién, y cuándo, del más
   reciente al más antiguo. Solo sale si el centro lleva ficha clínica.
@@ -1427,6 +1654,12 @@ respondido y el foco del campo que se acaba de tocar (pasaba, y solo se veía en
 dispositivo: en las pruebas el teclado ya estaba puesto antes de escribir).
 Tocar un recuadro de firma recoge el teclado.
 
+En el recuadro traza un solo contacto a la vez: un segundo dedo mientras se firma no
+escribe, porque los dos acabarían en el mismo trazo. Y en cuanto se firma con el lápiz, lo
+que no es el lápiz —la mano apoyada— deja de escribir, y lo que esa mano llevara trazado
+se quita; «Borrar» lo deja otra vez para lápiz o dedo (`SignatureController`). La presión
+del lápiz no se usa.
+
 Dos reglas más que salieron de escribir en el emulador y valen para toda la app:
 
 - Lo que se dice bajo un campo —el aviso de lo que falta o su ayuda— se lee entero: el
@@ -1437,7 +1670,9 @@ Dos reglas más que salieron de escribir en el emulador y valen para toda la app
   en la pantalla del PIN a media frase. El teclado abierto, sin escribir, no cuenta.
 
 Al acabar, o si la clienta devuelve la tablet antes, **la sesión queda bloqueada**: quien
-la recoge entra con su PIN, y la agenda se pone al día en ese momento. Mientras la clienta
+la recoge entra con su PIN, y la agenda se pone al día en ese momento. También si el modo
+clienta no llega a cargar y se vuelve a la agenda: la tablet ha podido cambiar de manos
+mientras cargaba. Mientras la clienta
 tiene la tablet no hay bloqueo por inactividad ni al apagarse la pantalla, porque leer
 un consentimiento lleva su tiempo y desde el modo clienta no se llega a nada más de la
 app.
@@ -1577,9 +1812,16 @@ los rechazos, que no publican nada.
   tres números. La prueba contra el back guarda la que ya hay, para no dejar sin
   trabajar a ninguna tablet.
 
-El panel usa las 24 operaciones de su contrato; la que no llamaba nadie
-(`getCurrentUser`) se quitó del back. **Falta**, y el back tampoco lo tiene: dar de alta
-usuarios de soporte y el acceso del soporte a un centro. Sin resolver en el panel: la
+- **Equipo del panel** (solo la ve un superadmin; soporte no tiene la sección): quién
+  entra al panel, qué es (superadmin o soporte) y cuándo entró por última vez. «Añadir
+  persona» pide nombre, correo y qué puede hacer (de entrada, soporte) y le envía el correo
+  para fijar su contraseña; si el correo no sale, se dice y se reenvía desde la lista.
+  A quien aún no ha entrado se le reenvía la invitación; a cualquiera menos a uno mismo se
+  le quita el acceso (con confirmación) y se le devuelve. Modelo: `PanelMember`.
+
+El panel usa las 28 operaciones de su contrato; la que no llamaba nadie
+(`getCurrentUser`) se quitó del back. **Falta**, y el back tampoco lo tiene: el acceso del
+soporte a un centro con autorización de su administrador. Sin resolver en el panel: la
 sesión no sobrevive a recargar la página, y cambiar de sección con algo a medio escribir
 lo pierde sin avisar.
 
@@ -1593,40 +1835,32 @@ De la reserva:
 
 De la agenda:
 
-- **Ver, durante la sesión, las fotos ya guardadas**: en esa pantalla solo están las que se
-  acaban de hacer. Todas, con el antes y el después lado a lado, están en la ficha.
-- **«Hoy»**, el inicio de la dueña que también atiende, con su día y la caja en una
-  pantalla: va con la caja. Mientras tanto empieza por la agenda y tiene «Mi día».
+- **Las fotos de la sesión, lado a lado**: en la pantalla de fotos se ven las ya guardadas
+  de ese momento (`savedSessionPhotosProvider`), pero el antes y el después juntos solo
+  están en la ficha.
 
 De la caja:
 
-- **Quién vendió cada producto**: el servidor lo admite en cada línea, la caja aún no lo pregunta.
-- **Imprimir el ticket**, que depende de la impresora.
+- **La impresora de tickets, con la de verdad.** Está hecha y probada con una de mentira
+  (`tool/fake_printer.py`) y con el «Guardar como PDF» del navegador; falta verla imprimir
+  en papel: el corte, cómo queda el logo en blanco y negro y, en la web, el tamaño de papel
+  del controlador de la impresora.
+- **Lo que no hace la impresora**: abrir el cajón, imprimir el cierre de caja, avisar de
+  que no hay papel e imprimir por Bluetooth.
 
 De los ajustes:
 
-- **Del equipo**: ver el cuadrante de todas a la vez, y pasar de una vez a otra persona
-  las citas de quien se va.
-- **De los espacios y los equipos**: el color de cada espacio en la agenda y ver sus
-  bloqueos en la propia agenda (hoy solo se ven en Ajustes). Los dos van con la vista de
-  la agenda por espacio, que es donde tienen sitio.
-- **Del aviso de citas afectadas**: un horario del equipo que empieza en una fecha
-  futura mira aún las dos próximas semanas, no las que siguen a esa fecha.
-- **Del catálogo**: las fases y los precios por nivel propios de cada variante (su
-  duración y su precio ya se ponen), el impuesto y el orden dentro de cada categoría.
-- **De los documentos**: en el editor, las llaves de los campos se ven
-  tal cual; un borrador guardado no se puede descartar (si dice lo mismo que lo que
-  está en uso no cuenta como cambio).
-- **El logo en los documentos que firma la clienta** y en las pantallas que ella ve:
-  hoy solo sale en el ticket.
-- **Enviar el comprobante por WhatsApp**: hoy solo sale por correo, y la mayoría de
-  clientas no tiene correo. Pide antes un enlace público al PDF, que el servidor no da.
+- **De los equipos**: sus bloqueos solo se ven en Ajustes (los de los espacios ya salen en
+  la agenda por espacio).
+- **De los documentos**: en el editor, las llaves de los campos se ven tal cual.
+- **El logo en las pantallas que ve la clienta** (el modo clienta): ya sale en el ticket y
+  en los documentos que firma.
 
 Del flujo de la cita y del modo clienta:
 
-- **La vista de la agenda por espacio.** Lleva antes su diseño. En la de la semana, lo
-  que se apunta sin conexión no se ve hasta que se envía (en la del día, sí), y los
-  bloqueos se llevan desde el día.
+- **En la agenda de la semana**, lo que se apunta sin conexión no se ve hasta que se envía
+  (en la del día, sí), y los bloqueos se llevan desde el día. La semana no tiene vista por
+  espacio.
 - **Varias sedes en un centro (cadenas).** Hoy todo trabaja con la sede principal. Falta
   elegir sede en cada tablet (ya queda vinculada a una), agenda y caja por sede, una
   profesional en dos sedes e informes por sede y del conjunto. Lleva antes su diseño y
@@ -1636,26 +1870,23 @@ Del flujo de la cita y del modo clienta:
   web y en el emulador de Android, con el teclado y la firma a dedo, también las de una
   menor con quien la acompaña (sus datos y las dos firmas); falta la tablet, con la firma
   a lápiz.
-- **Los pasos de la clienta que quedan sin hacer** siguen bajo el título «Antes de empezar» aunque la visita haya terminado: el servicio se puede iniciar sin la política de
-  privacidad ni el cuestionario (solo el consentimiento lo impide). Cómo se enseña eso en
-  una cita cerrada lleva antes su diseño.
 - **La cámara en la tablet de verdad.** Está probada en el emulador de Android, con su
   cámara simulada; falta verla en la Galaxy Tab (enfoque, giro y tamaño real de las fotos).
-- **Retrasos.** Se pinta la hora prevista de cada servicio, no la real.
+- **Retrasos en la rejilla.** «Mi día» ya dice lo que va con retraso (quien no llega,
+  lo que se alarga; `MyService.delayAt`, con diez minutos de margen); la rejilla de la
+  agenda sigue pintando la hora prevista de cada servicio, no la real.
 
 Del acceso y generales:
 
 1. **Desde dónde se instala la versión nueva de la app.** La app comprueba al abrirse si su
    versión sigue admitida y, si no, solo deja actualizar; la versión mínima ya se cambia
    desde el panel. Falta decidir de dónde se baja la nueva (tienda, enlace propio).
-2. **Nombre del centro en la pantalla de PIN.** Hecho: la pantalla lo recibe con el equipo
-   (`getPinScreen`, `PinRoster`), también en una tablet en la que aún no ha entrado nadie.
-3. **Aspecto de la pantalla de Keycloak.** Es la de Keycloak por defecto; el tema se hace
+2. **Aspecto de la pantalla de Keycloak.** Es la de Keycloak por defecto; el tema se hace
    en Keycloak.
-4. **Probar en la tablet real.** El acceso completo está probado en un emulador de Android
+3. **Probar en la tablet real.** El acceso completo está probado en un emulador de Android
    17 con el tamaño de la tablet (identificación en Keycloak, vuelta a la app, vinculación,
    PIN y almacén cifrado). Falta la tablet: su tamaño de pantalla real y el S Pen.
-5. **Orientación.** El manifiesto fija la app en horizontal, pero desde Android 16 el
+4. **Orientación.** El manifiesto fija la app en horizontal, pero desde Android 16 el
    sistema lo ignora en pantallas grandes (ancho mínimo de 600 dp o más) para las apps que
    apuntan a la API 36 o superior. Por eso la app pide girar la tablet si está en
    vertical (`lib/app/landscape_only.dart`). Fijarla del todo es cosa del modo quiosco de
@@ -1669,5 +1900,6 @@ Sin empezar:
   el servidor.
 - **Del panel de plataforma** está hecho todo lo que su API ofrece; lo que queda lo dice
   [Panel de plataforma](#panel-de-plataforma).
-- **Del registro de actividad**: filtrarlo por persona y enseñar el detalle de cada
-  cambio, que el servidor guarda pero no da.
+- **Del registro de actividad**: ya se filtra por persona y dice el nombre de lo que se
+  tocó cuando el cambio lo dejó apuntado; el resto del detalle de cada cambio (qué valía
+  antes y después) el servidor lo guarda con claves internas y no lo da.

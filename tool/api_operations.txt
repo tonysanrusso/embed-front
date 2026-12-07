@@ -94,6 +94,7 @@ getRescheduleNotice
 getSessionNote
 saveSessionNote
 addSessionPhoto
+listSessionPhotos
 
 # Caja
 getCurrentCashSession
@@ -110,11 +111,11 @@ openQuickSale
 getSale
 discardSale
 listProducts
+listTaxTypes
 prepareDepositSale
 getSaleTicket
 sendSaleTicket
-listPendingDocuments
-registerDocumentNumber
+prepareSaleTicketWhatsapp
 listCashSessionSales
 listAppointmentSales
 voidSale
@@ -129,13 +130,20 @@ refundClientCredit
 getCashRules
 updateCashRules
 updatePaymentMethod
+changePaymentMethodFee
 orderPaymentMethods
+# Ajustes: la impresora de tickets del centro y su ticket de prueba
+updateTicketPrinter
+removeTicketPrinter
+getSampleTicket
 getBusinessData
 updateBusinessData
 getBusinessDataOptions
 getOpeningHours
 replaceOpeningHours
 listAffectedAppointments
+getAppointmentHandover
+handOverAppointments
 listClosures
 addClosure
 removeClosure
@@ -188,6 +196,7 @@ listTemplates
 createTemplate
 updateTemplate
 discardTemplate
+discardTemplateDraft
 saveTemplateDraft
 publishTemplateDraft
 adoptBaseTemplateUpdate

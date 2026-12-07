@@ -11,6 +11,7 @@ import 'package:embed_shared/ui/widgets/notice_banner.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../application/agenda_controller.dart';
+import '../../application/visit_flow_providers.dart';
 import '../../domain/model/agenda_failure.dart';
 import '../../domain/model/photo_moment.dart';
 import '../../domain/model/visit_step.dart';
@@ -19,8 +20,9 @@ import 'skip_step_prompt.dart';
 /// Las fotos de la sesión de un servicio en un momento, de antes o de después: las que se
 /// van haciendo, cómo hacer otra y cómo omitirlas con motivo.
 ///
-/// Cada foto se envía a la ficha de la clienta en cuanto se hace. Aquí solo se ven las de
-/// esta vez, tal como salieron: no se guardan en la tablet.
+/// Cada foto se envía a la ficha de la clienta en cuanto se hace. Aquí se ven las que la
+/// sesión ya tenía guardadas y, detrás, las de esta vez, tal como salieron: no se guardan
+/// en la tablet.
 class SessionPhotos extends ConsumerStatefulWidget {
   const SessionPhotos({
     required this.appointmentId,
@@ -115,6 +117,20 @@ class _SessionPhotosState extends ConsumerState<SessionPhotos> {
     final step = widget.step;
     final failure = _failure;
     final skipped = step.status == VisitStepStatus.skipped;
+    // Las que ya estaban guardadas al abrir: si no se pueden traer, se sigue sin ellas,
+    // que hacer una foto no depende de ver las anteriores.
+    final saved =
+        ref
+            .watch(
+              savedSessionPhotosProvider((
+                appointmentId: widget.appointmentId,
+                lineId: widget.lineId,
+                moment: widget.moment,
+              )),
+            )
+            .value ??
+        const <Uint8List>[];
+    final shown = [...saved, ..._taken];
     final label = Text(
       widget.moment == PhotoMoment.before
           ? l10n.photosBefore
@@ -152,7 +168,7 @@ class _SessionPhotosState extends ConsumerState<SessionPhotos> {
               children: [
                 if (skipped)
                   Text(l10n.photosSkipped, style: text.bodyLarge)
-                else if (widget.awaitsAnswer && _taken.isEmpty)
+                else if (widget.awaitsAnswer && shown.isEmpty)
                   Text(l10n.photosAwaitAnswer, style: text.bodyLarge)
                 else ...[
                   LayoutBuilder(
@@ -163,14 +179,14 @@ class _SessionPhotosState extends ConsumerState<SessionPhotos> {
                         spacing: gap,
                         runSpacing: gap,
                         children: [
-                          for (final (index, photo) in _taken.indexed)
+                          for (final (index, photo) in shown.indexed)
                             _Thumbnail(
                               photo: photo,
                               label: l10n.photoNumber(index + 1),
                               width: width,
                             ),
                           _ShootTile(
-                            label: _taken.isEmpty
+                            label: shown.isEmpty
                                 ? l10n.photosTake
                                 : l10n.photosTakeAnother,
                             width: width,
@@ -193,7 +209,7 @@ class _SessionPhotosState extends ConsumerState<SessionPhotos> {
           ),
         ),
         // Con una foto hecha el paso ya está cumplido: no queda nada que omitir.
-        if (step.pending && _taken.isEmpty)
+        if (step.pending && shown.isEmpty)
           Align(
             alignment: Alignment.centerLeft,
             child: TextButton(

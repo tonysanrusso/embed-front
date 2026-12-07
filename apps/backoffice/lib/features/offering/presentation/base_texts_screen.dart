@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/ui/widgets/load_error_row.dart';
 import '../../../core/ui/widgets/panel_card.dart';
 import '../../../l10n/app_localizations.dart';
 import '../application/offering_ports.dart';
@@ -46,6 +47,7 @@ class _BaseTextsScreenState extends ConsumerState<BaseTextsScreen> {
         ? null
         : ref.watch(baseTextsProvider(country.code));
     final loaded = texts?.value;
+    final failed = countries.hasError || (texts?.hasError ?? false);
     final open = loaded?.where((text) => text.id == _openId).firstOrNull;
 
     if (country != null && (open != null || _creating)) {
@@ -156,23 +158,17 @@ class _BaseTextsScreenState extends ConsumerState<BaseTextsScreen> {
             ),
             const SizedBox(height: 14),
           ],
-          if (loaded == null)
-            countries.hasError || (texts?.hasError ?? false)
-                ? Row(
-                    children: [
-                      Expanded(
-                        child: Text(l10n.baseTextsLoadError, style: muted),
-                      ),
-                      TextButton(
-                        onPressed: () {
-                          ref.invalidate(offerCountriesProvider);
-                          if (country != null) {
-                            ref.invalidate(baseTextsProvider(country.code));
-                          }
-                        },
-                        child: Text(l10n.retry),
-                      ),
-                    ],
+          // Con un fallo manda el fallo: una lista de antes de guardar no es la que hay.
+          if (loaded == null || failed)
+            failed
+                ? LoadErrorRow(
+                    text: l10n.baseTextsLoadError,
+                    onRetry: () {
+                      ref.invalidate(offerCountriesProvider);
+                      if (country != null) {
+                        ref.invalidate(baseTextsProvider(country.code));
+                      }
+                    },
                   )
                 : const Padding(
                     padding: EdgeInsets.all(40),

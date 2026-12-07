@@ -41,6 +41,8 @@ class EmployeeUpdateRequest {
 
     required  this.schedulingPermission,
 
+    required  this.chargingPermission,
+
     required  this.active,
   });
 
@@ -177,6 +179,19 @@ class EmployeeUpdateRequest {
 
 
 
+      /// Puede cobrar las citas en las que atiende, sin llevar la caja
+  @JsonKey(
+    
+    name: r'chargingPermission',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final bool chargingPermission;
+
+
+
       /// false desactiva al empleado sin borrar su historial
   @JsonKey(
     
@@ -205,6 +220,7 @@ class EmployeeUpdateRequest {
       other.roles == roles &&
       other.clinicalPermission == clinicalPermission &&
       other.schedulingPermission == schedulingPermission &&
+      other.chargingPermission == chargingPermission &&
       other.active == active;
 
     @override
@@ -220,6 +236,7 @@ class EmployeeUpdateRequest {
         roles.hashCode +
         clinicalPermission.hashCode +
         schedulingPermission.hashCode +
+        chargingPermission.hashCode +
         active.hashCode;
 
   factory EmployeeUpdateRequest.fromJson(Map<String, dynamic> json) => _$EmployeeUpdateRequestFromJson(json);

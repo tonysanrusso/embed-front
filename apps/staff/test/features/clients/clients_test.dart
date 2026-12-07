@@ -733,7 +733,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(
-        find.text('La caja está cerrada. Ábrela para seguir.'),
+        find.text('La caja está cerrada. Hay que abrirla para seguir.'),
         findsOneWidget,
       );
       expect(gateway.creditRefunds, isEmpty);
@@ -1190,22 +1190,15 @@ void main() {
             ),
             findsOneWidget,
           );
-          // El cobro: la venta, con su boleta, y el adelanto, aún sin número.
+          // El cobro: la venta y el adelanto, cada uno con la boleta que se pidió.
           expect(gateway.salesAsked, ['cita-19']);
           expect(inVisit(find.text('Ticket 0058')), findsOneWidget);
           expect(
             inVisit(find.text('Yape + Efectivo · cobró Rita Paz')),
             findsOneWidget,
           );
-          expect(
-            inVisit(find.text('Boleta de venta · B001-00000031')),
-            findsOneWidget,
-          );
           expect(inVisit(find.text('Ticket 0051 · Adelanto')), findsOneWidget);
-          expect(
-            inVisit(find.text('Boleta de venta · Sin número')),
-            findsOneWidget,
-          );
+          expect(inVisit(find.text('Boleta de venta')), findsNWidgets(2));
           expect(gateway.clinicalReads, 1);
 
           // El consentimiento se lee desde ahí, y al cerrarlo se sigue en la cita.

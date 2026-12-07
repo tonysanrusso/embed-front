@@ -16,6 +16,7 @@ import 'package:embed_staff/features/cash/domain/model/payment.dart';
 import 'package:embed_staff/features/cash/domain/model/sale_content.dart';
 import 'package:embed_staff/features/cash/domain/model/sale_document.dart';
 import 'package:embed_staff/features/cash/domain/model/sale_origin.dart';
+import 'package:embed_staff/features/cash/domain/model/ticket_printer.dart';
 import 'package:embed_staff/features/clients/data/clients_api_gateway.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -308,6 +309,15 @@ void main() {
     // uno, el servidor dice a quién va y si el correo ha salido.
     final ticket = await cash.ticket(sale.id);
     expect(String.fromCharCodes(ticket.take(4)), '%PDF');
+    // Para la impresora de tickets llega en una tira de cada rollo, que no es la hoja; y
+    // quien cobra sabe si el centro tiene impresora.
+    for (final roll in TicketRoll.values) {
+      final strip = await cash.ticket(sale.id, roll: roll);
+      expect(String.fromCharCodes(strip.take(4)), '%PDF');
+      expect(strip, isNot(ticket));
+    }
+    final printer = await cash.ticketPrinter();
+    expect(printer == null || TicketRoll.values.contains(printer.roll), isTrue);
     await expectLater(
       cash.sendTicket(sale.id),
       failsFor(CashFailureReason.emailMissing),
@@ -318,39 +328,12 @@ void main() {
     );
     expect(delivery.recipient, 'prueba@example.com');
 
-    // Su factura espera el número: dice de qué venta es, a nombre de quién y cuándo se
-    // cobró, en la hora de la sede.
-    final waiting = await cash.pendingDocuments();
-    final document = waiting.singleWhere(
-      (document) => document.saleId == sale.id,
-    );
-    expect(document.typeName, 'Factura');
-    expect(document.total, sale.total);
-    expect(document.buyer!.documentType, 'RUC');
-    expect(document.buyer!.documentNumber, '20123456789');
-    expect(document.buyer!.name, 'Pruebas Automáticas SAC');
-    final today = (await agenda.now()).day;
-    expect(document.createdAt.day, today.day);
-
-    // Se anota su serie y su número, y deja de estar pendiente. Ese número ya no vale
-    // para otra factura de la misma serie, y un comprobante anotado no se anota otra vez.
-    final number = '${DateTime.now().millisecondsSinceEpoch}';
-    await cash.registerNumber(document.id, series: 'FT01', number: number);
-    final left = await cash.pendingDocuments();
-    expect(left.any((other) => other.id == document.id), isFalse);
-    await expectLater(
-      cash.registerNumber(document.id, series: 'FT01', number: '${number}9'),
-      failsFor(CashFailureReason.outdated),
-    );
-    final another = left
-        .where((other) => other.typeName == 'Factura')
-        .firstOrNull;
-    if (another != null) {
-      await expectLater(
-        cash.registerNumber(another.id, series: 'ft01', number: number),
-        failsFor(CashFailureReason.numberTaken),
-      );
-    }
+    // La venta guarda la factura que se pidió y a nombre de quién, para emitirla fuera.
+    final charged = (await cash.sale(sale.id)).documents.single;
+    expect(charged.typeName, 'Factura');
+    expect(charged.buyer!.documentType, 'RUC');
+    expect(charged.buyer!.documentNumber, '20123456789');
+    expect(charged.buyer!.name, 'Pruebas Automáticas SAC');
 
     // La caja de hoy es la primera del historial, aún abierta y sin arqueo, y su detalle
     // trae lo cobrado con cada método, la entrada de efectivo y cuántas ventas lleva.
@@ -599,20 +582,8 @@ void main() {
         failsFor(CashFailureReason.outdated),
       );
 
-      // Su boleta y la nota de crédito que la anula se anotan, para no dejarlas pendientes.
-      final stamp = DateTime.now().millisecondsSinceEpoch;
-      final documents = (await cash.pendingDocuments())
-          .where((document) => document.saleId == last.id)
-          .toList();
-      // La boleta, la nota de crédito de lo devuelto y la de la anulación.
-      expect(documents.length, greaterThanOrEqualTo(2));
-      for (final (index, document) in documents.indexed) {
-        await cash.registerNumber(
-          document.id,
-          series: 'PR0$index',
-          number: '$stamp',
-        );
-      }
+      // Anulada, su ticket se sigue pudiendo ver e imprimir: dice que está anulada.
+      expect(await cash.ticket(last.id), isNotEmpty);
 
       if (opened) {
         final session = (await cash.current())!;
@@ -748,19 +719,6 @@ void main() {
           ),
         ),
       );
-
-      // Sus comprobantes se anotan, para no dejarlos pendientes.
-      final stamp = DateTime.now().millisecondsSinceEpoch;
-      final documents = (await cash.pendingDocuments())
-          .where((document) => document.saleId == sale.id)
-          .toList();
-      for (final (index, document) in documents.indexed) {
-        await cash.registerNumber(
-          document.id,
-          series: 'AD0$index',
-          number: '$stamp',
-        );
-      }
 
       if (opened) {
         final session = (await cash.current())!;

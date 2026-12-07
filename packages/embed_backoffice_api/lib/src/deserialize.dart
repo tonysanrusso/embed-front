@@ -28,7 +28,10 @@ import 'package:embed_backoffice_api/src/model/client_term_response.dart';
 import 'package:embed_backoffice_api/src/model/country_response.dart';
 import 'package:embed_backoffice_api/src/model/field_error.dart';
 import 'package:embed_backoffice_api/src/model/page_metadata.dart';
+import 'package:embed_backoffice_api/src/model/platform_user_invite_request.dart';
+import 'package:embed_backoffice_api/src/model/platform_user_invited_response.dart';
 import 'package:embed_backoffice_api/src/model/platform_user_response.dart';
+import 'package:embed_backoffice_api/src/model/platform_user_status_request.dart';
 import 'package:embed_backoffice_api/src/model/problem_detail.dart';
 import 'package:embed_backoffice_api/src/model/token_response.dart';
 
@@ -125,11 +128,17 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return FieldError.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'PageMetadata':
           return PageMetadata.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'PlatformUserInviteRequest':
+          return PlatformUserInviteRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'PlatformUserInvitedResponse':
+          return PlatformUserInvitedResponse.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'PlatformUserResponse':
           return PlatformUserResponse.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'PlatformUserRole':
           
           
+        case 'PlatformUserStatusRequest':
+          return PlatformUserStatusRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ProblemDetail':
           return ProblemDetail.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'TokenResponse':

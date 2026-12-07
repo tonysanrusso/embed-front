@@ -19,7 +19,7 @@ class BusinessLogoCard extends ConsumerStatefulWidget {
   const BusinessLogoCard({super.key});
 
   /// Con ese lado mayor sobra para un ticket, y pesa poco.
-  static const maxSide = 512;
+  static const _maxSide = 512;
 
   @override
   ConsumerState<BusinessLogoCard> createState() => _BusinessLogoCardState();
@@ -57,7 +57,7 @@ class _BusinessLogoCardState extends ConsumerState<BusinessLogoCard> {
 
   Future<void> _choose() => _run((editor) async {
     final image = await ref.read(imagePickerProvider)(
-      maxSide: BusinessLogoCard.maxSide,
+      maxSide: BusinessLogoCard._maxSide,
     );
     // Sin imagen, se ha cerrado sin elegir: no cambia nada.
     if (image != null) {

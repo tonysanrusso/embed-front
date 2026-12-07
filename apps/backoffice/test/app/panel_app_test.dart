@@ -19,6 +19,7 @@ import '../support/fake_base_catalogs_gateway.dart';
 import '../support/fake_base_texts_gateway.dart';
 import '../support/fake_centers_gateway.dart';
 import '../support/fake_offering.dart';
+import '../support/fake_panel_team_gateway.dart';
 import '../support/panel_harness.dart';
 
 void main() {
@@ -53,6 +54,7 @@ void main() {
           appVersionsGatewayProvider.overrideWithValue(
             FakeAppVersionsGateway(),
           ),
+          panelTeamGatewayProvider.overrideWithValue(FakePanelTeamGateway()),
           clientTermsGatewayProvider.overrideWithValue(
             FakeClientTermsGateway({
               'CLIENTA': const ClientTermData(
@@ -124,15 +126,31 @@ void main() {
     expect(find.widgetWithText(FilledButton, 'Nuevo centro'), findsOneWidget);
   });
 
+  testWidgets('un superadmin lleva el equipo del panel', (tester) async {
+    await start(tester);
+    await signIn(tester);
+
+    await tester.tap(find.text('Equipo del panel'));
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(FilledButton, 'Añadir persona'), findsOneWidget);
+    expect(find.text('Eres tú'), findsOneWidget);
+  });
+
   testWidgets('quien es de soporte lo ve dicho junto a su nombre', (
     tester,
   ) async {
-    session.user = const PanelUser(fullName: 'Irene Campos', superadmin: false);
+    session.user = const PanelUser(
+      id: 'irene',
+      fullName: 'Irene Campos',
+      superadmin: false,
+    );
     await start(tester);
     await signIn(tester);
 
     expect(find.text('Irene Campos'), findsOneWidget);
     expect(find.text('Soporte'), findsOneWidget);
+    // El equipo del panel solo lo lleva un superadmin.
+    expect(find.text('Equipo del panel'), findsNothing);
   });
 
   testWidgets('una cuenta que no es del equipo de la plataforma no entra', (

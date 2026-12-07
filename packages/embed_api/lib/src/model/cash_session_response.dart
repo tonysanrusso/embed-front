@@ -49,8 +49,6 @@ class CashSessionResponse {
     required  this.movements,
 
     required  this.sales,
-
-    required  this.pendingDocuments,
   });
 
   @JsonKey(
@@ -239,19 +237,6 @@ class CashSessionResponse {
 
 
 
-      /// Ventas de la sesion cuyo comprobante aun no tiene numero
-  @JsonKey(
-    
-    name: r'pendingDocuments',
-    required: true,
-    includeIfNull: false,
-  )
-
-
-  final int pendingDocuments;
-
-
-
 
 
     @override
@@ -270,8 +255,7 @@ class CashSessionResponse {
       other.closingNotes == closingNotes &&
       other.byMethod == byMethod &&
       other.movements == movements &&
-      other.sales == sales &&
-      other.pendingDocuments == pendingDocuments;
+      other.sales == sales;
 
     @override
     int get hashCode =>
@@ -289,8 +273,7 @@ class CashSessionResponse {
         closingNotes.hashCode +
         byMethod.hashCode +
         movements.hashCode +
-        sales.hashCode +
-        pendingDocuments.hashCode;
+        sales.hashCode;
 
   factory CashSessionResponse.fromJson(Map<String, dynamic> json) => _$CashSessionResponseFromJson(json);
 

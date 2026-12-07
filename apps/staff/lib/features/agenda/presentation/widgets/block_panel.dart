@@ -6,6 +6,7 @@ import 'package:embed_shared/ui/app_colors.dart';
 import '../../../../core/ui/clock_text.dart';
 
 import 'package:embed_shared/ui/widgets/notice_banner.dart';
+import 'package:embed_shared/ui/widgets/side_panel.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../application/agenda_controller.dart';
@@ -118,126 +119,89 @@ class _BlockPanelState extends ConsumerState<BlockPanel> {
           entry.appointmentId,
     }.length;
 
-    return Stack(
+    return SidePanel.narrow(
+      onDismiss: _busy ? null : widget.onClose,
       children: [
-        Positioned.fill(
-          child: GestureDetector(
-            onTap: _busy ? null : widget.onClose,
-            child: const ColoredBox(color: Color(0x33000000)),
-          ),
+        Text(
+          block == null ? l10n.blockNewTitle : block.reason,
+          style: text.headlineMedium,
         ),
-        Align(
-          alignment: AlignmentDirectional.centerEnd,
-          child: Material(
-            color: AppColors.white,
-            child: SizedBox(
-              width: 440,
-              height: double.infinity,
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(28, 28, 28, 24),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(
-                      block == null ? l10n.blockNewTitle : block.reason,
-                      style: text.headlineMedium,
-                    ),
-                    const SizedBox(height: 4),
-                    Text(about, style: muted),
-                    const SizedBox(height: 18),
-                    if (block != null)
-                      Text(
-                        l10n.timeRange(
-                          clockText(block.span.start),
-                          clockText(block.span.end),
-                        ),
-                        style: text.titleMedium,
-                      )
-                    else ...[
-                      _TimeRow(
-                        label: l10n.blockFrom,
-                        minute: _start,
-                        // Empieza antes de acabar.
-                        earliest: widget.daySpan.start,
-                        latest: _end - _step,
-                        step: _step,
-                        onChanged: _busy
-                            ? null
-                            : (minute) => setState(() => _start = minute),
-                      ),
-                      _TimeRow(
-                        label: l10n.blockTo,
-                        minute: _end,
-                        earliest: _start + _step,
-                        latest: _latest,
-                        step: _step,
-                        onChanged: _busy
-                            ? null
-                            : (minute) => setState(() => _end = minute),
-                      ),
-                      const SizedBox(height: 12),
-                      TextField(
-                        controller: _reason,
-                        onChanged: (_) => setState(() {}),
-                        maxLength: 300,
-                        textCapitalization: TextCapitalization.sentences,
-                        decoration: InputDecoration(
-                          labelText: l10n.blockReason,
-                          hintText: l10n.blockReasonHint,
-                          counterText: '',
-                        ),
-                      ),
-                      if (clashing > 0) ...[
-                        const SizedBox(height: 12),
-                        NoticeBanner(
-                          text: l10n.blockClashes(clashing),
-                          blocking: false,
-                        ),
-                      ],
-                    ],
-                    if (failure != null) ...[
-                      const SizedBox(height: 12),
-                      NoticeBanner(
-                        text: switch (failure.reason) {
-                          AgendaFailureReason.unreachable =>
-                            l10n.errorUnreachable,
-                          AgendaFailureReason.centerSuspended =>
-                            l10n.errorCenterSuspended,
-                          AgendaFailureReason.outdated => l10n.blockGone,
-                          _ => l10n.errorUnexpected,
-                        },
-                      ),
-                    ],
-                    const SizedBox(height: 20),
-                    if (block == null)
-                      FilledButton(
-                        onPressed: _busy || _reason.text.trim().isEmpty
-                            ? null
-                            : _add,
-                        child: Text(l10n.blockAdd),
-                      )
-                    else
-                      OutlinedButton(
-                        onPressed: _busy
-                            ? null
-                            : () => _run(
-                                (controller) =>
-                                    controller.removeBlock(block.id),
-                              ),
-                        child: Text(l10n.blockRemove),
-                      ),
-                    const SizedBox(height: 8),
-                    TextButton(
-                      onPressed: _busy ? null : widget.onClose,
-                      child: Text(
-                        block == null ? l10n.cancel : l10n.blockClose,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+        const SizedBox(height: 4),
+        Text(about, style: muted),
+        const SizedBox(height: 18),
+        if (block != null)
+          Text(
+            l10n.timeRange(
+              clockText(block.span.start),
+              clockText(block.span.end),
+            ),
+            style: text.titleMedium,
+          )
+        else ...[
+          _TimeRow(
+            label: l10n.blockFrom,
+            minute: _start,
+            // Empieza antes de acabar.
+            earliest: widget.daySpan.start,
+            latest: _end - _step,
+            step: _step,
+            onChanged: _busy
+                ? null
+                : (minute) => setState(() => _start = minute),
+          ),
+          _TimeRow(
+            label: l10n.blockTo,
+            minute: _end,
+            earliest: _start + _step,
+            latest: _latest,
+            step: _step,
+            onChanged: _busy ? null : (minute) => setState(() => _end = minute),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _reason,
+            onChanged: (_) => setState(() {}),
+            maxLength: 300,
+            textCapitalization: TextCapitalization.sentences,
+            decoration: InputDecoration(
+              labelText: l10n.blockReason,
+              hintText: l10n.blockReasonHint,
+              counterText: '',
             ),
           ),
+          if (clashing > 0) ...[
+            const SizedBox(height: 12),
+            NoticeBanner(text: l10n.blockClashes(clashing), blocking: false),
+          ],
+        ],
+        if (failure != null) ...[
+          const SizedBox(height: 12),
+          NoticeBanner(
+            text: switch (failure.reason) {
+              AgendaFailureReason.unreachable => l10n.errorUnreachable,
+              AgendaFailureReason.centerSuspended => l10n.errorCenterSuspended,
+              AgendaFailureReason.outdated => l10n.blockGone,
+              _ => l10n.errorUnexpected,
+            },
+          ),
+        ],
+        const SizedBox(height: 20),
+        if (block == null)
+          FilledButton(
+            onPressed: _busy || _reason.text.trim().isEmpty ? null : _add,
+            child: Text(l10n.blockAdd),
+          )
+        else
+          OutlinedButton(
+            onPressed: _busy
+                ? null
+                : () => _run((controller) => controller.removeBlock(block.id)),
+            child: Text(l10n.blockRemove),
+          ),
+        const SizedBox(height: 8),
+        TextButton(
+          onPressed: _busy ? null : widget.onClose,
+          child: Text(block == null ? l10n.cancel : l10n.blockClose),
         ),
       ],
     );

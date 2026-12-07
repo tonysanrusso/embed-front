@@ -40,6 +40,8 @@ class EmployeeCreateRequest {
      this.clinicalPermission,
 
      this.schedulingPermission = false,
+
+     this.chargingPermission = false,
   });
 
   @JsonKey(
@@ -182,6 +184,19 @@ class EmployeeCreateRequest {
 
 
 
+      /// Permiso expreso para que quien atiende cobre las citas en las que trabaja, sin llevar la caja. Recepcion y administracion ya cobran: en ellas no cambia nada. 
+  @JsonKey(
+    defaultValue: false,
+    name: r'chargingPermission',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final bool? chargingPermission;
+
+
+
 
 
     @override
@@ -196,7 +211,8 @@ class EmployeeCreateRequest {
       other.color == color &&
       other.roles == roles &&
       other.clinicalPermission == clinicalPermission &&
-      other.schedulingPermission == schedulingPermission;
+      other.schedulingPermission == schedulingPermission &&
+      other.chargingPermission == chargingPermission;
 
     @override
     int get hashCode =>
@@ -210,7 +226,8 @@ class EmployeeCreateRequest {
         color.hashCode +
         roles.hashCode +
         clinicalPermission.hashCode +
-        schedulingPermission.hashCode;
+        schedulingPermission.hashCode +
+        chargingPermission.hashCode;
 
   factory EmployeeCreateRequest.fromJson(Map<String, dynamic> json) => _$EmployeeCreateRequestFromJson(json);
 

@@ -745,7 +745,7 @@ _responseData = rawData == null ? null : deserialize<ClientVisitsResponse, Clien
   }
 
   /// Guarda una respuesta de la clienta a una autorizacion
-  /// Fuera de una cita: por ejemplo, cuando acepta las comunicaciones comerciales al registrarse. Queda guardada con la fecha y la version del texto publicado; las respuestas anteriores se conservan. Dentro de una cita se usa el flujo guiado, que ademas avanza sus pasos.  Si el centro no tiene publicado ese texto se rechaza (&#x60;ERR-CLI-4225&#x60;), y si la clienta es menor de edad hacen falta los datos de su tutor (&#x60;ERR-CLI-4226&#x60;). 
+  /// Fuera de una cita: por ejemplo, cuando acepta las comunicaciones comerciales al registrarse. Queda guardada con la fecha y la version del texto publicado; las respuestas anteriores se conservan. Dentro de una cita se usa el flujo guiado, que ademas avanza sus pasos. La guarda recepcion, o quien la esta atendiendo ahora; si no, &#x60;ERR-CLI-403&#x60;.  Si el centro no tiene publicado ese texto se rechaza (&#x60;ERR-CLI-4225&#x60;), y si la clienta es menor de edad hacen falta los datos de su tutor (&#x60;ERR-CLI-4226&#x60;). 
   ///
   /// Parameters:
   /// * [id] - Identificador del recurso (UUID)
@@ -1030,7 +1030,7 @@ _responseData = rawData == null ? null : deserialize<ClientPageResponse, ClientP
   }
 
   /// Rectifica los datos de una clienta
-  /// Administradores y recepcion. Sustituye la ficha entera, con sus etiquetas y sus datos fiscales. Queda registrado en la auditoria. 
+  /// Administradores y recepcion; y quien solo atiende, la de alguien a quien esta atendiendo ahora (ha llegado a una cita en la que hace algun servicio): asi puede completarle los datos que su servicio exige sin nadie en recepcion. En otro caso, &#x60;ERR-CLI-403&#x60;. Sustituye la ficha entera, con sus etiquetas y sus datos fiscales. Queda registrado en la auditoria. 
   ///
   /// Parameters:
   /// * [id] - Identificador del recurso (UUID)

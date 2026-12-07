@@ -32,7 +32,7 @@ class ServicePicker extends ConsumerStatefulWidget {
     required this.onClose,
     this.initial,
     this.preferred,
-    this.anonymous = false,
+    required this.anonymous,
     super.key,
   });
 
@@ -139,7 +139,7 @@ class _ServicePickerState extends ConsumerState<ServicePicker> {
             child: GestureDetector(
               onTap: widget.onClose,
               child: const ColoredBox(
-                color: Color(0x66222120),
+                color: AppColors.veil,
                 child: SizedBox.expand(),
               ),
             ),

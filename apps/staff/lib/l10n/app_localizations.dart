@@ -565,7 +565,7 @@ abstract class AppLocalizations {
   /// No description provided for @cashFailureClosed.
   ///
   /// In es, this message translates to:
-  /// **'La caja está cerrada. Ábrela para seguir.'**
+  /// **'La caja está cerrada. Hay que abrirla para seguir.'**
   String get cashFailureClosed;
 
   /// No description provided for @cashFailureAlreadyOpen.
@@ -808,102 +808,6 @@ abstract class AppLocalizations {
   /// **'No se ha podido cambiar el saldo a favor. Inténtalo de nuevo.'**
   String get saleCreditError;
 
-  /// No description provided for @cashDocuments.
-  ///
-  /// In es, this message translates to:
-  /// **'{count, plural, =1{1 comprobante sin número} other{{count} comprobantes sin número}}'**
-  String cashDocuments(int count);
-
-  /// No description provided for @documentsTitle.
-  ///
-  /// In es, this message translates to:
-  /// **'Comprobantes sin número'**
-  String get documentsTitle;
-
-  /// No description provided for @documentsCount.
-  ///
-  /// In es, this message translates to:
-  /// **'{count, plural, =1{1 POR ANOTAR} other{{count} POR ANOTAR}}'**
-  String documentsCount(int count);
-
-  /// No description provided for @documentsNone.
-  ///
-  /// In es, this message translates to:
-  /// **'No queda ninguno por anotar.'**
-  String get documentsNone;
-
-  /// No description provided for @documentsLoadError.
-  ///
-  /// In es, this message translates to:
-  /// **'No se han podido cargar los comprobantes.'**
-  String get documentsLoadError;
-
-  /// No description provided for @documentUnnumbered.
-  ///
-  /// In es, this message translates to:
-  /// **'Sin número'**
-  String get documentUnnumbered;
-
-  /// No description provided for @documentChargedAt.
-  ///
-  /// In es, this message translates to:
-  /// **'Cobrado el {when}'**
-  String documentChargedAt(String when);
-
-  /// No description provided for @documentBuyerName.
-  ///
-  /// In es, this message translates to:
-  /// **'A nombre de'**
-  String get documentBuyerName;
-
-  /// No description provided for @documentBuyerNobody.
-  ///
-  /// In es, this message translates to:
-  /// **'Sin datos'**
-  String get documentBuyerNobody;
-
-  /// No description provided for @documentBuyerAddress.
-  ///
-  /// In es, this message translates to:
-  /// **'Dirección'**
-  String get documentBuyerAddress;
-
-  /// No description provided for @documentSeries.
-  ///
-  /// In es, this message translates to:
-  /// **'Serie'**
-  String get documentSeries;
-
-  /// No description provided for @documentNumber.
-  ///
-  /// In es, this message translates to:
-  /// **'Número'**
-  String get documentNumber;
-
-  /// No description provided for @documentRegister.
-  ///
-  /// In es, this message translates to:
-  /// **'Anotar el número'**
-  String get documentRegister;
-
-  /// No description provided for @documentRegistering.
-  ///
-  /// In es, this message translates to:
-  /// **'Anotando…'**
-  String get documentRegistering;
-
-  /// No description provided for @documentRegisterError.
-  ///
-  /// In es, this message translates to:
-  /// **'No se ha podido anotar. Inténtalo de nuevo.'**
-  String get documentRegisterError;
-
-  /// No description provided for @cashFailureNumberTaken.
-  ///
-  /// In es, this message translates to:
-  /// **'Ese número ya está anotado en otro comprobante de la misma serie.'**
-  String get cashFailureNumberTaken;
-
   /// No description provided for @depositTitle.
   ///
   /// In es, this message translates to:
@@ -1088,6 +992,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'POR MÉTODO'**
   String get historyByMethod;
+
+  /// No description provided for @historyMethodFee.
+  ///
+  /// In es, this message translates to:
+  /// **'Comisión estimada {fee} · te llegan {received}'**
+  String historyMethodFee(String fee, String received);
 
   /// No description provided for @historyMovements.
   ///
@@ -1494,7 +1404,7 @@ abstract class AppLocalizations {
   /// No description provided for @salePaidDocumentPending.
   ///
   /// In es, this message translates to:
-  /// **'Emítelo fuera y anota su número en «Comprobantes sin número», en la Caja.'**
+  /// **'Se emite fuera de la app y se entrega aparte: el ticket no lo sustituye.'**
   String get salePaidDocumentPending;
 
   /// No description provided for @saleBuyerAdd.
@@ -1532,6 +1442,24 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Nombre'**
   String get saleBuyerName;
+
+  /// No description provided for @saleBuyerFor.
+  ///
+  /// In es, this message translates to:
+  /// **'A nombre de {who}'**
+  String saleBuyerFor(String who);
+
+  /// No description provided for @saleBuyerNumberOptional.
+  ///
+  /// In es, this message translates to:
+  /// **'{type} (opcional)'**
+  String saleBuyerNumberOptional(String type);
+
+  /// No description provided for @saleBuyerOtherDocument.
+  ///
+  /// In es, this message translates to:
+  /// **'Otro documento'**
+  String get saleBuyerOtherDocument;
 
   /// No description provided for @saleBuyerLegalName.
   ///
@@ -1593,6 +1521,24 @@ abstract class AppLocalizations {
   /// **'Cobrado.'**
   String get salePaid;
 
+  /// No description provided for @saleTicketPrint.
+  ///
+  /// In es, this message translates to:
+  /// **'Imprimir el ticket'**
+  String get saleTicketPrint;
+
+  /// No description provided for @ticketPrinting.
+  ///
+  /// In es, this message translates to:
+  /// **'Imprimiendo…'**
+  String get ticketPrinting;
+
+  /// No description provided for @saleTicketPrintError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se ha podido imprimir el ticket. Comprueba que la impresora está encendida y conectada, y vuelve a intentarlo.'**
+  String get saleTicketPrintError;
+
   /// No description provided for @saleTicketView.
   ///
   /// In es, this message translates to:
@@ -1628,6 +1574,36 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Enviar el ticket'**
   String get saleTicketSend;
+
+  /// No description provided for @saleTicketWhatsapp.
+  ///
+  /// In es, this message translates to:
+  /// **'Pasar el ticket por WhatsApp'**
+  String get saleTicketWhatsapp;
+
+  /// No description provided for @saleTicketWhatsappPhone.
+  ///
+  /// In es, this message translates to:
+  /// **'WhatsApp, con el prefijo (+51…)'**
+  String get saleTicketWhatsappPhone;
+
+  /// No description provided for @saleTicketWhatsappOpened.
+  ///
+  /// In es, this message translates to:
+  /// **'WhatsApp se ha abierto con el mensaje y el enlace al ticket: solo falta enviarlo.'**
+  String get saleTicketWhatsappOpened;
+
+  /// No description provided for @saleTicketWhatsappError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se ha podido abrir WhatsApp en este dispositivo.'**
+  String get saleTicketWhatsappError;
+
+  /// No description provided for @cashFailurePhone.
+  ///
+  /// In es, this message translates to:
+  /// **'Falta el número de WhatsApp, con el prefijo del país.'**
+  String get cashFailurePhone;
 
   /// No description provided for @saleTicketSending.
   ///
@@ -2100,7 +2076,7 @@ abstract class AppLocalizations {
   /// No description provided for @completeDataByReception.
   ///
   /// In es, this message translates to:
-  /// **'Antes de que firme, recepción tiene que completar su documento y su fecha de nacimiento.'**
+  /// **'Antes de que firme hay que completar su documento y su fecha de nacimiento. Lo hace recepción o quien la atiende.'**
   String get completeDataByReception;
 
   /// No description provided for @completeDataStillMissing.
@@ -2618,6 +2594,42 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'POR ESCRIBIR'**
   String get myDayToWrite;
+
+  /// No description provided for @myDaySchedule.
+  ///
+  /// In es, this message translates to:
+  /// **'Mi horario'**
+  String get myDaySchedule;
+
+  /// No description provided for @ownScheduleCard.
+  ///
+  /// In es, this message translates to:
+  /// **'TU HORARIO'**
+  String get ownScheduleCard;
+
+  /// No description provided for @ownScheduleToday.
+  ///
+  /// In es, this message translates to:
+  /// **'Hoy, {day}'**
+  String ownScheduleToday(String day);
+
+  /// No description provided for @ownScheduleRest.
+  ///
+  /// In es, this message translates to:
+  /// **'Descanso'**
+  String get ownScheduleRest;
+
+  /// No description provided for @ownScheduleNone.
+  ///
+  /// In es, this message translates to:
+  /// **'No tienes horario puesto en estos días.'**
+  String get ownScheduleNone;
+
+  /// No description provided for @ownScheduleAbout.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu horario y tus ausencias los lleva quien administra el centro.'**
+  String get ownScheduleAbout;
 
   /// No description provided for @myDayNothingToWrite.
   ///
@@ -5655,6 +5667,78 @@ abstract class AppLocalizations {
   /// **'La caja los ofrece en este orden.'**
   String get cashSettingsMethodsOrder;
 
+  /// No description provided for @cashSettingsFeeNone.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin comisión'**
+  String get cashSettingsFeeNone;
+
+  /// No description provided for @cashSettingsFee.
+  ///
+  /// In es, this message translates to:
+  /// **'Comisión {fee}'**
+  String cashSettingsFee(String fee);
+
+  /// No description provided for @cashSettingsFeePercent.
+  ///
+  /// In es, this message translates to:
+  /// **'{percent} %'**
+  String cashSettingsFeePercent(String percent);
+
+  /// No description provided for @cashSettingsFeeFixed.
+  ///
+  /// In es, this message translates to:
+  /// **'{amount} por cobro'**
+  String cashSettingsFeeFixed(String amount);
+
+  /// No description provided for @cashSettingsFeeChange.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar'**
+  String get cashSettingsFeeChange;
+
+  /// No description provided for @cashSettingsFeeHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo que tu proveedor te descuenta de cada cobro, con sus impuestos. La clienta paga lo mismo.'**
+  String get cashSettingsFeeHint;
+
+  /// No description provided for @cashSettingsFeePercentLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Porcentaje'**
+  String get cashSettingsFeePercentLabel;
+
+  /// No description provided for @cashSettingsFeePercentInvalid.
+  ///
+  /// In es, this message translates to:
+  /// **'De 0 a {max}'**
+  String cashSettingsFeePercentInvalid(String max);
+
+  /// No description provided for @cashSettingsFeeFixedLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Fijo por cobro (opcional)'**
+  String get cashSettingsFeeFixedLabel;
+
+  /// No description provided for @cashSettingsFeeFixedInvalid.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe un importe, o déjalo vacío.'**
+  String get cashSettingsFeeFixedInvalid;
+
+  /// No description provided for @cashSettingsFeeExample.
+  ///
+  /// In es, this message translates to:
+  /// **'De un cobro de {amount} te llegan {received}.'**
+  String cashSettingsFeeExample(String amount, String received);
+
+  /// No description provided for @cashSettingsFeeExampleNone.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin comisión: te llega todo lo que cobras.'**
+  String get cashSettingsFeeExampleNone;
+
   /// No description provided for @listMoveUp.
   ///
   /// In es, this message translates to:
@@ -5739,6 +5823,84 @@ abstract class AppLocalizations {
   /// **'De 1 a {max}'**
   String cashSettingsMonthsRange(int max);
 
+  /// No description provided for @ticketPrinterCard.
+  ///
+  /// In es, this message translates to:
+  /// **'IMPRESORA DE TICKETS'**
+  String get ticketPrinterCard;
+
+  /// No description provided for @ticketPrinterHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Una impresora térmica de rollo en el mostrador. Con ella, el ticket se imprime desde la caja.'**
+  String get ticketPrinterHint;
+
+  /// No description provided for @ticketPrinterNone.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin impresora'**
+  String get ticketPrinterNone;
+
+  /// No description provided for @ticketPrinterRoll58.
+  ///
+  /// In es, this message translates to:
+  /// **'Rollo de 58 mm'**
+  String get ticketPrinterRoll58;
+
+  /// No description provided for @ticketPrinterRoll80.
+  ///
+  /// In es, this message translates to:
+  /// **'Rollo de 80 mm'**
+  String get ticketPrinterRoll80;
+
+  /// No description provided for @ticketPrinterHost.
+  ///
+  /// In es, this message translates to:
+  /// **'Dirección en la red'**
+  String get ticketPrinterHost;
+
+  /// No description provided for @ticketPrinterHostHint.
+  ///
+  /// In es, this message translates to:
+  /// **'La dirección IP de la impresora en la red del centro. Las tablets la necesitan para imprimir; un ordenador imprime con la impresora que tiene instalada.'**
+  String get ticketPrinterHostHint;
+
+  /// No description provided for @ticketPrinterHostLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Dirección IP'**
+  String get ticketPrinterHostLabel;
+
+  /// No description provided for @ticketPrinterHostInvalid.
+  ///
+  /// In es, this message translates to:
+  /// **'Ejemplo: 192.168.1.50'**
+  String get ticketPrinterHostInvalid;
+
+  /// No description provided for @ticketPrinterOnCharge.
+  ///
+  /// In es, this message translates to:
+  /// **'Imprimir al cobrar'**
+  String get ticketPrinterOnCharge;
+
+  /// No description provided for @ticketPrinterOnChargeHint.
+  ///
+  /// In es, this message translates to:
+  /// **'El ticket sale solo al cobrar, sin pedirlo.'**
+  String get ticketPrinterOnChargeHint;
+
+  /// No description provided for @ticketPrinterSample.
+  ///
+  /// In es, this message translates to:
+  /// **'Imprimir una prueba'**
+  String get ticketPrinterSample;
+
+  /// No description provided for @ticketPrinterSampleError.
+  ///
+  /// In es, this message translates to:
+  /// **'La prueba no ha salido. Comprueba que la impresora está encendida y conectada, y que esa es su dirección.'**
+  String get ticketPrinterSampleError;
+
   /// No description provided for @agendaPreviousDay.
   ///
   /// In es, this message translates to:
@@ -5768,6 +5930,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Semana'**
   String get agendaViewWeek;
+
+  /// No description provided for @agendaViewRooms.
+  ///
+  /// In es, this message translates to:
+  /// **'Espacios'**
+  String get agendaViewRooms;
 
   /// No description provided for @agendaPreviousWeek.
   ///
@@ -7880,6 +8048,24 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'WhatsApp'**
   String get messageFieldWhatsapp;
+
+  /// No description provided for @messageFieldLink.
+  ///
+  /// In es, this message translates to:
+  /// **'Enlace al comprobante'**
+  String get messageFieldLink;
+
+  /// No description provided for @messageSampleLink.
+  ///
+  /// In es, this message translates to:
+  /// **'https://…/ticket'**
+  String get messageSampleLink;
+
+  /// No description provided for @messageWhenReceiptWhatsapp.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo abre quien cobra, desde la venta cobrada: lleva el enlace que abre el comprobante.'**
+  String get messageWhenReceiptWhatsapp;
 
   /// No description provided for @messagePreviewCard.
   ///
@@ -10467,6 +10653,12 @@ abstract class AppLocalizations {
   /// **'Método de pago aceptado o retirado'**
   String get activityPaymentMethodChanged;
 
+  /// No description provided for @activityPaymentMethodFeeChanged.
+  ///
+  /// In es, this message translates to:
+  /// **'Comisión de un método de pago cambiada'**
+  String get activityPaymentMethodFeeChanged;
+
   /// No description provided for @activityPinChanged.
   ///
   /// In es, this message translates to:
@@ -10622,6 +10814,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Documento cambiado'**
   String get activityTemplateUpdated;
+
+  /// No description provided for @activityTicketPrinterChanged.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambio en la impresora de tickets'**
+  String get activityTicketPrinterChanged;
 
   /// No description provided for @reportSales.
   ///
@@ -11048,6 +11246,276 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Sin cerrar'**
   String get clientVisitUnclosed;
+
+  /// No description provided for @myDayEmptyHintBooking.
+  ///
+  /// In es, this message translates to:
+  /// **'Si llega alguien sin cita, se le atiende desde aquí.'**
+  String get myDayEmptyHintBooking;
+
+  /// No description provided for @cashGlanceTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'CAJA'**
+  String get cashGlanceTitle;
+
+  /// No description provided for @cashGlanceClosed.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrada'**
+  String get cashGlanceClosed;
+
+  /// No description provided for @cashGlanceNeedsOpening.
+  ///
+  /// In es, this message translates to:
+  /// **'Para cobrar hay que abrirla.'**
+  String get cashGlanceNeedsOpening;
+
+  /// No description provided for @cashGlanceInCash.
+  ///
+  /// In es, this message translates to:
+  /// **'en efectivo'**
+  String get cashGlanceInCash;
+
+  /// No description provided for @cashGlanceOpenSince.
+  ///
+  /// In es, this message translates to:
+  /// **'Abierta desde el {day}'**
+  String cashGlanceOpenSince(String day);
+
+  /// No description provided for @cashGlanceStale.
+  ///
+  /// In es, this message translates to:
+  /// **'Se quedó abierta de otro día. Ciérrala y abre la de hoy.'**
+  String get cashGlanceStale;
+
+  /// No description provided for @cashGlanceDayOver.
+  ///
+  /// In es, this message translates to:
+  /// **'en efectivo. Todo atendido y cobrado.'**
+  String get cashGlanceDayOver;
+
+  /// No description provided for @cashGlanceError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se ha podido consultar la caja.'**
+  String get cashGlanceError;
+
+  /// No description provided for @teamCharging.
+  ///
+  /// In es, this message translates to:
+  /// **'Puede cobrar sus citas'**
+  String get teamCharging;
+
+  /// No description provided for @teamChargingHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Cobra lo que atiende. No abre ni cierra la caja, ni ve las ventas de las demás.'**
+  String get teamChargingHint;
+
+  /// No description provided for @permissionCharging.
+  ///
+  /// In es, this message translates to:
+  /// **'Permiso de cobrar'**
+  String get permissionCharging;
+
+  /// No description provided for @activityChargingPermissionGranted.
+  ///
+  /// In es, this message translates to:
+  /// **'Permiso de cobrar concedido'**
+  String get activityChargingPermissionGranted;
+
+  /// No description provided for @activityChargingPermissionRevoked.
+  ///
+  /// In es, this message translates to:
+  /// **'Permiso de cobrar retirado'**
+  String get activityChargingPermissionRevoked;
+
+  /// No description provided for @scheduleAffectedFrom.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 cita ya reservada de las dos semanas siguientes a ese día queda fuera de su horario.} other{{count} citas ya reservadas de las dos semanas siguientes a ese día quedan fuera de su horario.}} No se cancelan solas: revísalas en la agenda.'**
+  String scheduleAffectedFrom(int count);
+
+  /// No description provided for @flowOfTheVisit.
+  ///
+  /// In es, this message translates to:
+  /// **'LO DE ANTES DE EMPEZAR'**
+  String get flowOfTheVisit;
+
+  /// No description provided for @stepLeftUndone.
+  ///
+  /// In es, this message translates to:
+  /// **'No se hizo'**
+  String get stepLeftUndone;
+
+  /// No description provided for @documentDiscardDraft.
+  ///
+  /// In es, this message translates to:
+  /// **'Descartar los cambios'**
+  String get documentDiscardDraft;
+
+  /// No description provided for @documentDiscardDraftHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Hay cambios guardados que aún no se han publicado.'**
+  String get documentDiscardDraftHint;
+
+  /// No description provided for @documentDiscardDraftAsk.
+  ///
+  /// In es, this message translates to:
+  /// **'Se pierden los cambios guardados. Lo que está en uso sigue como está.'**
+  String get documentDiscardDraftAsk;
+
+  /// No description provided for @activityTemplateDiscarded.
+  ///
+  /// In es, this message translates to:
+  /// **'Documento sin publicar descartado'**
+  String get activityTemplateDiscarded;
+
+  /// No description provided for @activityTemplateDraftDiscarded.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambios de un documento descartados'**
+  String get activityTemplateDraftDiscarded;
+
+  /// No description provided for @saleSoldBy.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo vendió {name}'**
+  String saleSoldBy(String name);
+
+  /// No description provided for @saleSellerAsk.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Quién lo vendió?'**
+  String get saleSellerAsk;
+
+  /// No description provided for @saleSellerNobody.
+  ///
+  /// In es, this message translates to:
+  /// **'Nadie en concreto'**
+  String get saleSellerNobody;
+
+  /// No description provided for @catalogTax.
+  ///
+  /// In es, this message translates to:
+  /// **'IMPUESTO'**
+  String get catalogTax;
+
+  /// No description provided for @myMomentLate.
+  ///
+  /// In es, this message translates to:
+  /// **'{minutes} min tarde'**
+  String myMomentLate(int minutes);
+
+  /// No description provided for @myMomentOverrun.
+  ///
+  /// In es, this message translates to:
+  /// **'Se alarga {minutes} min'**
+  String myMomentOverrun(int minutes);
+
+  /// No description provided for @activityEveryone.
+  ///
+  /// In es, this message translates to:
+  /// **'Todo el equipo'**
+  String get activityEveryone;
+
+  /// No description provided for @teamRosterCard.
+  ///
+  /// In es, this message translates to:
+  /// **'CUADRANTE'**
+  String get teamRosterCard;
+
+  /// No description provided for @teamRosterPrevious.
+  ///
+  /// In es, this message translates to:
+  /// **'Semana anterior'**
+  String get teamRosterPrevious;
+
+  /// No description provided for @teamRosterNext.
+  ///
+  /// In es, this message translates to:
+  /// **'Semana siguiente'**
+  String get teamRosterNext;
+
+  /// No description provided for @teamRosterThisWeek.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta semana'**
+  String get teamRosterThisWeek;
+
+  /// No description provided for @teamRosterNobody.
+  ///
+  /// In es, this message translates to:
+  /// **'Nadie atiende todavía. Cuando alguien tenga horario, saldrá aquí.'**
+  String get teamRosterNobody;
+
+  /// No description provided for @teamHandoverCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Tiene 1 cita por venir.} other{Tiene {count} citas por venir.}}'**
+  String teamHandoverCount(int count);
+
+  /// No description provided for @teamHandoverAbout.
+  ///
+  /// In es, this message translates to:
+  /// **'Mientras las tenga no puede dejar de atender. Pásalas de una vez a otra persona: las que no quepan se quedan como están y te decimos cuáles son.'**
+  String get teamHandoverAbout;
+
+  /// No description provided for @teamHandoverNobody.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay nadie más que atienda a quien pasárselas: muévelas o cancélalas desde la agenda.'**
+  String get teamHandoverNobody;
+
+  /// No description provided for @teamHandoverTo.
+  ///
+  /// In es, this message translates to:
+  /// **'PASARLAS A'**
+  String get teamHandoverTo;
+
+  /// No description provided for @teamHandoverDo.
+  ///
+  /// In es, this message translates to:
+  /// **'Pasar las citas'**
+  String get teamHandoverDo;
+
+  /// No description provided for @teamHandoverMoved.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{No se ha podido pasar ninguna cita a {name}.} =1{1 cita pasada a {name}.} other{{count} citas pasadas a {name}.}}'**
+  String teamHandoverMoved(int count, String name);
+
+  /// No description provided for @teamHandoverLeft.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Esta no ha cabido y sigue como estaba. Muévela desde la agenda:} other{Estas {count} no han cabido y siguen como estaban. Muévelas desde la agenda:}}'**
+  String teamHandoverLeft(int count);
+
+  /// No description provided for @catalogVariantNoPhases.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin fases propias'**
+  String get catalogVariantNoPhases;
+
+  /// No description provided for @catalogVariantOwnPhases.
+  ///
+  /// In es, this message translates to:
+  /// **'Con fases propias'**
+  String get catalogVariantOwnPhases;
+
+  /// No description provided for @catalogVariantByLevel.
+  ///
+  /// In es, this message translates to:
+  /// **'SU PRECIO SEGÚN EL NIVEL (EN BLANCO, EL DE LA VARIANTE)'**
+  String get catalogVariantByLevel;
+
+  /// No description provided for @activityAbout2.
+  ///
+  /// In es, this message translates to:
+  /// **'{what}: {subject}'**
+  String activityAbout2(String what, String subject);
 }
 
 class _AppLocalizationsDelegate

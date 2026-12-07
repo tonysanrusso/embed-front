@@ -34,6 +34,7 @@ String messageFieldName(AppLocalizations l10n, MessageField field) =>
       MessageField.centerAddress => l10n.messageFieldAddress,
       MessageField.centerPhone => l10n.messageFieldPhone,
       MessageField.centerWhatsapp => l10n.messageFieldWhatsapp,
+      MessageField.link => l10n.messageFieldLink,
     };
 
 /// Cuándo sale un mensaje, en una línea. El recordatorio por correo depende de las reglas
@@ -55,7 +56,10 @@ String messageWhen(
     l10n.messageWhenReschedule,
   (MessageKind.rescheduleNotice, MessageChannel.whatsapp) =>
     l10n.messageWhenRescheduleWhatsapp,
-  (MessageKind.receiptDelivery, _) => l10n.messageWhenReceipt,
+  (MessageKind.receiptDelivery, MessageChannel.email) =>
+    l10n.messageWhenReceipt,
+  (MessageKind.receiptDelivery, MessageChannel.whatsapp) =>
+    l10n.messageWhenReceiptWhatsapp,
   (MessageKind.signedDocument, _) => l10n.messageWhenSigned,
 };
 
@@ -85,5 +89,6 @@ Map<MessageField, String> messageSample(
     MessageField.centerAddress: contact.address ?? '',
     MessageField.centerPhone: contact.phone ?? '',
     MessageField.centerWhatsapp: contact.whatsapp ?? '',
+    MessageField.link: l10n.messageSampleLink,
   };
 }

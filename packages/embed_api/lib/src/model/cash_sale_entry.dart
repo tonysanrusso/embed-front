@@ -35,8 +35,6 @@ class CashSaleEntry {
 
      this.documentName,
 
-     this.documentNumber,
-
     required  this.kind,
 
     required  this.voided,
@@ -153,19 +151,6 @@ class CashSaleEntry {
 
 
 
-      /// Su serie y su numero. Falta mientras el centro no lo anota.
-  @JsonKey(
-    
-    name: r'documentNumber',
-    required: false,
-    includeIfNull: false,
-  )
-
-
-  final String? documentNumber;
-
-
-
   @JsonKey(
     
     name: r'kind',
@@ -252,7 +237,6 @@ class CashSaleEntry {
       other.paymentMethods == paymentMethods &&
       other.soldByName == soldByName &&
       other.documentName == documentName &&
-      other.documentNumber == documentNumber &&
       other.kind == kind &&
       other.voided == voided &&
       other.soldAt == soldAt &&
@@ -270,7 +254,6 @@ class CashSaleEntry {
         paymentMethods.hashCode +
         soldByName.hashCode +
         documentName.hashCode +
-        documentNumber.hashCode +
         kind.hashCode +
         voided.hashCode +
         soldAt.hashCode +

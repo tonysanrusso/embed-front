@@ -139,12 +139,23 @@ class _PinScreenState extends ConsumerState<PinScreen>
             child: Padding(
               padding: const EdgeInsets.all(56),
               child: roster.when(
+                // Al reintentar se ve que se está volviendo a pedir: si se quedara el
+                // aviso, parecería que el botón no hace nada.
+                skipLoadingOnRefresh: false,
                 loading: () => const Center(child: CircularProgressIndicator()),
-                error: (_, _) => Center(
+                error: (error, _) => Center(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(l10n.pinEmployeesError, style: text.bodyLarge),
+                      // Sin conexión no es lo mismo que un fallo: lo primero se arregla
+                      // mirando la red.
+                      Text(
+                        error is AccessFailure &&
+                                error.reason == AccessFailureReason.unreachable
+                            ? l10n.errorUnreachable
+                            : l10n.pinEmployeesError,
+                        style: text.bodyLarge,
+                      ),
                       const SizedBox(height: 16),
                       OutlinedButton(
                         onPressed: () => ref.invalidate(pinRosterProvider),

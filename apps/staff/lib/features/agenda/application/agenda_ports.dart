@@ -16,6 +16,13 @@ final agendaGatewayProvider = Provider<AgendaGateway>(
   (ref) => throw UnimplementedError('agendaGatewayProvider sin implementación'),
 );
 
+/// Cuántas personas atienden en el centro. Se pregunta una vez y se recuerda: de ello
+/// depende por dónde empieza quien atiende y además lleva el mostrador. Quien cambia el
+/// equipo lo da por caducado.
+final attendingCountProvider = FutureProvider<int>(
+  (ref) => ref.watch(agendaGatewayProvider).attendingCount(),
+);
+
 final sessionGatewayProvider = Provider<SessionGateway>(
   (ref) =>
       throw UnimplementedError('sessionGatewayProvider sin implementación'),

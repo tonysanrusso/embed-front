@@ -15,6 +15,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../application/catalog_editor.dart';
 import '../../domain/model/catalog.dart';
 import '../../domain/model/settings_failure.dart';
+import 'catalog_phases_editor.dart';
 import 'settings_failure_text.dart';
 
 /// Las variantes de un servicio: añadir una, cambiarla o quitarla. Cada cambio se guarda
@@ -22,12 +23,17 @@ import 'settings_failure_text.dart';
 class CatalogVariantsForm extends ConsumerStatefulWidget {
   const CatalogVariantsForm({
     required this.sheet,
+    required this.levels,
     required this.currency,
     required this.onChanged,
     super.key,
   });
 
   final ServiceSheet sheet;
+
+  /// Los niveles de profesional del centro: si los hay, cada variante puede costar
+  /// distinto según quién la haga.
+  final List<CatalogLevel> levels;
   final String currency;
 
   /// Han cambiado las variantes del servicio.
@@ -46,6 +52,12 @@ class _CatalogVariantsFormState extends ConsumerState<CatalogVariantsForm> {
   final _minutes = TextEditingController();
   final _price = TextEditingController();
 
+  /// El precio de la variante que se edita en cada nivel, por nivel.
+  final _levelPrices = <String, TextEditingController>{};
+
+  /// Las fases propias de la variante que se edita, tal como están escritas.
+  List<ServicePhase> _phases = const [];
+
   /// La variante que se está editando: su posición, o [_newVariant].
   int? _editing;
   bool _busy = false;
@@ -56,18 +68,30 @@ class _CatalogVariantsFormState extends ConsumerState<CatalogVariantsForm> {
     _name.dispose();
     _minutes.dispose();
     _price.dispose();
+    for (final field in _levelPrices.values) {
+      field.dispose();
+    }
     super.dispose();
   }
 
   void _edit(int index) => setState(() {
     final variant = index == _newVariant ? null : widget.sheet.variants[index];
     _editing = index;
+    _phases = variant?.phases ?? const [];
     _name.text = variant?.name ?? '';
     _minutes.text = variant?.durationMinutes?.toString() ?? '';
     _price.text = switch (variant?.price) {
       final price? => numberText(price),
       null => '',
     };
+    for (final level in widget.levels) {
+      _levelPrices
+          .putIfAbsent(level.id, TextEditingController.new)
+          .text = switch (variant?.levelPrices[level.id]) {
+        final price? => numberText(price),
+        null => '',
+      };
+    }
     _failure = null;
   });
 
@@ -103,20 +127,37 @@ class _CatalogVariantsFormState extends ConsumerState<CatalogVariantsForm> {
     final old = editing == null || editing == _newVariant
         ? null
         : variants[editing];
-    final phased = old?.phased ?? false;
+    final phased = _phases.isNotEmpty;
     final minutes = _minutes.text.trim();
     final price = _price.text.trim();
     final typed = ServiceVariant(
       id: old?.id,
       name: _name.text.trim(),
-      durationMinutes: phased ? old?.durationMinutes : int.tryParse(minutes),
+      durationMinutes: phased ? null : int.tryParse(minutes),
       price: parseAmount(price),
-      phased: phased,
+      phases: _phases,
+      // Solo los niveles en los que se ha escrito un precio: el resto cuesta lo que la
+      // variante.
+      levelPrices: {
+        for (final level in widget.levels)
+          level.id: ?parseAmount(_levelPrices[level.id]?.text.trim() ?? ''),
+      },
     );
     final minutesBad =
         !phased && minutes.isNotEmpty && typed.durationMinutes == null;
     final priceBad = price.isNotEmpty && typed.price == null;
-    final canSave = !_busy && typed.valid && !minutesBad && !priceBad;
+    // Un precio por nivel escrito a medias no se guarda como «sin precio».
+    bool levelBad(String levelId) {
+      final written = _levelPrices[levelId]?.text.trim() ?? '';
+      return written.isNotEmpty && parseAmount(written) == null;
+    }
+
+    final canSave =
+        !_busy &&
+        typed.valid &&
+        !minutesBad &&
+        !priceBad &&
+        !widget.levels.any((level) => levelBad(level.id));
 
     final form = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -181,6 +222,52 @@ class _CatalogVariantsFormState extends ConsumerState<CatalogVariantsForm> {
             ),
           ],
         ),
+        // Sus fases propias, si esta variante transcurre distinto que el servicio.
+        const SizedBox(height: 12),
+        CatalogPhasesEditor(
+          // Cada variante que se abre empieza con las suyas.
+          key: ValueKey(editing),
+          initial: old?.phases ?? const [],
+          plainLabel: l10n.catalogVariantNoPhases,
+          phasedLabel: l10n.catalogVariantOwnPhases,
+          enabled: !_busy,
+          onChanged: (phases) => setState(() {
+            _phases = phases;
+            _failure = null;
+          }),
+        ),
+        // Si el centro tiene niveles, esta variante puede costar distinto según quién
+        // la haga. En blanco, cuesta lo que la variante.
+        if (widget.levels.isNotEmpty) ...[
+          const SizedBox(height: 14),
+          Text(l10n.catalogVariantByLevel, style: text.labelSmall),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 12,
+            runSpacing: 10,
+            children: [
+              for (final level in widget.levels)
+                SizedBox(
+                  width: 200,
+                  child: FieldNudge(
+                    child: TextField(
+                      controller: _levelPrices[level.id],
+                      onChanged: (_) => setState(() => _failure = null),
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      decoration: InputDecoration(
+                        labelText: level.name,
+                        errorText: levelBad(level.id)
+                            ? l10n.catalogPriceInvalid
+                            : null,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ],
         const SizedBox(height: 10),
         Row(
           mainAxisAlignment: MainAxisAlignment.end,

@@ -1,10 +1,11 @@
 import 'package:embed_shared/ui/app_colors.dart';
 import 'package:embed_shared/ui/widgets/notice_banner.dart';
 import 'package:embed_shared/ui/widgets/option_button.dart';
+import 'package:embed_shared/ui/widgets/side_panel.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/ui/widgets/side_panel.dart';
+import '../../../../core/ui/widgets/panel_text_field.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../application/client_terms_controller.dart';
 import '../../domain/model/client_term.dart';
@@ -74,7 +75,9 @@ class _ClientTermPanelState extends ConsumerState<ClientTermPanel> {
       } else {
         await controller.change(term.code, draft);
       }
-      widget.onClose();
+      if (mounted) {
+        widget.onClose();
+      }
     } on OfferingFailure catch (failure) {
       if (mounted) {
         setState(() {

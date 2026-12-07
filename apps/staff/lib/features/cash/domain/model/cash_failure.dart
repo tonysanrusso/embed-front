@@ -24,11 +24,11 @@ enum CashFailureReason {
   /// El PIN con el que se quería aprobar un descuento no es de una administradora.
   approvalDenied,
 
-  /// Ese número ya está anotado en otro comprobante del mismo tipo y serie.
-  numberTaken,
-
   /// Falta un email válido al que enviar el ticket.
   emailMissing,
+
+  /// Falta el número al que pasar el ticket por WhatsApp, con su prefijo.
+  phoneMissing,
 
   /// La venta ya no está como se veía: otra tablet la cobró o la cambió.
   outdated,

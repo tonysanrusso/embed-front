@@ -120,38 +120,77 @@ class _CatalogListState extends ConsumerState<CatalogList> {
       );
     }
 
-    Widget serviceRow(ServiceRow service, {required bool offered}) => _ItemRow(
+    // Lo que se ofrece se ordena dentro de su categoría; buscando solo se mira, y lo
+    // retirado no tiene orden que cuidar. [place] es su puesto y [of] cuántos hay.
+    VoidCallback? mover(
+      Future<void> Function(CatalogEditor editor) move, {
+      required bool can,
+    }) => !can || searching || _busy ? null : () => _run(move);
+
+    Widget serviceRow(
+      ServiceRow service, {
+      required bool offered,
+      int place = 0,
+      int of = 0,
+    }) => _ItemRow(
       name: service.name,
       about: offered ? _about(l10n, service) : null,
       price: moneyText(service.price, widget.currency),
       offered: offered,
+      sortable: offered && !searching && of > 1,
+      onUp: mover(
+        (editor) => editor.moveService(service.id, -1),
+        can: offered && place > 0,
+      ),
+      onDown: mover(
+        (editor) => editor.moveService(service.id, 1),
+        can: offered && place < of - 1,
+      ),
       onTap: () => widget.onOpenService(service.id),
     );
 
-    Widget productRow(ProductItem product, {required bool offered}) => _ItemRow(
+    Widget productRow(
+      ProductItem product, {
+      required bool offered,
+      int place = 0,
+      int of = 0,
+    }) => _ItemRow(
       name: product.data.name,
       price: moneyText(product.data.price ?? 0, widget.currency),
       offered: offered,
+      sortable: offered && !searching && of > 1,
+      onUp: mover(
+        (editor) => editor.moveProduct(product.id, -1),
+        can: offered && place > 0,
+      ),
+      onDown: mover(
+        (editor) => editor.moveProduct(product.id, 1),
+        can: offered && place < of - 1,
+      ),
       onTap: () => widget.onOpenProduct(product),
     );
 
-    List<Widget> rows(String categoryId, {required bool offered}) => services
-        ? [
-            for (final service in catalog.servicesIn(
-              categoryId,
-              offered: offered,
-            ))
-              if (catalogNameMatches(service.name, typed))
-                serviceRow(service, offered: offered),
-          ]
-        : [
-            for (final product in catalog.productsIn(
-              categoryId,
-              offered: offered,
-            ))
-              if (catalogNameMatches(product.data.name, typed))
-                productRow(product, offered: offered),
-          ];
+    List<Widget> rows(String categoryId, {required bool offered}) {
+      if (services) {
+        final all = catalog.servicesIn(categoryId, offered: offered);
+        return [
+          for (final (index, service) in all.indexed)
+            if (catalogNameMatches(service.name, typed))
+              serviceRow(
+                service,
+                offered: offered,
+                place: index,
+                of: all.length,
+              ),
+        ];
+      }
+      final all = catalog.productsIn(categoryId, offered: offered);
+      return [
+        for (final (index, product) in all.indexed)
+          if (catalogNameMatches(product.data.name, typed))
+            productRow(product, offered: offered, place: index, of: all.length),
+      ];
+    }
 
     // Lo que ya no se ofrece y se quedó sin categoría: para volver a ofrecerlo hay que
     // darle una.
@@ -599,7 +638,19 @@ class _ItemRow extends StatelessWidget {
     required this.offered,
     required this.onTap,
     this.about,
+    required this.sortable,
+    this.onUp,
+    this.onDown,
   });
+
+  /// Lleva las flechas para subirlo o bajarlo dentro de su categoría.
+  final bool sortable;
+
+  /// Lo sube un puesto; `null` si es el primero o no se puede ahora.
+  final VoidCallback? onUp;
+
+  /// Lo baja un puesto; `null` si es el último o no se puede ahora.
+  final VoidCallback? onDown;
 
   final String name;
 
@@ -644,6 +695,25 @@ class _ItemRow extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
+            // El orden, discreto: dos flechas pequeñas, apagadas en los extremos.
+            if (sortable) ...[
+              IconButton(
+                onPressed: onUp,
+                tooltip: l10n.listMoveUp(name),
+                visualDensity: VisualDensity.compact,
+                iconSize: 20,
+                color: AppColors.inkSoft,
+                icon: const Icon(Icons.arrow_upward),
+              ),
+              IconButton(
+                onPressed: onDown,
+                tooltip: l10n.listMoveDown(name),
+                visualDensity: VisualDensity.compact,
+                iconSize: 20,
+                color: AppColors.inkSoft,
+                icon: const Icon(Icons.arrow_downward),
+              ),
+            ],
             const Icon(Icons.chevron_right, color: AppColors.inkMuted),
           ],
         ),

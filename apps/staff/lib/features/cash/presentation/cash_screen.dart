@@ -18,7 +18,6 @@ import 'deposit_outcome_flow.dart';
 import 'widgets/cash_failure_text.dart';
 import 'widgets/cash_forms.dart';
 import 'widgets/cash_history_view.dart';
-import 'widgets/pending_documents_view.dart';
 import 'widgets/sale_flow.dart';
 import 'widgets/session_sales_view.dart';
 
@@ -61,9 +60,6 @@ class _CashScreenState extends ConsumerState<CashScreen> {
 
   /// Se está anotando una entrada o una salida de efectivo.
   bool _moving = false;
-
-  /// Se están viendo los comprobantes que esperan su número.
-  bool _documents = false;
 
   /// La caja cuyas ventas se están viendo: la abierta o una anterior. `null` si ninguna.
   String? _salesOf;
@@ -262,12 +258,6 @@ class _CashScreenState extends ConsumerState<CashScreen> {
                 onClose: () => setState(() => _deciding = null),
               ),
             ),
-          if (_documents)
-            Positioned.fill(
-              child: PendingDocumentsView(
-                onClose: () => setState(() => _documents = false),
-              ),
-            ),
           if (_moving)
             Positioned.fill(
               child: CashMovementView(
@@ -289,7 +279,6 @@ class _CashScreenState extends ConsumerState<CashScreen> {
   Widget _open(AppLocalizations l10n, TextTheme text, CashSession session) {
     final pending = ref.watch(pendingChargesProvider);
     final charges = pending.value;
-    final documents = ref.watch(pendingDocumentsProvider).value?.length ?? 0;
     // Solo cuando se sabe que no hay ninguno: mientras carga, o si falla, se deja intentar.
     final noProducts = ref.watch(productsProvider).value?.isEmpty ?? false;
     // Si no se pueden traer, la Caja sigue siendo lo de siempre.
@@ -434,17 +423,6 @@ class _CashScreenState extends ConsumerState<CashScreen> {
                 style: OutlinedButton.styleFrom(minimumSize: const Size(0, 52)),
                 child: Text(l10n.cashSales),
               ),
-              // Solo mientras quede alguno por anotar.
-              if (documents > 0) ...[
-                const SizedBox(height: 10),
-                OutlinedButton(
-                  onPressed: () => setState(() => _documents = true),
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size(0, 52),
-                  ),
-                  child: Text(l10n.cashDocuments(documents)),
-                ),
-              ],
               const SizedBox(height: 10),
               OutlinedButton(
                 onPressed: () => setState(() => _moving = true),

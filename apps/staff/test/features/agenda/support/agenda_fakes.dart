@@ -9,6 +9,7 @@ import 'package:embed_staff/features/agenda/domain/model/agenda_day.dart';
 import 'package:embed_staff/features/agenda/domain/model/agenda_entry.dart';
 import 'package:embed_staff/features/agenda/domain/model/agenda_entry_state.dart';
 import 'package:embed_staff/features/agenda/domain/model/agenda_failure.dart';
+import 'package:embed_staff/features/agenda/domain/model/agenda_room.dart';
 import 'package:embed_staff/features/agenda/domain/model/agenda_week.dart';
 import 'package:embed_staff/features/agenda/domain/model/appointment_service.dart';
 import 'package:embed_staff/features/agenda/domain/model/appointment_status.dart';
@@ -169,6 +170,18 @@ class FakeAgendaGateway implements AgendaGateway {
   /// Ese día no hay nadie en turno ni nada en la agenda.
   bool nobody = false;
 
+  /// El centro tiene espacios: una cabina con el servicio de Ana y un sillón bloqueado.
+  bool withRooms = false;
+
+  /// Cuántas personas atienden en el centro.
+  int attending = 2;
+
+  @override
+  Future<int> attendingCount() async {
+    _failIfOffline();
+    return attending;
+  }
+
   @override
   Future<AgendaDay> loadDay(DateTime day) async {
     final failure = this.failure;
@@ -187,6 +200,44 @@ class FakeAgendaGateway implements AgendaGateway {
     final anaVisit = this.anaVisit;
     return AgendaDay(
       opening: opening,
+      rooms: [
+        if (withRooms) ...[
+          AgendaRoom(
+            id: 'cabina',
+            name: 'Cabina 1',
+            color: 0xFF2E86AB,
+            entries: [
+              if (anaVisit != null)
+                AgendaEntry(
+                  appointmentId: anaId,
+                  lineId: 'linea-ana',
+                  span: const MinuteSpan(10 * 60, 11 * 60),
+                  serviceName: 'Limpieza facial',
+                  clientName: 'Ana Torres',
+                  professionalName: 'Carla Rojas',
+                  state: AgendaEntryState.of(
+                    visit: anaVisit,
+                    line: anaLine,
+                    payment: anaPayment,
+                  ),
+                ),
+            ],
+            blocks: const [],
+          ),
+          const AgendaRoom(
+            id: 'sillon',
+            name: 'Sillón',
+            entries: [],
+            blocks: [
+              AgendaBlock(
+                id: 'averia',
+                span: MinuteSpan(15 * 60, 16 * 60),
+                reason: 'Avería',
+              ),
+            ],
+          ),
+        ],
+      ],
       columns: [
         AgendaColumn(
           professional: const Professional(

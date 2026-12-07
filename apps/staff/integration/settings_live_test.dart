@@ -43,6 +43,7 @@ import 'package:embed_staff/features/settings/domain/model/data_exports.dart';
 import 'package:embed_staff/features/settings/domain/model/report.dart';
 import 'package:embed_staff/features/settings/domain/model/session_notes.dart';
 import 'package:embed_staff/features/settings/domain/model/settings_failure.dart';
+import 'package:embed_staff/features/settings/domain/model/ticket_printer_setup.dart';
 import 'package:embed_staff/features/settings/domain/model/skip_reasons.dart';
 import 'package:embed_staff/features/settings/domain/model/staff_exception.dart';
 import 'package:embed_staff/features/settings/domain/model/staff_schedule.dart';
@@ -453,6 +454,7 @@ void main() {
       phone: '+51900000002',
       clinicalPermission: true,
       schedulingPermission: true,
+      chargingPermission: false,
       active: true,
     );
     // No hay forma de borrar a nadie: la prueba reutiliza a la suya de una vez para otra.
@@ -481,6 +483,7 @@ void main() {
         levelId: level.id,
         clinicalPermission: true,
         schedulingPermission: true,
+        chargingPermission: false,
         active: true,
       );
       expect((await team.save(member.id, leveled)).data.levelId, level.id);
@@ -679,6 +682,7 @@ void main() {
             roles: {TeamRole.professional, TeamRole.admin},
             clinicalPermission: true,
             schedulingPermission: true,
+            chargingPermission: false,
             active: true,
           ),
         ),
@@ -927,8 +931,14 @@ void main() {
       ),
     );
     // Vuelve a ir de un tirón: se queda durando lo que sumaban sus fases.
-    timed = await catalog.saveTiming(service.id, ServiceTiming.plain);
-    expect(timed.timing, ServiceTiming.plain);
+    const plain = ServiceTiming(
+      phases: [],
+      cleanupMinutes: 0,
+      cleanupBusy: false,
+      minDaysBetween: null,
+    );
+    timed = await catalog.saveTiming(service.id, plain);
+    expect(timed.timing, plain);
     expect(timed.basics.durationMinutes, 45);
 
     // Adelanto: un porcentaje, un importe y ninguno.
@@ -1526,7 +1536,8 @@ void main() {
           subject: email ? 'Prueba del frontal: {{center.name}}' : '',
           body: [
             'Prueba del frontal.',
-            for (final field in message.kind.fields) field.token,
+            for (final field in message.kind.fieldsFor(message.channel))
+              field.token,
           ].join(' '),
         );
         await messages.save(message.kind, message.channel, every);
@@ -1834,6 +1845,44 @@ void main() {
     },
   );
 
+  test('una administradora dice la comisión de un método; al efectivo no se le pone', () async {
+    final settings = await enter('Valeria Quispe');
+    final before = await settings.methods();
+    final method = before.firstWhere((method) => !method.cash);
+    const fee = MethodFee(percent: 3.99, fixed: 0.3);
+
+    try {
+      await settings.setMethodFee(method.id, fee);
+      final after = await settings.methods();
+      expect(after.firstWhere((other) => other.id == method.id).fee, fee);
+      // Ni se apaga ni cambia de sitio.
+      expect(
+        [for (final other in after) (other.id, other.enabled)],
+        [for (final other in before) (other.id, other.enabled)],
+      );
+      // Fuera de rango no vale, y el efectivo no tiene comisión.
+      await expectLater(
+        settings.setMethodFee(method.id, const MethodFee(percent: 3.999)),
+        throwsA(isA<SettingsFailure>()),
+      );
+      await expectLater(
+        settings.setMethodFee(
+          before.firstWhere((method) => method.cash).id,
+          const MethodFee(percent: 1),
+        ),
+        throwsA(isA<SettingsFailure>()),
+      );
+    } finally {
+      await settings.setMethodFee(method.id, method.fee);
+    }
+    expect(
+      (await settings.methods())
+          .firstWhere((other) => other.id == method.id)
+          .fee,
+      method.fee,
+    );
+  });
+
   test(
     'una administradora pone los métodos de pago en otro orden, de una vez',
     () async {
@@ -1861,6 +1910,57 @@ void main() {
     },
   );
 
+  test('una administradora pone la impresora de tickets, la prueba y la deja como estaba', () async {
+    final settings = await enter('Valeria Quispe');
+    final before = await settings.ticketPrinter();
+    const printer = TicketPrinterSetup(
+      roll: PrinterRoll.mm58,
+      host: '192.168.1.50',
+      printOnCharge: true,
+    );
+
+    try {
+      await settings.saveTicketPrinter(printer);
+      expect(await settings.ticketPrinter(), printer);
+      // Recepción, que es quien cobra, también la lee.
+      expect(await (await enter('Rosa Mendoza')).ticketPrinter(), printer);
+
+      // Sin dirección vale: es la de un centro que solo imprime desde un ordenador.
+      const installed = TicketPrinterSetup(
+        roll: PrinterRoll.mm80,
+        host: null,
+        printOnCharge: false,
+      );
+      await settings.saveTicketPrinter(installed);
+      expect(await settings.ticketPrinter(), installed);
+
+      // Una dirección con su puerto no vale, y no cambia nada.
+      await expectLater(
+        settings.saveTicketPrinter(
+          const TicketPrinterSetup(
+            roll: PrinterRoll.mm80,
+            host: '192.168.1.50:9100',
+            printOnCharge: false,
+          ),
+        ),
+        throwsA(isA<SettingsFailure>()),
+      );
+      expect(await settings.ticketPrinter(), installed);
+
+      // El ticket de prueba llega en PDF, para cualquiera de los dos rollos.
+      for (final roll in PrinterRoll.values) {
+        final sample = await settings.sampleTicket(roll);
+        expect(String.fromCharCodes(sample.take(5)), '%PDF-');
+      }
+
+      await settings.saveTicketPrinter(null);
+      expect(await settings.ticketPrinter(), isNull);
+    } finally {
+      await settings.saveTicketPrinter(before);
+    }
+    expect(await settings.ticketPrinter(), before);
+  });
+
   test('recepción no cambia las reglas ni los métodos de pago', () async {
     final settings = await enter('Rosa Mendoza');
     final admin = await enter('Valeria Quispe');
@@ -1877,6 +1977,14 @@ void main() {
     );
     await expectLater(
       settings.orderMethods([for (final method in methods) method.id]),
+      throwsA(isA<SettingsFailure>()),
+    );
+    await expectLater(
+      settings.saveTicketPrinter(await admin.ticketPrinter()),
+      throwsA(isA<SettingsFailure>()),
+    );
+    await expectLater(
+      settings.sampleTicket(PrinterRoll.mm80),
       throwsA(isA<SettingsFailure>()),
     );
   });
