@@ -10,6 +10,7 @@ import '../../../core/ui/money_text.dart';
 import '../../../l10n/app_localizations.dart';
 import '../application/cash_desk.dart';
 import '../application/cash_ports.dart';
+import '../domain/model/appointment_ending.dart';
 import '../domain/model/cash_failure.dart';
 import '../domain/model/cash_session.dart';
 import '../domain/model/pending_charge.dart';
@@ -53,7 +54,7 @@ class _CashScreenState extends ConsumerState<CashScreen> {
   ({SaleOrigin origin, String about})? _charging;
 
   /// La cita cancelada cuyo adelanto se está decidiendo.
-  ({String appointmentId, String about})? _deciding;
+  ({String appointmentId, String about, AppointmentEnding ending})? _deciding;
 
   /// Se está abriendo una venta rápida.
   bool _opening = false;
@@ -253,6 +254,7 @@ class _CashScreenState extends ConsumerState<CashScreen> {
                 key: ValueKey(deciding.appointmentId),
                 appointmentId: deciding.appointmentId,
                 about: deciding.about,
+                ending: deciding.ending,
                 // Devolver dinero, como anular una venta, es cosa de administración.
                 canRefund: widget.canVoid,
                 onClose: () => setState(() => _deciding = null),
@@ -342,6 +344,7 @@ class _CashScreenState extends ConsumerState<CashScreen> {
                       _deciding = (
                         appointmentId: deposit.appointmentId,
                         about: deposit.clientName,
+                        ending: deposit.ending,
                       );
                     }),
                   ),

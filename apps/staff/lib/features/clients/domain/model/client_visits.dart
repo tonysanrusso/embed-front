@@ -12,8 +12,20 @@ enum VisitState {
 
   /// Vino, pero no se le hizo nada: no cuenta como visita atendida.
   notPerformed,
+
+  /// La canceló la clienta.
   cancelled,
-  noShow,
+
+  /// La canceló el centro: se registró por error o no podía atenderla.
+  cancelledByCenter,
+  noShow;
+
+  /// No ocurrió: ni se le atendió ni sigue en pie.
+  bool get gone =>
+      this == notPerformed ||
+      this == cancelled ||
+      this == cancelledByCenter ||
+      this == noShow;
 }
 
 /// Un servicio de una cita, con el nombre que tiene hoy en el catálogo.
@@ -23,6 +35,7 @@ class VisitService {
     required this.name,
     required this.professionalName,
     this.performed = true,
+    this.notPerformedReason,
   });
 
   /// El servicio dentro de la cita: con él van su nota, su consentimiento, sus fotos y
@@ -33,6 +46,9 @@ class VisitService {
 
   /// Si no, se marcó como no realizado.
   final bool performed;
+
+  /// Por qué no se realizó, como se escribió entonces; `null` si se hizo.
+  final String? notPerformedReason;
 }
 
 /// Una cita de la ficha.
@@ -44,6 +60,9 @@ class ClientVisit {
     required this.total,
     required this.services,
     this.ahead = false,
+    this.cancellationReason,
+    this.closedByName,
+    this.closedAt,
   });
 
   final String appointmentId;
@@ -56,6 +75,28 @@ class ClientVisit {
   final VisitState state;
   final double total;
   final List<VisitService> services;
+
+  /// El motivo con el que se canceló, si se escribió alguno.
+  final String? cancellationReason;
+
+  /// Quién apuntó que no se iba a hacer (la canceló, marcó que no se presentó o que no
+  /// se le hizo nada) y cuándo, en la hora de la sede; `null` si la cita ocurrió o sigue
+  /// en pie.
+  final String? closedByName;
+  final DateTime? closedAt;
+
+  /// Por qué no se hizo, cuando hay un solo porqué para toda la cita: el de su
+  /// cancelación o, si vino y no se le hizo nada, el de sus servicios cuando todos dicen
+  /// lo mismo. Si cada servicio tiene el suyo, se lee en cada uno.
+  String? get reason {
+    if (state != VisitState.notPerformed) {
+      return cancellationReason;
+    }
+    final reasons = {
+      for (final service in services) service.notPerformedReason,
+    };
+    return reasons.length == 1 ? reasons.single : null;
+  }
 }
 
 /// Las citas de una ficha: lo que tiene por delante, su historial y las veces que ha

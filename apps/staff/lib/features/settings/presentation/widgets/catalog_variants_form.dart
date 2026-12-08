@@ -304,6 +304,7 @@ class _CatalogVariantsFormState extends ConsumerState<CatalogVariantsForm> {
             child: editing == index
                 ? form
                 : Row(
+                    spacing: 8,
                     children: [
                       SizedBox(
                         width: 240,

@@ -1,4 +1,3 @@
-import 'package:embed_staff/features/agenda/domain/model/earlier_note.dart';
 import 'package:embed_staff/features/agenda/domain/port/offline_outbox.dart';
 import 'package:embed_staff/features/agenda/domain/model/offline_action.dart';
 import 'package:embed_staff/features/agenda/domain/model/agenda_appointment.dart';
@@ -63,12 +62,19 @@ class FakeAgendaGateway implements AgendaGateway {
   /// La de Ana es una atención sin cita.
   bool anaWalkIn = false;
 
-  /// Al cancelar, el servidor decide que es fuera de plazo.
+  /// Al cancelar la clienta, el servidor decide que es fuera de plazo.
   bool cancelsLate = false;
+
+  /// Las horas de antelación que pide el centro para cancelar sin que cuente como falta.
+  int lateNoticeHours = 24;
 
   /// Cómo está el servicio de Ana, y si lleva consentimiento.
   LineStatus anaLine = LineStatus.pending;
   bool anaConsent = false;
+
+  /// Cómo está el segundo servicio de Ana, una manicura con Marta; `null` si solo tiene
+  /// el primero.
+  LineStatus? anaSecondLine;
 
   /// Lo que dicen las alertas de la ficha de Ana; `null` si no tiene ninguna.
   List<String>? anaAlerts;
@@ -302,11 +308,24 @@ class FakeAgendaGateway implements AgendaGateway {
             span: const MinuteSpan(10 * 60, 11 * 60),
             currency: 'PEN',
             // Como en el back: lo que no se realiza sale del importe.
-            total: anaLine == LineStatus.notPerformed ? 0 : 90,
+            total:
+                (anaLine == LineStatus.notPerformed ? 0 : 90) +
+                (anaSecondLine == null ||
+                        anaSecondLine == LineStatus.notPerformed
+                    ? 0
+                    : 40),
             deposit: anaVisit == VisitStatus.pendingDeposit ? 30 : 0,
             depositDue: anaVisit == VisitStatus.pendingDeposit
                 ? anaDepositDue
                 : null,
+            // Su cita es a las 10:00 del día que se mira.
+            lateCancelFrom: DateTime(
+              day.year,
+              day.month,
+              day.day,
+              10 - lateNoticeHours,
+            ),
+            lateNoticeHours: lateNoticeHours,
             services: [
               AppointmentService(
                 lineId: 'linea-ana',
@@ -319,17 +338,32 @@ class FakeAgendaGateway implements AgendaGateway {
                 status: anaLine,
                 requiresConsent: anaConsent,
               ),
+              if (anaSecondLine case final second?)
+                AppointmentService(
+                  lineId: 'linea-ana-2',
+                  serviceId: 'manicura',
+                  serviceName: 'Manicura',
+                  professionalId: 'marta',
+                  professionalName: 'Marta Díaz',
+                  startMinute: 11 * 60,
+                  price: 40,
+                  status: second,
+                  requiresConsent: false,
+                ),
             ],
           ),
-        const AgendaAppointment(
+        AgendaAppointment(
           id: 'cita-paso',
           visit: VisitStatus.inProgress,
           payment: PaymentStatus.unpaid,
-          span: MinuteSpan(10 * 60 + 30, 11 * 60 + 15),
+          span: const MinuteSpan(10 * 60 + 30, 11 * 60 + 15),
           currency: 'PEN',
           total: 40,
           deposit: 0,
-          services: [
+          // Una atención sin cita: nadie la reservó con antelación.
+          lateCancelFrom: DateTime(day.year, day.month, day.day, 10, 30),
+          lateNoticeHours: lateNoticeHours,
+          services: const [
             AppointmentService(
               lineId: 'linea-paso',
               serviceId: 'cejas',
@@ -422,12 +456,6 @@ class FakeAgendaGateway implements AgendaGateway {
     ];
   }
 
-  /// Lo que quien pregunta dejó sin escribir en días anteriores.
-  List<EarlierNote> earlier = const [];
-
-  @override
-  Future<List<EarlierNote>> earlierNotes() async => earlier;
-
   /// Los pasos solo existen desde que la clienta llega, y solo trae los de quien pregunta:
   /// aquí, siempre los de Carla.
   @override
@@ -454,7 +482,7 @@ class FakeAgendaGateway implements AgendaGateway {
   Future<VisitOutcome> act(
     String appointmentId,
     VisitAction action, {
-    String? cancellationReason,
+    String? reason,
   }) async {
     _failIfOffline();
     final failure = actionFailure;
@@ -462,22 +490,30 @@ class FakeAgendaGateway implements AgendaGateway {
       actionFailure = null;
       throw failure;
     }
-    actions.add((
-      id: appointmentId,
-      action: action,
-      reason: cancellationReason,
-    ));
+    actions.add((id: appointmentId, action: action, reason: reason));
     anaVisit = switch (action) {
       VisitAction.confirm => VisitStatus.confirmed,
       VisitAction.unconfirm => VisitStatus.booked,
       VisitAction.arrive => VisitStatus.arrived,
       // Ana estaba confirmada antes de llegar.
       VisitAction.undoArrival => VisitStatus.confirmed,
-      VisitAction.noShow || VisitAction.cancel => null,
+      // Lo que ya no se va a hacer deja de ocupar agenda.
+      VisitAction.noShow ||
+      VisitAction.cancelByClient ||
+      VisitAction.cancelByCenter ||
+      VisitAction.leaveUnserved => null,
     };
-    return action == VisitAction.cancel && cancelsLate
-        ? VisitOutcome.cancelledLate
-        : VisitOutcome.done;
+    return switch (action) {
+      VisitAction.cancelByClient =>
+        cancelsLate ? VisitOutcome.cancelledLate : VisitOutcome.cancelledOnTime,
+      VisitAction.cancelByCenter => VisitOutcome.cancelledByCenter,
+      VisitAction.noShow => VisitOutcome.noShow,
+      VisitAction.leaveUnserved => VisitOutcome.notPerformed,
+      VisitAction.confirm ||
+      VisitAction.unconfirm ||
+      VisitAction.arrive ||
+      VisitAction.undoArrival => VisitOutcome.done,
+    };
   }
 
   @override
@@ -539,7 +575,7 @@ class FakeAgendaGateway implements AgendaGateway {
   }
 
   @override
-  Future<void> dropService(
+  Future<VisitOutcome> dropService(
     String appointmentId,
     String lineId,
     String reason,
@@ -551,8 +587,25 @@ class FakeAgendaGateway implements AgendaGateway {
       acknowledged: false,
       reason: reason,
     ));
-    anaLine = LineStatus.notPerformed;
-    anaVisit = VisitStatus.completed;
+    if (lineId == 'linea-ana') {
+      anaLine = LineStatus.notPerformed;
+    } else {
+      anaSecondLine = LineStatus.notPerformed;
+    }
+    final lines = [anaLine, ?anaSecondLine];
+    // Como en el servidor: si aún queda algo por hacer, la visita sigue; si algo se hizo,
+    // acaba; y si no se ha hecho nada, queda como no realizada y deja de ocupar agenda.
+    if (lines.any(
+      (line) => line == LineStatus.pending || line == LineStatus.inProgress,
+    )) {
+      return VisitOutcome.done;
+    }
+    if (lines.contains(LineStatus.completed)) {
+      anaVisit = VisitStatus.completed;
+      return VisitOutcome.done;
+    }
+    anaVisit = null;
+    return VisitOutcome.notPerformed;
   }
 
   @override

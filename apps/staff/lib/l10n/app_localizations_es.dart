@@ -277,6 +277,18 @@ class AppLocalizationsEs extends AppLocalizations {
   String get cashExpected => 'Debería haber';
 
   @override
+  String get cashBreakdownCharged => 'Cobrado en efectivo';
+
+  @override
+  String get cashBreakdownIn => 'Entradas';
+
+  @override
+  String get cashBreakdownOut => 'Salidas';
+
+  @override
+  String get cashBreakdownRefunded => 'Devuelto en efectivo';
+
+  @override
   String get cashCounted => 'Efectivo contado';
 
   @override
@@ -394,11 +406,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get saleSplitOver => 'Los importes pasan de lo que se debe.';
 
   @override
-  String saleOperationNumberOf(String method) {
-    return 'Número de operación de $method (opcional)';
-  }
-
-  @override
   String saleCreditAvailable(String amount) {
     return 'Tiene $amount de saldo a favor';
   }
@@ -463,8 +470,19 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get depositAsk =>
-      'La cita se ha cancelado a tiempo. ¿Qué hacemos con él?';
+  String get depositAskCancelled => 'Canceló la cita. ¿Qué hacemos con él?';
+
+  @override
+  String get depositAskByCenter =>
+      'La cita la canceló el centro. ¿Qué hacemos con él?';
+
+  @override
+  String get depositAskNoShow =>
+      'No se presentó a la cita. ¿Qué hacemos con él?';
+
+  @override
+  String get depositAskNotPerformed =>
+      'Vino, pero no se le hizo nada. ¿Qué hacemos con él?';
 
   @override
   String get depositToCredit => 'Dejarlo como saldo a favor';
@@ -875,9 +893,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get saleChange => 'Vuelto';
 
   @override
-  String get saleOperationNumber => 'Número de operación (opcional)';
-
-  @override
   String salePay(String amount) {
     return 'Cobrar $amount';
   }
@@ -1127,6 +1142,21 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get visitServiceNotDone => 'No realizado';
+
+  @override
+  String visitReason(String reason) {
+    return '«$reason»';
+  }
+
+  @override
+  String visitClosedBy(String name, String when) {
+    return 'lo apuntó $name, $when';
+  }
+
+  @override
+  String visitClosedAt(String when) {
+    return 'apuntado el $when';
+  }
 
   @override
   String get visitServiceNothing => 'De este servicio no hay nada apuntado.';
@@ -1523,12 +1553,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get myDayNothingToWrite => 'Todo al día.';
-
-  @override
-  String get myDayEarlier => 'DE DÍAS ANTERIORES';
-
-  @override
-  String get myDayYesterday => 'Ayer';
 
   @override
   String get myDayEmpty => 'Hoy no tienes citas';
@@ -3639,8 +3663,53 @@ class AppLocalizationsEs extends AppLocalizations {
   String get detailCancelTitle => '¿Cancelar esta cita?';
 
   @override
-  String get detailCancelWarning =>
-      'Su hueco queda libre. Si se cancela con menos antelación de la que pide el centro, cuenta como falta.';
+  String cancelByClient(String client) {
+    return '$client ha cancelado';
+  }
+
+  @override
+  String cancelByClientLate(int hours) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: 'Avisa con menos de $hours horas',
+      one: 'Avisa con menos de 1 hora',
+      zero: 'Avisa pasada su hora',
+    );
+    return '$_temp0: cuenta como falta.';
+  }
+
+  @override
+  String get cancelByClientOnTime => 'Avisa a tiempo: no cuenta como falta.';
+
+  @override
+  String get cancelByCenter => 'Es cosa del centro o un error';
+
+  @override
+  String get cancelByCenterDetail =>
+      'Se registró mal, está repetida o el centro no puede atenderla. Nunca cuenta como falta.';
+
+  @override
+  String get cancelLeaves => 'Se va sin hacerse nada';
+
+  @override
+  String get cancelLeavesDetail =>
+      'Queda en su ficha como «No realizada», con el motivo. No cuenta como falta.';
+
+  @override
+  String get cancelLeavesDetailNoFile =>
+      'Queda apuntada como «No realizada», con el motivo.';
+
+  @override
+  String get cancelMistake => 'Se registró por error';
+
+  @override
+  String get cancelMistakeDetail =>
+      'No era esta persona, o no era para hoy. Se quita y no cuenta como falta.';
+
+  @override
+  String get cancelPaidNotice =>
+      'Ya está cobrada. Después hay que devolver el dinero en Caja.';
 
   @override
   String get detailCancelReason => 'Motivo, si lo ha dicho';
@@ -3649,14 +3718,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get detailCancelConfirm => 'Sí, cancelar la cita';
 
   @override
-  String get walkInCancelAction => 'Cancelar la atención';
-
-  @override
   String get walkInCancelTitle => '¿Cancelar esta atención?';
-
-  @override
-  String get walkInCancelWarning =>
-      'Sale de la agenda y queda en su historial, con el motivo. No cuenta como falta: no tenía reserva.';
 
   @override
   String get walkInCancelConfirm => 'Sí, cancelar la atención';
@@ -3680,6 +3742,12 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get detailCancelledLate =>
       'Cita cancelada fuera de plazo: cuenta como falta.';
+
+  @override
+  String get detailCancelledByCenter => 'Cita cancelada: no cuenta como falta.';
+
+  @override
+  String get detailNotPerformedDone => 'Apuntado: queda como «No realizada».';
 
   @override
   String get detailNoShowDone => 'Apuntado: no se ha presentado.';
@@ -3724,7 +3792,15 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get serviceDropWarning =>
-      'Sale del importe de la cita y su hueco queda libre.';
+      'Sale del importe de la cita y su hueco queda libre. Lo demás de la cita sigue.';
+
+  @override
+  String get serviceDropEndsVisit =>
+      'Es lo único que quedaba y no se ha hecho nada: queda como «No realizada» y sale de la agenda.';
+
+  @override
+  String get serviceDropPaid =>
+      'Este servicio ya está cobrado. Después hay que devolverlo en Caja.';
 
   @override
   String get serviceDropReason => 'Motivo';
@@ -6783,6 +6859,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get clientVisitCancelled => 'Cancelada';
+
+  @override
+  String get clientVisitCancelledByCenter => 'Cancelada por el centro';
 
   @override
   String get clientVisitNoShow => 'No se presentó';

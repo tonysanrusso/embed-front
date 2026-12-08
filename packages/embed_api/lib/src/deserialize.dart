@@ -10,6 +10,7 @@ import 'package:embed_api/src/model/appointment_client.dart';
 import 'package:embed_api/src/model/appointment_flow_response.dart';
 import 'package:embed_api/src/model/appointment_line_request.dart';
 import 'package:embed_api/src/model/appointment_line_response.dart';
+import 'package:embed_api/src/model/appointment_not_performed_request.dart';
 import 'package:embed_api/src/model/appointment_phase.dart';
 import 'package:embed_api/src/model/appointment_request.dart';
 import 'package:embed_api/src/model/appointment_response.dart';
@@ -35,6 +36,7 @@ import 'package:embed_api/src/model/branch_update_request.dart';
 import 'package:embed_api/src/model/business_data.dart';
 import 'package:embed_api/src/model/business_data_options.dart';
 import 'package:embed_api/src/model/buyer_document_type_option.dart';
+import 'package:embed_api/src/model/cash_breakdown.dart';
 import 'package:embed_api/src/model/cash_closing_request.dart';
 import 'package:embed_api/src/model/cash_method_total.dart';
 import 'package:embed_api/src/model/cash_movement_request.dart';
@@ -139,7 +141,6 @@ import 'package:embed_api/src/model/payment_method_order_request.dart';
 import 'package:embed_api/src/model/payment_method_response.dart';
 import 'package:embed_api/src/model/payment_method_update_request.dart';
 import 'package:embed_api/src/model/pending_charge_response.dart';
-import 'package:embed_api/src/model/pending_note_response.dart';
 import 'package:embed_api/src/model/pin_change_request.dart';
 import 'package:embed_api/src/model/pin_employee_response.dart';
 import 'package:embed_api/src/model/pin_login_request.dart';
@@ -283,6 +284,9 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           
         case 'AppVersionPolicyResponse':
           return AppVersionPolicyResponse.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'AppointmentCancellationCause':
+          
+          
         case 'AppointmentCancellationRequest':
           return AppointmentCancellationRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'AppointmentClient':
@@ -296,6 +300,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
         case 'AppointmentLineStatus':
           
           
+        case 'AppointmentNotPerformedRequest':
+          return AppointmentNotPerformedRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'AppointmentOrigin':
           
           
@@ -367,6 +373,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return BusinessDataOptions.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'BuyerDocumentTypeOption':
           return BuyerDocumentTypeOption.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'CashBreakdown':
+          return CashBreakdown.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'CashClosingRequest':
           return CashClosingRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'CashMethodTotal':
@@ -509,6 +517,9 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
         case 'DayReviewItemResponse':
           return DayReviewItemResponse.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'DayReviewPending':
+          
+          
+        case 'DepositAppointmentEnding':
           
           
         case 'DepositDeadlineRequest':
@@ -680,8 +691,6 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return PaymentMethodUpdateRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'PendingChargeResponse':
           return PendingChargeResponse.fromJson(value as Map<String, dynamic>) as ReturnType;
-        case 'PendingNoteResponse':
-          return PendingNoteResponse.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'PhaseType':
           
           

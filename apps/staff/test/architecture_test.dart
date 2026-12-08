@@ -147,6 +147,30 @@ void main() {
       expect(violations, isEmpty);
     },
   );
+
+  test('una opción secundaria no cambia solo el color de su texto: usa un tono con su fondo', () {
+    // La forma y el color de un `TextButton` salen del tema; lo que quita algo o va
+    // sobre oscuro usa `OptionTone`, que cambia el fondo a la vez que el texto.
+    final own = RegExp(
+      r'TextButton\.styleFrom\((?:[^()]|\([^()]*\))*?foregroundColor:',
+    );
+    final violations = <String>[];
+    for (final root in ['lib', '../backoffice/lib']) {
+      for (final file
+          in Directory(root)
+              .listSync(recursive: true)
+              .whereType<File>()
+              .where((file) => file.path.endsWith('.dart'))) {
+        final source = file.readAsStringSync();
+        for (final match in own.allMatches(source)) {
+          final line = '\n'.allMatches(source.substring(0, match.start)).length;
+          violations.add('${file.path}:${line + 1}');
+        }
+      }
+    }
+
+    expect(violations, isEmpty);
+  });
 }
 
 // El cliente generado, la librería HTTP y los fallos de la API del paquete común: solo los

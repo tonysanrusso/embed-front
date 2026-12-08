@@ -1,4 +1,3 @@
-import '../model/earlier_note.dart';
 import '../model/offline_action.dart';
 import '../model/agenda_changes.dart';
 import '../model/agenda_day.dart';
@@ -31,11 +30,12 @@ abstract interface class AgendaGateway {
 
   /// Lleva la visita de una cita a su siguiente punto y dice cómo ha quedado.
   ///
-  /// [cancellationReason] solo cuenta al cancelar, y es opcional.
+  /// [reason] es por qué no se va a hacer: opcional si la cancela la clienta, obligado si
+  /// la cancela el centro o si se va sin que se le haga nada.
   Future<VisitOutcome> act(
     String appointmentId,
     VisitAction action, {
-    String? cancellationReason,
+    String? reason,
   });
 
   /// Las alertas activas de una clienta; `null` si no tiene ninguna. Con [withContent] trae
@@ -63,10 +63,6 @@ abstract interface class AgendaGateway {
   /// Los pasos de las citas de [day] en las que trabaja quien tiene la sesión, por cita.
   Future<Map<String, VisitFlow>> myFlows(DateTime day);
 
-  /// Las notas de sesión que quien tiene la sesión dejó sin escribir en días anteriores a
-  /// hoy, de la más reciente a la más antigua.
-  Future<List<EarlierNote>> earlierNotes();
-
   /// Da por completos los datos de la clienta de una cita: su ficha ya tiene el documento
   /// y la fecha de nacimiento que sus servicios exigen.
   Future<void> completeRegistration(String appointmentId);
@@ -84,8 +80,13 @@ abstract interface class AgendaGateway {
 
   Future<void> finishService(String appointmentId, String lineId);
 
-  /// El servicio no se realiza: sale del importe de la cita y deja libre su hueco.
-  Future<void> dropService(String appointmentId, String lineId, String reason);
+  /// El servicio no se realiza: sale del importe de la cita y deja libre su hueco. Si era
+  /// lo único que quedaba y no se ha hecho nada, la visita entera queda como no realizada.
+  Future<VisitOutcome> dropService(
+    String appointmentId,
+    String lineId,
+    String reason,
+  );
 
   /// Guarda el hueco de una cita que espera su adelanto hasta [due], en el reloj de la
   /// sede.

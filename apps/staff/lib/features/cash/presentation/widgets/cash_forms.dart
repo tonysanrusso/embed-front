@@ -367,6 +367,24 @@ class _CloseCashViewState extends ConsumerState<CloseCashView> {
           style: text.bodyLarge?.copyWith(color: AppColors.inkSoft),
         ),
         const SizedBox(height: 16),
+        // De dónde sale lo que debería haber: si no cuadra, aquí se ve por qué sin salir a
+        // las cajas anteriores. Lo que no ha habido no se enseña.
+        for (final (label, amount, sign) in [
+          (l10n.historyFloat, session.openingFloat, ''),
+          (l10n.cashBreakdownCharged, session.breakdown.charged, '+ '),
+          if (session.breakdown.movedIn > 0)
+            (l10n.cashBreakdownIn, session.breakdown.movedIn, '+ '),
+          if (session.breakdown.movedOut > 0)
+            (l10n.cashBreakdownOut, session.breakdown.movedOut, '− '),
+          if (session.breakdown.refunded > 0)
+            (l10n.cashBreakdownRefunded, session.breakdown.refunded, '− '),
+        ])
+          _Line(
+            label: label,
+            value: '$sign${moneyText(amount, session.currency)}',
+            quiet: true,
+          ),
+        const Divider(height: 18, color: AppColors.line),
         _Line(
           label: l10n.cashExpected,
           value: moneyText(session.expectedCash, session.currency),
@@ -396,10 +414,13 @@ class _CloseCashViewState extends ConsumerState<CloseCashView> {
 
 /// Una etiqueta y su importe, en una línea.
 class _Line extends StatelessWidget {
-  const _Line({required this.label, required this.value});
+  const _Line({required this.label, required this.value, this.quiet = false});
 
   final String label;
   final String value;
+
+  /// Una partida de las que suman la cifra de debajo: se lee, pero no compite con ella.
+  final bool quiet;
 
   @override
   Widget build(BuildContext context) {
@@ -414,7 +435,12 @@ class _Line extends StatelessWidget {
               style: text.bodyLarge?.copyWith(color: AppColors.inkSoft),
             ),
           ),
-          Text(value, style: text.titleMedium),
+          Text(
+            value,
+            style: quiet
+                ? text.bodyLarge?.copyWith(color: AppColors.inkSoft)
+                : text.titleMedium,
+          ),
         ],
       ),
     );

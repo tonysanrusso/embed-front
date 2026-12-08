@@ -120,6 +120,10 @@ class ClientVisitView extends ConsumerWidget {
                 _ServiceCard(
                   appointmentId: visit.appointmentId,
                   service: service,
+                  // El porqué de toda la cita ya se lee arriba; aquí, el de cada servicio.
+                  notPerformedReason: visit.reason == null
+                      ? service.notPerformedReason
+                      : null,
                   record: record,
                   documents: documents,
                   withPhotos: viewer.clinicalPhotos,
@@ -185,6 +189,20 @@ class _Header extends StatelessWidget {
     final at = visit.startsAt;
     final state = visitStateTag(l10n, visit);
     final day = DateFormat.yMMMMEEEEd(locale).format(at);
+    // De la que no ocurrió: por qué, y quién lo apuntó y cuándo.
+    final closedAt = visit.closedAt;
+    final closedWhen = closedAt == null
+        ? null
+        : '${(closedAt.year == at.year ? DateFormat.MMMd(locale) : DateFormat.yMMMd(locale)).format(closedAt)}, '
+              '${DateFormat.Hm(locale).format(closedAt)}';
+    final closure = [
+      if (visit.reason case final reason?) l10n.visitReason(reason),
+      if (closedWhen != null)
+        switch (visit.closedByName) {
+          null => l10n.visitClosedAt(closedWhen),
+          final name => l10n.visitClosedBy(name, closedWhen),
+        },
+    ].join(' · ');
     return Container(
       padding: const EdgeInsets.fromLTRB(22, 20, 22, 20),
       decoration: const BoxDecoration(
@@ -207,6 +225,13 @@ class _Header extends StatelessWidget {
                   DateFormat.Hm(locale).format(at),
                   style: text.bodyLarge?.copyWith(color: AppColors.inkSoft),
                 ),
+                if (closure.isNotEmpty) ...[
+                  const SizedBox(height: 10),
+                  Text(
+                    closure,
+                    style: text.bodyMedium?.copyWith(color: AppColors.inkSoft),
+                  ),
+                ],
               ],
             ),
           ),
@@ -231,6 +256,7 @@ class _ServiceCard extends StatelessWidget {
   const _ServiceCard({
     required this.appointmentId,
     required this.service,
+    required this.notPerformedReason,
     required this.record,
     required this.documents,
     required this.withPhotos,
@@ -240,6 +266,10 @@ class _ServiceCard extends StatelessWidget {
 
   final String appointmentId;
   final VisitService service;
+
+  /// Por qué no se realizó, si hay que decirlo aquí; `null` si se hizo o si el porqué es
+  /// el de toda la cita.
+  final String? notPerformedReason;
 
   /// Su ficha clínica; `null` si quien mira no puede leerla.
   final AsyncValue<ClinicalRecord>? record;
@@ -310,7 +340,7 @@ class _ServiceCard extends StatelessWidget {
                 const SizedBox(width: 12),
                 StatusTag(l10n.documentUnsealed, tone: StatusTone.neutral),
               ],
-              const SizedBox(width: 4),
+              const SizedBox(width: 8),
               TextButton(
                 onPressed: () => onOpenDocument(consent),
                 child: Text(l10n.documentOpen),
@@ -390,6 +420,13 @@ class _ServiceCard extends StatelessWidget {
           ),
           const SizedBox(height: 2),
           Text(l10n.visitWith(service.professionalName), style: muted),
+          if (notPerformedReason case final reason?) ...[
+            const SizedBox(height: 8),
+            Text(
+              l10n.visitReason(reason),
+              style: text.bodyMedium?.copyWith(color: AppColors.inkSoft),
+            ),
+          ],
           ...sections,
           if (loading)
             const Padding(
@@ -409,7 +446,9 @@ class _ServiceCard extends StatelessWidget {
               child: Text(l10n.clientBlockError, style: muted),
             )
           // Quien puede ver algo, y no hay nada: se dice, para que no parezca que falta.
-          else if (sections.isEmpty && (record != null || documents != null))
+          else if (sections.isEmpty &&
+              notPerformedReason == null &&
+              (record != null || documents != null))
             Padding(
               padding: const EdgeInsets.only(top: 14),
               child: Text(l10n.visitServiceNothing, style: muted),

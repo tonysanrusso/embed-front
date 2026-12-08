@@ -4,6 +4,7 @@
 
 // ignore_for_file: unused_element
 import 'package:embed_api/src/model/deposit_response.dart';
+import 'package:embed_api/src/model/deposit_appointment_ending.dart';
 import 'package:json_annotation/json_annotation.dart';
 
 part 'undecided_deposit_response.g.dart';
@@ -24,6 +25,8 @@ class UndecidedDepositResponse {
     required  this.clientName,
 
     required  this.appointmentStartsAt,
+
+    required  this.appointmentEnding,
   });
 
   @JsonKey(
@@ -63,19 +66,33 @@ class UndecidedDepositResponse {
 
 
 
+  @JsonKey(
+    
+    name: r'appointmentEnding',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final DepositAppointmentEnding appointmentEnding;
+
+
+
 
 
     @override
     bool operator ==(Object other) => identical(this, other) || other is UndecidedDepositResponse &&
       other.deposit == deposit &&
       other.clientName == clientName &&
-      other.appointmentStartsAt == appointmentStartsAt;
+      other.appointmentStartsAt == appointmentStartsAt &&
+      other.appointmentEnding == appointmentEnding;
 
     @override
     int get hashCode =>
         deposit.hashCode +
         clientName.hashCode +
-        appointmentStartsAt.hashCode;
+        appointmentStartsAt.hashCode +
+        appointmentEnding.hashCode;
 
   factory UndecidedDepositResponse.fromJson(Map<String, dynamic> json) => _$UndecidedDepositResponseFromJson(json);
 

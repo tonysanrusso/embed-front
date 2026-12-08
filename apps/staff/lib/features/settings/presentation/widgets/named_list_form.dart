@@ -138,6 +138,7 @@ class _NamedListFormState extends State<NamedListForm> {
                             : () => setState(() => _renaming = null),
                         child: Text(l10n.cancel),
                       ),
+                      const SizedBox(width: 8),
                       FilledButton(
                         onPressed:
                             _busy ||
@@ -185,6 +186,7 @@ class _NamedListFormState extends State<NamedListForm> {
                               }),
                         child: Text(l10n.teamLevelRename),
                       ),
+                      const SizedBox(width: 8),
                       TextButton(
                         onPressed: _busy
                             ? null

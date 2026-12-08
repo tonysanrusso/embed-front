@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:embed_shared/ui/app_colors.dart';
+import 'package:embed_shared/ui/option_tone.dart';
 import 'package:embed_shared/ui/templates/questions_editor.dart';
 import 'package:embed_shared/ui/templates/template_content_editor.dart';
 import 'package:embed_shared/ui/widgets/notice_banner.dart';
@@ -405,9 +406,7 @@ class _DocumentFormState extends ConsumerState<DocumentForm> {
                       ),
                     ] else
                       TextButton(
-                        style: TextButton.styleFrom(
-                          foregroundColor: AppColors.danger,
-                        ),
+                        style: OptionTone.danger,
                         onPressed: waiting
                             ? null
                             : () => setState(() {
@@ -550,9 +549,7 @@ class _DocumentFormState extends ConsumerState<DocumentForm> {
                         ),
                       ] else
                         TextButton(
-                          style: TextButton.styleFrom(
-                            foregroundColor: AppColors.danger,
-                          ),
+                          style: OptionTone.danger,
                           onPressed: waiting
                               ? null
                               : () => setState(() {

@@ -520,6 +520,30 @@ abstract class AppLocalizations {
   /// **'Debería haber'**
   String get cashExpected;
 
+  /// No description provided for @cashBreakdownCharged.
+  ///
+  /// In es, this message translates to:
+  /// **'Cobrado en efectivo'**
+  String get cashBreakdownCharged;
+
+  /// No description provided for @cashBreakdownIn.
+  ///
+  /// In es, this message translates to:
+  /// **'Entradas'**
+  String get cashBreakdownIn;
+
+  /// No description provided for @cashBreakdownOut.
+  ///
+  /// In es, this message translates to:
+  /// **'Salidas'**
+  String get cashBreakdownOut;
+
+  /// No description provided for @cashBreakdownRefunded.
+  ///
+  /// In es, this message translates to:
+  /// **'Devuelto en efectivo'**
+  String get cashBreakdownRefunded;
+
   /// No description provided for @cashCounted.
   ///
   /// In es, this message translates to:
@@ -730,12 +754,6 @@ abstract class AppLocalizations {
   /// **'Los importes pasan de lo que se debe.'**
   String get saleSplitOver;
 
-  /// No description provided for @saleOperationNumberOf.
-  ///
-  /// In es, this message translates to:
-  /// **'Número de operación de {method} (opcional)'**
-  String saleOperationNumberOf(String method);
-
   /// No description provided for @saleCreditAvailable.
   ///
   /// In es, this message translates to:
@@ -838,11 +856,29 @@ abstract class AppLocalizations {
   /// **'Tenía pagado un adelanto de {amount}'**
   String depositHeld(String amount);
 
-  /// No description provided for @depositAsk.
+  /// No description provided for @depositAskCancelled.
   ///
   /// In es, this message translates to:
-  /// **'La cita se ha cancelado a tiempo. ¿Qué hacemos con él?'**
-  String get depositAsk;
+  /// **'Canceló la cita. ¿Qué hacemos con él?'**
+  String get depositAskCancelled;
+
+  /// No description provided for @depositAskByCenter.
+  ///
+  /// In es, this message translates to:
+  /// **'La cita la canceló el centro. ¿Qué hacemos con él?'**
+  String get depositAskByCenter;
+
+  /// No description provided for @depositAskNoShow.
+  ///
+  /// In es, this message translates to:
+  /// **'No se presentó a la cita. ¿Qué hacemos con él?'**
+  String get depositAskNoShow;
+
+  /// No description provided for @depositAskNotPerformed.
+  ///
+  /// In es, this message translates to:
+  /// **'Vino, pero no se le hizo nada. ¿Qué hacemos con él?'**
+  String get depositAskNotPerformed;
 
   /// No description provided for @depositToCredit.
   ///
@@ -1479,12 +1515,6 @@ abstract class AppLocalizations {
   /// **'Vuelto'**
   String get saleChange;
 
-  /// No description provided for @saleOperationNumber.
-  ///
-  /// In es, this message translates to:
-  /// **'Número de operación (opcional)'**
-  String get saleOperationNumber;
-
   /// No description provided for @salePay.
   ///
   /// In es, this message translates to:
@@ -1922,6 +1952,24 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'No realizado'**
   String get visitServiceNotDone;
+
+  /// No description provided for @visitReason.
+  ///
+  /// In es, this message translates to:
+  /// **'«{reason}»'**
+  String visitReason(String reason);
+
+  /// No description provided for @visitClosedBy.
+  ///
+  /// In es, this message translates to:
+  /// **'lo apuntó {name}, {when}'**
+  String visitClosedBy(String name, String when);
+
+  /// No description provided for @visitClosedAt.
+  ///
+  /// In es, this message translates to:
+  /// **'apuntado el {when}'**
+  String visitClosedAt(String when);
 
   /// No description provided for @visitServiceNothing.
   ///
@@ -2636,18 +2684,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Todo al día.'**
   String get myDayNothingToWrite;
-
-  /// No description provided for @myDayEarlier.
-  ///
-  /// In es, this message translates to:
-  /// **'DE DÍAS ANTERIORES'**
-  String get myDayEarlier;
-
-  /// No description provided for @myDayYesterday.
-  ///
-  /// In es, this message translates to:
-  /// **'Ayer'**
-  String get myDayYesterday;
 
   /// No description provided for @myDayEmpty.
   ///
@@ -6219,11 +6255,71 @@ abstract class AppLocalizations {
   /// **'¿Cancelar esta cita?'**
   String get detailCancelTitle;
 
-  /// No description provided for @detailCancelWarning.
+  /// No description provided for @cancelByClient.
   ///
   /// In es, this message translates to:
-  /// **'Su hueco queda libre. Si se cancela con menos antelación de la que pide el centro, cuenta como falta.'**
-  String get detailCancelWarning;
+  /// **'{client} ha cancelado'**
+  String cancelByClient(String client);
+
+  /// No description provided for @cancelByClientLate.
+  ///
+  /// In es, this message translates to:
+  /// **'{hours, plural, =0{Avisa pasada su hora} =1{Avisa con menos de 1 hora} other{Avisa con menos de {hours} horas}}: cuenta como falta.'**
+  String cancelByClientLate(int hours);
+
+  /// No description provided for @cancelByClientOnTime.
+  ///
+  /// In es, this message translates to:
+  /// **'Avisa a tiempo: no cuenta como falta.'**
+  String get cancelByClientOnTime;
+
+  /// No description provided for @cancelByCenter.
+  ///
+  /// In es, this message translates to:
+  /// **'Es cosa del centro o un error'**
+  String get cancelByCenter;
+
+  /// No description provided for @cancelByCenterDetail.
+  ///
+  /// In es, this message translates to:
+  /// **'Se registró mal, está repetida o el centro no puede atenderla. Nunca cuenta como falta.'**
+  String get cancelByCenterDetail;
+
+  /// No description provided for @cancelLeaves.
+  ///
+  /// In es, this message translates to:
+  /// **'Se va sin hacerse nada'**
+  String get cancelLeaves;
+
+  /// No description provided for @cancelLeavesDetail.
+  ///
+  /// In es, this message translates to:
+  /// **'Queda en su ficha como «No realizada», con el motivo. No cuenta como falta.'**
+  String get cancelLeavesDetail;
+
+  /// No description provided for @cancelLeavesDetailNoFile.
+  ///
+  /// In es, this message translates to:
+  /// **'Queda apuntada como «No realizada», con el motivo.'**
+  String get cancelLeavesDetailNoFile;
+
+  /// No description provided for @cancelMistake.
+  ///
+  /// In es, this message translates to:
+  /// **'Se registró por error'**
+  String get cancelMistake;
+
+  /// No description provided for @cancelMistakeDetail.
+  ///
+  /// In es, this message translates to:
+  /// **'No era esta persona, o no era para hoy. Se quita y no cuenta como falta.'**
+  String get cancelMistakeDetail;
+
+  /// No description provided for @cancelPaidNotice.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya está cobrada. Después hay que devolver el dinero en Caja.'**
+  String get cancelPaidNotice;
 
   /// No description provided for @detailCancelReason.
   ///
@@ -6237,23 +6333,11 @@ abstract class AppLocalizations {
   /// **'Sí, cancelar la cita'**
   String get detailCancelConfirm;
 
-  /// No description provided for @walkInCancelAction.
-  ///
-  /// In es, this message translates to:
-  /// **'Cancelar la atención'**
-  String get walkInCancelAction;
-
   /// No description provided for @walkInCancelTitle.
   ///
   /// In es, this message translates to:
   /// **'¿Cancelar esta atención?'**
   String get walkInCancelTitle;
-
-  /// No description provided for @walkInCancelWarning.
-  ///
-  /// In es, this message translates to:
-  /// **'Sale de la agenda y queda en su historial, con el motivo. No cuenta como falta: no tenía reserva.'**
-  String get walkInCancelWarning;
 
   /// No description provided for @walkInCancelConfirm.
   ///
@@ -6296,6 +6380,18 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Cita cancelada fuera de plazo: cuenta como falta.'**
   String get detailCancelledLate;
+
+  /// No description provided for @detailCancelledByCenter.
+  ///
+  /// In es, this message translates to:
+  /// **'Cita cancelada: no cuenta como falta.'**
+  String get detailCancelledByCenter;
+
+  /// No description provided for @detailNotPerformedDone.
+  ///
+  /// In es, this message translates to:
+  /// **'Apuntado: queda como «No realizada».'**
+  String get detailNotPerformedDone;
 
   /// No description provided for @detailNoShowDone.
   ///
@@ -6360,8 +6456,20 @@ abstract class AppLocalizations {
   /// No description provided for @serviceDropWarning.
   ///
   /// In es, this message translates to:
-  /// **'Sale del importe de la cita y su hueco queda libre.'**
+  /// **'Sale del importe de la cita y su hueco queda libre. Lo demás de la cita sigue.'**
   String get serviceDropWarning;
+
+  /// No description provided for @serviceDropEndsVisit.
+  ///
+  /// In es, this message translates to:
+  /// **'Es lo único que quedaba y no se ha hecho nada: queda como «No realizada» y sale de la agenda.'**
+  String get serviceDropEndsVisit;
+
+  /// No description provided for @serviceDropPaid.
+  ///
+  /// In es, this message translates to:
+  /// **'Este servicio ya está cobrado. Después hay que devolverlo en Caja.'**
+  String get serviceDropPaid;
 
   /// No description provided for @serviceDropReason.
   ///
@@ -11228,6 +11336,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Cancelada'**
   String get clientVisitCancelled;
+
+  /// No description provided for @clientVisitCancelledByCenter.
+  ///
+  /// In es, this message translates to:
+  /// **'Cancelada por el centro'**
+  String get clientVisitCancelledByCenter;
 
   /// No description provided for @clientVisitNoShow.
   ///

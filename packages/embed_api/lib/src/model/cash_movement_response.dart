@@ -29,6 +29,8 @@ class CashMovementResponse {
 
     required  this.recordedBy,
 
+     this.recordedByName,
+
     required  this.occurredAt,
   });
 
@@ -92,6 +94,19 @@ class CashMovementResponse {
 
 
 
+      /// Quien lo anoto. Falta si ya no esta entre el personal.
+  @JsonKey(
+    
+    name: r'recordedByName',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final String? recordedByName;
+
+
+
   @JsonKey(
     
     name: r'occurredAt',
@@ -113,6 +128,7 @@ class CashMovementResponse {
       other.amount == amount &&
       other.reason == reason &&
       other.recordedBy == recordedBy &&
+      other.recordedByName == recordedByName &&
       other.occurredAt == occurredAt;
 
     @override
@@ -122,6 +138,7 @@ class CashMovementResponse {
         amount.hashCode +
         reason.hashCode +
         recordedBy.hashCode +
+        recordedByName.hashCode +
         occurredAt.hashCode;
 
   factory CashMovementResponse.fromJson(Map<String, dynamic> json) => _$CashMovementResponseFromJson(json);

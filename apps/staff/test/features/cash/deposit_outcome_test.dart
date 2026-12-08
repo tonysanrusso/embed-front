@@ -1,4 +1,5 @@
 import 'package:embed_staff/features/cash/application/cash_ports.dart';
+import 'package:embed_staff/features/cash/domain/model/appointment_ending.dart';
 import 'package:embed_staff/features/cash/domain/model/cash_failure.dart';
 import 'package:embed_staff/features/cash/domain/model/deposit.dart';
 import 'package:embed_staff/features/cash/presentation/deposit_outcome_flow.dart';
@@ -22,6 +23,7 @@ void main() {
     required bool canRefund,
     String appointmentId = 'cita-ana',
     DepositState? state,
+    AppointmentEnding ending = AppointmentEnding.cancelledByClient,
   }) async {
     useTabletScreen(tester);
     gateway = FakeCashGateway();
@@ -43,6 +45,7 @@ void main() {
             body: DepositOutcomeFlow(
               appointmentId: appointmentId,
               about: 'Ana Torres',
+              ending: ending,
               canRefund: canRefund,
               onClose: () => closed++,
             ),
@@ -65,6 +68,10 @@ void main() {
       await pumpDeposit(tester, canRefund: false);
 
       expect(find.text('Tenía pagado un adelanto de S/ 30.00'), findsOneWidget);
+      expect(
+        find.text('Canceló la cita. ¿Qué hacemos con él?'),
+        findsOneWidget,
+      );
       expect(find.text('O DEVOLVÉRSELO CON'), findsNothing);
       expect(
         find.text('Devolverlo en dinero es cosa de administración.'),
@@ -110,6 +117,30 @@ void main() {
       findsOneWidget,
     );
   });
+
+  for (final (ending, said) in [
+    (
+      AppointmentEnding.cancelledByCenter,
+      'La cita la canceló el centro. ¿Qué hacemos con él?',
+    ),
+    (
+      AppointmentEnding.notPerformed,
+      'Vino, pero no se le hizo nada. ¿Qué hacemos con él?',
+    ),
+    (
+      AppointmentEnding.noShow,
+      'No se presentó a la cita. ¿Qué hacemos con él?',
+    ),
+  ]) {
+    testWidgets('antes de preguntar dice por qué no se hizo la cita: $said', (
+      tester,
+    ) async {
+      await pumpDeposit(tester, canRefund: false, ending: ending);
+
+      expect(find.text(said), findsOneWidget);
+      expect(find.text('Dejarlo como saldo a favor'), findsOneWidget);
+    });
+  }
 
   testWidgets('si canceló tarde, solo se dice que se ha retenido', (
     tester,

@@ -436,44 +436,53 @@ class _SaleFlowState extends ConsumerState<SaleFlow> {
                                             discount,
                                           ),
                                     ),
-                            ),
-                            // Lo que se le hizo sin estar reservado se añade antes
-                            // de cobrar la cita.
-                            if (loaded.open &&
-                                !widget.origin.sold &&
-                                widget.origin.kind == SaleKind.appointment)
-                              ExtraServiceCard(
-                                currency: loaded.currency,
-                                onAdd: busy
-                                    ? null
-                                    : (serviceId, variantId, professionalId) =>
-                                          _addExtra(
+                              more: [
+                                // Lo que se le hizo sin estar reservado se añade
+                                // antes de cobrar la cita.
+                                if (loaded.open &&
+                                    !widget.origin.sold &&
+                                    widget.origin.kind == SaleKind.appointment)
+                                  ExtraServiceCard(
+                                    currency: loaded.currency,
+                                    onAdd: busy
+                                        ? null
+                                        : (
+                                            serviceId,
+                                            variantId,
+                                            professionalId,
+                                          ) => _addExtra(
                                             loaded,
                                             serviceId,
                                             variantId,
                                             professionalId,
                                           ),
-                              ),
-                            // Con la venta vacía aún no hay a qué ponerle descuento
-                            // ni comprobante.
+                                  ),
+                                // Con la venta vacía aún no hay a qué ponerle
+                                // descuento; un adelanto no lo lleva.
+                                if (loaded.open &&
+                                    loaded.lines.isNotEmpty &&
+                                    !widget.origin.deposit)
+                                  SaleDiscountCard(
+                                    discount: loaded.discount,
+                                    currency: loaded.currency,
+                                    onSet: busy
+                                        ? null
+                                        : (discount) =>
+                                              _setDiscount(loaded, discount),
+                                  ),
+                              ],
+                            ),
+                            // Con la venta vacía aún no hay saldo que usar ni
+                            // comprobante.
                             if (loaded.open && loaded.lines.isNotEmpty) ...[
-                              // Ni descuento ni saldo a favor en un adelanto.
-                              if (!widget.origin.deposit) ...[
-                                SaleDiscountCard(
-                                  discount: loaded.discount,
-                                  currency: loaded.currency,
-                                  onSet: busy
-                                      ? null
-                                      : (discount) =>
-                                            _setDiscount(loaded, discount),
-                                ),
+                              // Tampoco saldo a favor en un adelanto.
+                              if (!widget.origin.deposit)
                                 SaleCreditCard(
                                   sale: loaded,
                                   onUse: busy
                                       ? null
                                       : (amount) => _useCredit(loaded, amount),
                                 ),
-                              ],
                               if (options != null) ...[
                                 const SizedBox(height: 24),
                                 SaleDocumentSection(

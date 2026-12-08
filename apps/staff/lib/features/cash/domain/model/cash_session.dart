@@ -13,6 +13,29 @@ class MethodTotal {
   double get received => net - fee;
 }
 
+/// De dónde sale el efectivo que debería haber en el cajón, además del fondo: lo dice el
+/// servidor, partida a partida, para que quien cierra y no cuadra vea por qué.
+class CashBreakdown {
+  const CashBreakdown({
+    required this.charged,
+    required this.refunded,
+    required this.movedIn,
+    required this.movedOut,
+  });
+
+  /// Lo cobrado en efectivo.
+  final double charged;
+
+  /// Lo devuelto en efectivo.
+  final double refunded;
+
+  /// Las entradas que no son ventas.
+  final double movedIn;
+
+  /// Las salidas que no son devoluciones.
+  final double movedOut;
+}
+
 /// La caja abierta: lo que debería haber en el cajón ahora y lo cobrado por cada método.
 class CashSession {
   const CashSession({
@@ -22,6 +45,7 @@ class CashSession {
     required this.openedToday,
     required this.openingFloat,
     required this.expectedCash,
+    required this.breakdown,
     required this.byMethod,
   });
 
@@ -42,6 +66,9 @@ class CashSession {
   /// El efectivo que debería haber: el fondo, lo cobrado en efectivo y las entradas, menos
   /// las salidas y lo devuelto.
   final double expectedCash;
+
+  /// Las partidas de las que sale [expectedCash], sin contar el fondo.
+  final CashBreakdown breakdown;
   final List<MethodTotal> byMethod;
 }
 

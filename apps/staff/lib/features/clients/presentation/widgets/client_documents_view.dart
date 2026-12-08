@@ -107,13 +107,13 @@ class _Documents extends StatelessWidget {
                 ],
                 // De qué cita es: allí está con lo demás de ese día.
                 if (document.appointmentId case final appointmentId?) ...[
-                  const SizedBox(width: 4),
+                  const SizedBox(width: 8),
                   TextButton(
                     onPressed: () => onOpenVisit(appointmentId),
                     child: Text(l10n.visitGoTo),
                   ),
                 ],
-                const SizedBox(width: 4),
+                const SizedBox(width: 8),
                 TextButton(
                   onPressed: () => onOpen(document),
                   child: Text(l10n.documentOpen),

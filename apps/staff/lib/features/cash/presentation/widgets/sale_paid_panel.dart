@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:embed_shared/ui/app_colors.dart';
+import 'package:embed_shared/ui/option_tone.dart';
 
 import '../../../../core/ui/money_text.dart';
 import '../../../../core/ui/widgets/flow_top_bar.dart';
@@ -277,7 +278,7 @@ class _SalePaidPanelState extends ConsumerState<SalePaidPanel> {
             const SizedBox(height: 8),
             TextButton(
               onPressed: onVoid,
-              style: TextButton.styleFrom(foregroundColor: AppColors.danger),
+              style: OptionTone.danger,
               child: Text(l10n.saleVoidAction),
             ),
           ],

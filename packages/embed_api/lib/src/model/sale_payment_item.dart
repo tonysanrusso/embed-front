@@ -22,8 +22,6 @@ class SalePaymentItem {
 
     required  this.amount,
 
-     this.operationNumber,
-
      this.cashReceived,
   });
 
@@ -53,19 +51,6 @@ class SalePaymentItem {
 
 
 
-      /// Numero de operacion de Yape, Plin, transferencia o tarjeta. Opcional.
-  @JsonKey(
-    
-    name: r'operationNumber',
-    required: false,
-    includeIfNull: false,
-  )
-
-
-  final String? operationNumber;
-
-
-
       /// En efectivo, lo que entrega la clienta. Con el se calcula el vuelto.
           // minimum: 0
   @JsonKey(
@@ -86,14 +71,12 @@ class SalePaymentItem {
     bool operator ==(Object other) => identical(this, other) || other is SalePaymentItem &&
       other.paymentMethodId == paymentMethodId &&
       other.amount == amount &&
-      other.operationNumber == operationNumber &&
       other.cashReceived == cashReceived;
 
     @override
     int get hashCode =>
         paymentMethodId.hashCode +
         amount.hashCode +
-        operationNumber.hashCode +
         cashReceived.hashCode;
 
   factory SalePaymentItem.fromJson(Map<String, dynamic> json) => _$SalePaymentItemFromJson(json);

@@ -137,7 +137,8 @@ class _CatalogCategoryFieldState extends ConsumerState<CatalogCategoryField> {
                 onPressed: _busy || typed.isEmpty ? null : () => _create(typed),
                 child: Text(l10n.catalogCategoryCreate),
               ),
-              if (categories.isNotEmpty)
+              if (categories.isNotEmpty) ...[
+                const SizedBox(width: 8),
                 TextButton(
                   onPressed: _busy
                       ? null
@@ -148,6 +149,7 @@ class _CatalogCategoryFieldState extends ConsumerState<CatalogCategoryField> {
                         }),
                   child: Text(l10n.cancel),
                 ),
+              ],
             ],
           ),
         ],

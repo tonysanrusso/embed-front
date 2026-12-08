@@ -1,3 +1,4 @@
+import 'package:embed_shared/ui/widgets/add_button.dart';
 import 'package:embed_shared/ui/widgets/inline_error.dart';
 import 'package:embed_shared/ui/app_colors.dart';
 import 'package:embed_shared/ui/widgets/notice_banner.dart';
@@ -288,12 +289,12 @@ class _BaseCatalogEditorViewState extends ConsumerState<BaseCatalogEditorView> {
                   service(block, at),
                 Align(
                   alignment: AlignmentDirectional.centerStart,
-                  child: TextButton(
+                  child: AddButton(
+                    label: l10n.catalogAddService,
                     onPressed: _busy
                         ? null
                         : () =>
                               _change(() => block.services.add(_ServiceRow())),
-                    child: Text(l10n.catalogAddService),
                   ),
                 ),
               ],

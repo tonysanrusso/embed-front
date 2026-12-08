@@ -74,6 +74,10 @@ void main() {
     'paymentStatus': payment,
     'startsAt': lines.first['plannedStart'],
     'endsAt': lines.last['plannedEnd'],
+    // El centro pide 24 horas de antelación para cancelar.
+    'lateCancellationFrom': DateTime.parse(
+      lines.first['plannedStart'] as String,
+    ).subtract(const Duration(hours: 24)).toIso8601String(),
     'currency': 'PEN',
     'totalAmount': 120.0,
     'depositRequired': 0,
@@ -325,6 +329,18 @@ void main() {
       ]);
     },
   );
+
+  test('la cita dice desde cuándo cancelarla cuenta como falta, en la hora de '
+      'la sede', () {
+    final ana = schedule.appointments.firstWhere(
+      (appointment) => appointment.clientName == 'Ana Torres Vega',
+    );
+    // Es el 18 a las 10:00 de Lima, y el centro pide 24 horas.
+    expect(ana.lateCancelFrom, DateTime(2026, 11, 17, 10));
+    expect(ana.lateNoticeHours, 24);
+    expect(ana.cancelsLate(DateTime(2026, 11, 17, 9, 30)), isFalse);
+    expect(ana.cancelsLate(DateTime(2026, 11, 17, 10, 30)), isTrue);
+  });
 
   test(
     'una clienta de paso no lleva nombre y su servicio en marcha lo dice',

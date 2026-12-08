@@ -75,6 +75,7 @@ void main() {
           'paymentStatus': 'UNPAID',
           'startsAt': start,
           'endsAt': end,
+          'lateCancellationFrom': start,
           'currency': 'PEN',
           'totalAmount': 120.0,
           'depositRequired': 0,

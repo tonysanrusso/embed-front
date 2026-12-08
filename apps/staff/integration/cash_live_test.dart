@@ -89,7 +89,7 @@ void main() {
 
     final methods = await cash.paymentMethods();
     final inCash = methods.firstWhere((method) => method.cash);
-    final other = methods.firstWhere((method) => method.takesOperationNumber);
+    final other = methods.firstWhere((method) => !method.cash);
 
     // El centro da boleta, que es la que sale elegida, y factura; a quien compra se le
     // identifica con un documento de persona o con el de contribuyente.
@@ -259,7 +259,7 @@ void main() {
         amount: sale.balanceDue - 20,
         cashReceived: sale.balanceDue - 10,
       ),
-      Payment(methodId: other.id, amount: 20, operationNumber: 'PRUEBA-1'),
+      Payment(methodId: other.id, amount: 20),
     ];
     SaleDocument toCompany(String taxId) => SaleDocument(
       typeCode: invoice.code,
@@ -479,7 +479,7 @@ void main() {
       await cash.update(last.id, last.content.withProduct(micellar.id, 1));
       final both = await cash.sale(last.id);
       final methods = await cash.paymentMethods();
-      final other = methods.firstWhere((method) => method.takesOperationNumber);
+      final other = methods.firstWhere((method) => !method.cash);
       final paid = await cash.pay(last.id, [
         Payment(methodId: other.id, amount: both.balanceDue),
       ]);
@@ -650,7 +650,7 @@ void main() {
       // Se cobra con un método que no pasa por el cajón: la cita queda reservada, con el
       // adelanto pagado y a la espera.
       final methods = await cash.paymentMethods();
-      final other = methods.firstWhere((method) => method.takesOperationNumber);
+      final other = methods.firstWhere((method) => !method.cash);
       final paid = await cash.pay(sale.id, [
         Payment(methodId: other.id, amount: 50),
       ]);
@@ -665,7 +665,7 @@ void main() {
       expect(held.amount, 50);
 
       // La clienta cancela a tiempo: el adelanto sigue ahí, a la espera de que se decida.
-      await agenda.act(appointment.id, VisitAction.cancel);
+      await agenda.act(appointment.id, VisitAction.cancelByClient);
       expect((await cash.depositOf(appointment.id))!.state, DepositState.held);
       // Y mientras nadie decida sigue a la vista en la Caja.
       final undecided = (await cash.undecidedDeposits()).singleWhere(

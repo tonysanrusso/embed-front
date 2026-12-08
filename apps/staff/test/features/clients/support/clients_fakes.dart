@@ -349,6 +349,7 @@ class FakeClientsGateway implements ClientsGateway {
           name: 'Manicura',
           professionalName: 'Marta Díaz',
           performed: false,
+          notPerformedReason: 'Tenía prisa',
         ),
       ],
     ),
@@ -356,6 +357,8 @@ class FakeClientsGateway implements ClientsGateway {
       appointmentId: 'cita-falta',
       startsAt: DateTime(2025, 10, 20, 12),
       state: VisitState.noShow,
+      closedByName: 'Lucía Vega',
+      closedAt: DateTime(2025, 10, 20, 12, 40),
       total: 45,
       services: const [
         VisitService(
@@ -368,7 +371,10 @@ class FakeClientsGateway implements ClientsGateway {
     ClientVisit(
       appointmentId: 'cita-cancelada',
       startsAt: DateTime(2025, 10, 6, 9),
-      state: VisitState.cancelled,
+      state: VisitState.cancelledByCenter,
+      cancellationReason: 'Marta está enferma',
+      closedByName: 'Lucía Vega',
+      closedAt: DateTime(2025, 10, 5, 9, 12),
       total: 90,
       services: const [
         VisitService(
@@ -395,6 +401,8 @@ class FakeClientsGateway implements ClientsGateway {
       appointmentId: 'cita-sin-hacer',
       startsAt: DateTime(2025, 9, 1, 9),
       state: VisitState.notPerformed,
+      closedByName: 'Carla Rojas',
+      closedAt: DateTime(2025, 9, 1, 9, 20),
       total: 0,
       services: const [
         VisitService(
@@ -402,6 +410,7 @@ class FakeClientsGateway implements ClientsGateway {
           name: 'Peeling suave',
           professionalName: 'Carla Rojas',
           performed: false,
+          notPerformedReason: 'Contraindicación',
         ),
       ],
     ),

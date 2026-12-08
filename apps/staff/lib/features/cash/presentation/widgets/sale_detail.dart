@@ -11,6 +11,7 @@ import '../../../../core/ui/amount_text.dart';
 import '../../domain/model/sale_content.dart';
 import '../../domain/model/sale_extras.dart';
 
+import 'package:embed_shared/ui/widgets/add_button.dart';
 import 'package:embed_shared/ui/widgets/option_button.dart';
 
 import 'sale_discount_card.dart';
@@ -26,10 +27,15 @@ class SaleDetail extends StatefulWidget {
     required this.onProduct,
     required this.onSeller,
     required this.onServiceDiscount,
+    this.more = const [],
     super.key,
   });
 
   final Sale sale;
+
+  /// Lo demás que se le puede añadir a la venta además de productos (un servicio que se
+  /// le hizo, un descuento): va junto a ellos, bajo las líneas, que es donde se busca.
+  final List<Widget> more;
 
   /// Las líneas que ya se devolvieron.
   final Set<String> refunded;
@@ -189,16 +195,17 @@ class _SaleDetailState extends State<SaleDetail> {
                           when sale.open &&
                               onServiceDiscount != null &&
                               _discounting != lineId)
-                        TextButton(
-                          onPressed: line.ownDiscount > 0
-                              ? () => onServiceDiscount(lineId, null)
-                              : () => setState(() => _discounting = lineId),
-                          child: Text(
-                            line.ownDiscount > 0
-                                ? l10n.saleDiscountRemove
-                                : l10n.saleLineDiscountAdd,
+                        if (line.ownDiscount > 0)
+                          TextButton(
+                            onPressed: () => onServiceDiscount(lineId, null),
+                            child: Text(l10n.saleDiscountRemove),
+                          )
+                        else
+                          AddButton(
+                            label: l10n.saleLineDiscountAdd,
+                            onPressed: () =>
+                                setState(() => _discounting = lineId),
                           ),
-                        ),
                       // De un producto se cambia la cantidad; a cero, se quita.
                       if (line.productId case final productId?
                           when sale.open) ...[
@@ -291,99 +298,23 @@ class _SaleDetailState extends State<SaleDetail> {
               ),
             ),
           ),
-        if (sale.open && widget.products.isNotEmpty)
-          if (!_picking)
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: TextButton(
-                onPressed: () => setState(() => _picking = true),
-                child: Text(l10n.saleProductAdd),
-              ),
-            )
-          else
-            Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: _Card(
-                padding: const EdgeInsets.fromLTRB(20, 8, 8, 8),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            l10n.saleProducts,
-                            style: text.labelSmall,
-                          ),
-                        ),
-                        TextButton(
-                          onPressed: () => setState(() {
-                            _picking = false;
-                            _productSearch.clear();
-                          }),
-                          child: Text(l10n.saleProductsClose),
-                        ),
-                      ],
-                    ),
-                    if (widget.products.length >= productSearchFrom)
-                      Padding(
-                        padding: const EdgeInsets.only(right: 12, bottom: 10),
-                        child: TextField(
-                          controller: _productSearch,
-                          onChanged: (_) => setState(() {}),
-                          textInputAction: TextInputAction.search,
-                          decoration: InputDecoration(
-                            labelText: l10n.saleProductSearch,
-                            prefixIcon: const Icon(Icons.search),
-                          ),
-                        ),
-                      ),
-                    if (shownProducts.isEmpty)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 12),
-                        child: Text(
-                          l10n.saleProductSearchNone,
-                          style: text.bodyMedium,
-                        ),
-                      ),
-                    for (final product in shownProducts)
-                      InkWell(
-                        onTap: onProduct == null
-                            ? null
-                            : () => onProduct(
-                                product.id,
-                                _quantityOf(product.id) + 1,
-                              ),
-                        child: Container(
-                          constraints: const BoxConstraints(minHeight: 52),
-                          padding: const EdgeInsets.only(right: 12),
-                          decoration: const BoxDecoration(
-                            border: Border(
-                              top: BorderSide(color: AppColors.mist),
-                            ),
-                          ),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  product.name,
-                                  style: text.bodyLarge,
-                                ),
-                              ),
-                              const SizedBox(width: 12),
-                              Text(
-                                money(product.price),
-                                style: text.titleMedium,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-            ),
-        const SizedBox(height: 8),
+        // Lo que se le puede añadir, junto: cada opción se abre en su sitio.
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            if (sale.open && widget.products.isNotEmpty)
+              if (!_picking)
+                AddButton(
+                  label: l10n.saleProductAdd,
+                  onPressed: () => setState(() => _picking = true),
+                )
+              else
+                _products(l10n, text, shownProducts, money),
+            ...widget.more,
+          ],
+        ),
+        const SizedBox(height: 16),
         for (final (label, amount) in totals)
           Padding(
             padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
@@ -422,6 +353,74 @@ class _SaleDetailState extends State<SaleDetail> {
       ],
     );
   }
+
+  /// Los productos del centro, para tocar el que se lleva.
+  Widget _products(
+    AppLocalizations l10n,
+    TextTheme text,
+    List<Product> shownProducts,
+    String Function(double amount) money,
+  ) {
+    final onProduct = widget.onProduct;
+    return _Card(
+      padding: const EdgeInsets.fromLTRB(20, 8, 8, 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(child: Text(l10n.saleProducts, style: text.labelSmall)),
+              TextButton(
+                onPressed: () => setState(() {
+                  _picking = false;
+                  _productSearch.clear();
+                }),
+                child: Text(l10n.saleProductsClose),
+              ),
+            ],
+          ),
+          if (widget.products.length >= productSearchFrom)
+            Padding(
+              padding: const EdgeInsets.only(right: 12, bottom: 10),
+              child: TextField(
+                controller: _productSearch,
+                onChanged: (_) => setState(() {}),
+                textInputAction: TextInputAction.search,
+                decoration: InputDecoration(
+                  labelText: l10n.saleProductSearch,
+                  prefixIcon: const Icon(Icons.search),
+                ),
+              ),
+            ),
+          if (shownProducts.isEmpty)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Text(l10n.saleProductSearchNone, style: text.bodyMedium),
+            ),
+          for (final product in shownProducts)
+            InkWell(
+              onTap: onProduct == null
+                  ? null
+                  : () => onProduct(product.id, _quantityOf(product.id) + 1),
+              child: Container(
+                constraints: const BoxConstraints(minHeight: 52),
+                padding: const EdgeInsets.only(right: 12),
+                decoration: const BoxDecoration(
+                  border: Border(top: BorderSide(color: AppColors.mist)),
+                ),
+                child: Row(
+                  children: [
+                    Expanded(child: Text(product.name, style: text.bodyLarge)),
+                    const SizedBox(width: 12),
+                    Text(money(product.price), style: text.titleMedium),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
 }
 
 /// Quién vendió un producto: su nombre, o que no se ha dicho. Si se puede cambiar, se
@@ -449,17 +448,20 @@ class _Seller extends StatelessWidget {
               style: text.bodyMedium?.copyWith(color: AppColors.inkMuted),
             );
     }
-    return Align(
-      alignment: AlignmentDirectional.centerStart,
-      child: TextButton(
-        onPressed: onChange,
-        style: TextButton.styleFrom(
-          padding: EdgeInsets.zero,
-          minimumSize: const Size(0, 40),
-          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-          foregroundColor: name == null ? AppColors.accent : AppColors.inkSoft,
+    // Más baja que las demás opciones: va dentro de la línea, bajo el nombre.
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: TextButton(
+          onPressed: onChange,
+          style: TextButton.styleFrom(
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            minimumSize: const Size(0, 36),
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          ),
+          child: Text(label),
         ),
-        child: Text(label),
       ),
     );
   }

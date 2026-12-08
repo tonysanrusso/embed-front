@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:embed_shared/ui/app_colors.dart';
+import 'package:embed_shared/ui/option_tone.dart';
 import 'package:embed_shared/ui/widgets/notice_banner.dart';
 import 'package:embed_shared/ui/widgets/option_button.dart';
 
@@ -456,9 +457,7 @@ class _TeamMemberFormState extends ConsumerState<TeamMemberForm> {
                 )
               else if (saved != null)
                 TextButton(
-                  style: TextButton.styleFrom(
-                    foregroundColor: AppColors.danger,
-                  ),
+                  style: OptionTone.danger,
                   onPressed: _busy
                       ? null
                       : () => setState(() => _askLeave = true),

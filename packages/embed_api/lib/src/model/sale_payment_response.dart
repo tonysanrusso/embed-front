@@ -31,8 +31,6 @@ class SalePaymentResponse {
 
     required  this.amount,
 
-     this.operationNumber,
-
      this.cashReceived,
 
      this.changeGiven,
@@ -116,18 +114,6 @@ class SalePaymentResponse {
 
   @JsonKey(
     
-    name: r'operationNumber',
-    required: false,
-    includeIfNull: false,
-  )
-
-
-  final String? operationNumber;
-
-
-
-  @JsonKey(
-    
     name: r'cashReceived',
     required: false,
     includeIfNull: false,
@@ -185,7 +171,6 @@ class SalePaymentResponse {
       other.paymentMethodCode == paymentMethodCode &&
       other.paymentMethodName == paymentMethodName &&
       other.amount == amount &&
-      other.operationNumber == operationNumber &&
       other.cashReceived == cashReceived &&
       other.changeGiven == changeGiven &&
       other.paidAt == paidAt &&
@@ -199,7 +184,6 @@ class SalePaymentResponse {
         paymentMethodCode.hashCode +
         paymentMethodName.hashCode +
         amount.hashCode +
-        operationNumber.hashCode +
         cashReceived.hashCode +
         changeGiven.hashCode +
         paidAt.hashCode +

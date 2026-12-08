@@ -1,6 +1,3 @@
-import '../domain/model/earlier_note.dart';
-import '../application/agenda_ports.dart';
-
 import 'package:embed_shared/ui/widgets/notice_banner.dart';
 import 'package:embed_shared/ui/widgets/status_tag.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -19,6 +16,7 @@ import '../application/visit_flow_providers.dart';
 import '../domain/model/agenda_appointment.dart';
 import '../domain/model/appointment_status.dart';
 import '../domain/model/visit_action.dart';
+import '../domain/model/visit_outcome.dart';
 import '../domain/model/agenda_failure.dart';
 import '../domain/model/agenda_viewer.dart';
 import '../domain/model/appointment_service.dart';
@@ -56,6 +54,7 @@ class MyDayScreen extends ConsumerStatefulWidget {
     required this.onCompleteData,
     required this.onCharge,
     required this.onDepositLeft,
+    required this.onSlotFreed,
     required this.onSession,
     required this.onSchedule,
     super.key,
@@ -97,7 +96,11 @@ class MyDayScreen extends ConsumerStatefulWidget {
 
   /// Una cita con el adelanto pagado se ha cancelado, o su clienta no se ha presentado:
   /// hay que ver qué pasa con él. `null` si quien mira no lleva la caja.
-  final ValueChanged<AgendaAppointment>? onDepositLeft;
+  final void Function(AgendaAppointment appointment, VisitOutcome outcome)?
+  onDepositLeft;
+
+  /// Esa cita de ese día ya no se va a hacer y ha dejado un hueco.
+  final void Function(AgendaAppointment appointment, DateTime day) onSlotFreed;
 
   /// Abre, a pantalla completa, lo que se hace con la sesión de un servicio de una cita.
   final void Function(
@@ -115,12 +118,6 @@ class MyDayScreen extends ConsumerStatefulWidget {
 }
 
 class _MyDayScreenState extends ConsumerState<MyDayScreen> {
-  /// El servicio de la nota de un día anterior que se está abriendo.
-  String? _opening;
-
-  /// No se ha podido traer el día de la nota que se quería abrir.
-  bool _earlierFailed = false;
-
   /// La cita cuyo detalle está abierto; `null` si no hay ninguno.
   String? _openId;
 
@@ -157,8 +154,6 @@ class _MyDayScreenState extends ConsumerState<MyDayScreen> {
     // pantalla exista.
     ref.listen(agendaControllerProvider, (_, _) {});
     final source = ref.watch(myDaySourceProvider);
-    // Si no se pueden traer, «Mi día» sigue siendo lo de hoy.
-    final earlier = ref.watch(earlierNotesProvider).value ?? const [];
     // Mientras se vuelve a pedir se sigue viendo lo que había.
     final loaded = source.value;
     final openId = _openId;
@@ -205,7 +200,7 @@ class _MyDayScreenState extends ConsumerState<MyDayScreen> {
             for (final appointment in loaded.day.toCharge)
               if (widget.viewer.mayCharge(appointment)) appointment,
           ]),
-        ..._toWrite(l10n, text, locale, day, earlier, loaded.today),
+        ..._toWrite(l10n, text, day),
       ];
       for (var index = side.length - 1; index > 0; index--) {
         side.insert(index, const SizedBox(height: 22));
@@ -324,15 +319,14 @@ class _MyDayScreenState extends ConsumerState<MyDayScreen> {
                   upcoming: false,
                   viewer: widget.viewer,
                   onClose: () => setState(() => _openId = null),
-                  onDone: (action, outcome) {
-                    announceVisit(context, action, outcome);
-                    // La cita ya no está, pero su adelanto sigue cobrado.
-                    if ((action == VisitAction.cancel ||
-                            action == VisitAction.noShow) &&
-                        open.payment == PaymentStatus.depositPaid) {
-                      widget.onDepositLeft?.call(open);
-                    }
-                  },
+                  onDone: (outcome) => afterVisit(
+                    context,
+                    outcome,
+                    appointment: open,
+                    onDepositLeft: widget.onDepositLeft,
+                    onSlotFreed: (freed) =>
+                        widget.onSlotFreed(freed, loaded.today),
+                  ),
                   onMove: switch (widget.onMoveAppointment) {
                     null => null,
                     final move => () => move(open, loaded.today),
@@ -421,38 +415,6 @@ class _MyDayScreenState extends ConsumerState<MyDayScreen> {
     );
   }
 
-  /// Abre la nota de un día anterior: trae la agenda de ese día para dar con su cita.
-  Future<void> _openEarlier(EarlierNote note) async {
-    setState(() {
-      _opening = note.lineId;
-      _earlierFailed = false;
-    });
-    try {
-      final day = await ref.read(agendaGatewayProvider).loadDay(note.day);
-      final appointment = day.appointment(note.appointmentId);
-      final service = appointment?.services
-          .where((service) => service.lineId == note.lineId)
-          .firstOrNull;
-      if (!mounted) {
-        return;
-      }
-      if (appointment == null || service == null) {
-        // Ya no está como se dijo: se vuelve a preguntar qué queda.
-        ref.invalidate(earlierNotesProvider);
-      } else {
-        widget.onSession(SessionTask.close, appointment, service);
-      }
-    } on AgendaFailure {
-      if (mounted) {
-        setState(() => _earlierFailed = true);
-      }
-    } finally {
-      if (mounted) {
-        setState(() => _opening = null);
-      }
-    }
-  }
-
   /// Quien ha terminado y aún no ha pagado, de las que quien mira puede cobrar. Nada, si
   /// no hay nadie.
   List<Widget> _toCharge(
@@ -539,21 +501,12 @@ class _MyDayScreenState extends ConsumerState<MyDayScreen> {
     ];
   }
 
-  /// Lo que dejó para después al finalizar: notas y fotos de después. Y, debajo, las notas
-  /// de días anteriores que siguen sin escribir. Nada, si quien mira no escribe en la
-  /// ficha y no tiene nada pendiente de antes.
-  List<Widget> _toWrite(
-    AppLocalizations l10n,
-    TextTheme text,
-    String locale,
-    MyDay day,
-    List<EarlierNote> earlier,
-    DateTime today,
-  ) {
+  /// Lo que dejó para después al finalizar hoy: notas y fotos de después. Lo de otros
+  /// días no sale aquí: «Mi día» es de hoy, y una nota de antes se escribe entrando a su
+  /// cita. Nada, si quien mira no escribe en la ficha.
+  List<Widget> _toWrite(AppLocalizations l10n, TextTheme text, MyDay day) {
     final pending = day.toWrite;
-    if (pending.isEmpty &&
-        earlier.isEmpty &&
-        !(widget.writes && day.services.isNotEmpty)) {
+    if (pending.isEmpty && !(widget.writes && day.services.isNotEmpty)) {
       return const [];
     }
     return [
@@ -562,7 +515,7 @@ class _MyDayScreenState extends ConsumerState<MyDayScreen> {
         children: [
           Text(l10n.myDayToWrite, style: text.labelSmall),
           const SizedBox(height: 10),
-          if (pending.isEmpty && earlier.isEmpty)
+          if (pending.isEmpty)
             _Card(
               padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
               child: Row(
@@ -623,52 +576,6 @@ class _MyDayScreenState extends ConsumerState<MyDayScreen> {
                 ),
               ),
             ),
-          if (earlier.isNotEmpty) ...[
-            if (pending.isNotEmpty) const SizedBox(height: 14),
-            Text(l10n.myDayEarlier, style: text.labelSmall),
-            const SizedBox(height: 10),
-            if (_earlierFailed) ...[
-              NoticeBanner(text: l10n.agendaLoadError),
-              const SizedBox(height: 10),
-            ],
-          ],
-          for (final note in earlier)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: _Card(
-                padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(
-                      note.clientName ??
-                          l10n.agendaWalkIn(
-                            ClientWords.of(context).singularTitle,
-                          ),
-                      style: text.titleMedium,
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      '${_earlierDay(l10n, locale, note.day, today)} · '
-                      '${note.serviceName}',
-                      style: text.bodyMedium?.copyWith(
-                        color: AppColors.warning,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    OutlinedButton(
-                      onPressed: _opening == null
-                          ? () => _openEarlier(note)
-                          : null,
-                      style: OutlinedButton.styleFrom(
-                        minimumSize: const Size(0, 48),
-                      ),
-                      child: Text(l10n.serviceNotes),
-                    ),
-                  ],
-                ),
-              ),
-            ),
         ],
       ),
     ];
@@ -683,22 +590,6 @@ class _MyDayScreenState extends ConsumerState<MyDayScreen> {
     AgendaFailureReason.centerSuspended => l10n.errorCenterSuspended,
     _ => l10n.errorUnexpected,
   };
-
-  /// «Ayer», o el día con su fecha: «lun, 16 nov».
-  static String _earlierDay(
-    AppLocalizations l10n,
-    String locale,
-    DateTime day,
-    DateTime today,
-  ) =>
-      DateTime.utc(
-            today.year,
-            today.month,
-            today.day,
-          ).difference(DateTime.utc(day.year, day.month, day.day)).inDays ==
-          1
-      ? l10n.myDayYesterday
-      : DateFormat.MMMEd(locale).format(day);
 
   /// Cómo va ese servicio. Si a esa hora va con retraso, eso es lo que se dice: la clienta
   /// que no llega, o el servicio que se alarga.

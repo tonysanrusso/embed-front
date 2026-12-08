@@ -137,6 +137,10 @@
   "cashCloseTitle": "Cerrar la caja",
   "cashCloseBody": "Cuenta el efectivo del cajón y apunta lo que hay. Si no cuadra con lo esperado, la diferencia queda anotada: no se ajusta nada.",
   "cashExpected": "Debería haber",
+  "cashBreakdownCharged": "Cobrado en efectivo",
+  "cashBreakdownIn": "Entradas",
+  "cashBreakdownOut": "Salidas",
+  "cashBreakdownRefunded": "Devuelto en efectivo",
   "cashCounted": "Efectivo contado",
   "cashCloseConfirm": "Cerrar la caja",
   "cashClosedDone": "Caja cerrada",
@@ -186,14 +190,6 @@
   "salePartAmount": "Importe",
   "saleRest": "el resto",
   "saleSplitOver": "Los importes pasan de lo que se debe.",
-  "saleOperationNumberOf": "Número de operación de {method} (opcional)",
-  "@saleOperationNumberOf": {
-    "placeholders": {
-      "method": {
-        "type": "String"
-      }
-    }
-  },
   "saleCreditAvailable": "Tiene {amount} de saldo a favor",
   "@saleCreditAvailable": {
     "placeholders": {
@@ -253,7 +249,10 @@
       }
     }
   },
-  "depositAsk": "La cita se ha cancelado a tiempo. ¿Qué hacemos con él?",
+  "depositAskCancelled": "Canceló la cita. ¿Qué hacemos con él?",
+  "depositAskByCenter": "La cita la canceló el centro. ¿Qué hacemos con él?",
+  "depositAskNoShow": "No se presentó a la cita. ¿Qué hacemos con él?",
+  "depositAskNotPerformed": "Vino, pero no se le hizo nada. ¿Qué hacemos con él?",
   "depositToCredit": "Dejarlo como saldo a favor",
   "depositRefundWith": "O DEVOLVÉRSELO CON",
   "depositRefund": "Devolver {amount}",
@@ -626,7 +625,6 @@
   "saleBuyerLegalName": "Razón social",
   "saleBuyerAddress": "Dirección (opcional)",
   "saleChange": "Vuelto",
-  "saleOperationNumber": "Número de operación (opcional)",
   "salePay": "Cobrar {amount}",
   "@salePay": {
     "placeholders": {
@@ -776,6 +774,33 @@
     }
   },
   "visitServiceNotDone": "No realizado",
+  "visitReason": "«{reason}»",
+  "@visitReason": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "visitClosedBy": "lo apuntó {name}, {when}",
+  "@visitClosedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "visitClosedAt": "apuntado el {when}",
+  "@visitClosedAt": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
   "visitServiceNothing": "De este servicio no hay nada apuntado.",
   "visitConsent": "CONSENTIMIENTO",
   "visitConsentSigned": "Firmado el {day}",
@@ -950,8 +975,6 @@
   "ownScheduleNone": "No tienes horario puesto en estos días.",
   "ownScheduleAbout": "Tu horario y tus ausencias los lleva quien administra el centro.",
   "myDayNothingToWrite": "Todo al día.",
-  "myDayEarlier": "DE DÍAS ANTERIORES",
-  "myDayYesterday": "Ayer",
   "myDayEmpty": "Hoy no tienes citas",
   "myDayEmptyHint": "En cuanto te reserven una, saldrá aquí.",
   "myDayNext": "A CONTINUACIÓN",
@@ -2065,12 +2088,34 @@
   "detailNoShow": "No se ha presentado",
   "detailBack": "Volver",
   "detailCancelTitle": "¿Cancelar esta cita?",
-  "detailCancelWarning": "Su hueco queda libre. Si se cancela con menos antelación de la que pide el centro, cuenta como falta.",
+  "cancelByClient": "{client} ha cancelado",
+  "@cancelByClient": {
+    "placeholders": {
+      "client": {
+        "type": "String"
+      }
+    }
+  },
+  "cancelByClientLate": "{hours, plural, =0{Avisa pasada su hora} =1{Avisa con menos de 1 hora} other{Avisa con menos de {hours} horas}}: cuenta como falta.",
+  "@cancelByClientLate": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "cancelByClientOnTime": "Avisa a tiempo: no cuenta como falta.",
+  "cancelByCenter": "Es cosa del centro o un error",
+  "cancelByCenterDetail": "Se registró mal, está repetida o el centro no puede atenderla. Nunca cuenta como falta.",
+  "cancelLeaves": "Se va sin hacerse nada",
+  "cancelLeavesDetail": "Queda en su ficha como «No realizada», con el motivo. No cuenta como falta.",
+  "cancelLeavesDetailNoFile": "Queda apuntada como «No realizada», con el motivo.",
+  "cancelMistake": "Se registró por error",
+  "cancelMistakeDetail": "No era esta persona, o no era para hoy. Se quita y no cuenta como falta.",
+  "cancelPaidNotice": "Ya está cobrada. Después hay que devolver el dinero en Caja.",
   "detailCancelReason": "Motivo, si lo ha dicho",
   "detailCancelConfirm": "Sí, cancelar la cita",
-  "walkInCancelAction": "Cancelar la atención",
   "walkInCancelTitle": "¿Cancelar esta atención?",
-  "walkInCancelWarning": "Sale de la agenda y queda en su historial, con el motivo. No cuenta como falta: no tenía reserva.",
   "walkInCancelConfirm": "Sí, cancelar la atención",
   "undoArrivalAction": "Deshacer la llegada",
   "detailNoShowTitle": "¿No se ha presentado?",
@@ -2078,6 +2123,8 @@
   "detailNoShowConfirm": "Sí, no se ha presentado",
   "detailCancelled": "Cita cancelada.",
   "detailCancelledLate": "Cita cancelada fuera de plazo: cuenta como falta.",
+  "detailCancelledByCenter": "Cita cancelada: no cuenta como falta.",
+  "detailNotPerformedDone": "Apuntado: queda como «No realizada».",
   "detailNoShowDone": "Apuntado: no se ha presentado.",
   "detailOutdated": "Esta cita ha cambiado desde otra tablet. Así está ahora.",
   "detailDepositPending": "Falta el adelanto de {amount}. Se cobra antes de marcar la llegada.",
@@ -2126,7 +2173,9 @@
       }
     }
   },
-  "serviceDropWarning": "Sale del importe de la cita y su hueco queda libre.",
+  "serviceDropWarning": "Sale del importe de la cita y su hueco queda libre. Lo demás de la cita sigue.",
+  "serviceDropEndsVisit": "Es lo único que quedaba y no se ha hecho nada: queda como «No realizada» y sale de la agenda.",
+  "serviceDropPaid": "Este servicio ya está cobrado. Después hay que devolverlo en Caja.",
   "serviceDropReason": "Motivo",
   "serviceDropConfirm": "Sí, no se realiza",
   "serviceNotes": "Escribir las notas",
@@ -4010,6 +4059,7 @@
   "clientVisitAwaitingDeposit": "Falta el adelanto",
   "clientVisitInCenter": "Llegó",
   "clientVisitCancelled": "Cancelada",
+  "clientVisitCancelledByCenter": "Cancelada por el centro",
   "clientVisitNoShow": "No se presentó",
   "clientVisitNothingDone": "No realizada",
   "clientVisitUnclosed": "Sin cerrar",

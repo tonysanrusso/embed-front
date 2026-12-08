@@ -10,6 +10,7 @@ import 'package:embed_staff/features/agenda/domain/model/appointment_service.dar
 import 'package:embed_staff/features/agenda/domain/model/appointment_status.dart';
 import 'package:embed_staff/features/agenda/domain/model/minute_span.dart';
 import 'package:embed_staff/features/agenda/domain/model/visit_action.dart';
+import 'package:embed_staff/features/agenda/domain/model/visit_outcome.dart';
 import 'package:embed_staff/features/agenda/domain/model/visit_step.dart';
 import 'package:embed_staff/features/agenda/domain/model/offline_action.dart';
 import 'package:embed_staff/features/agenda/presentation/widgets/appointment_panel.dart';
@@ -59,7 +60,8 @@ void main() {
     ValueChanged<AgendaAppointment>? onHandOver,
     ValueChanged<AgendaAppointment>? onCompleteData,
     ValueChanged<AgendaAppointment>? onCharge,
-    ValueChanged<AgendaAppointment>? onDepositLeft,
+    void Function(AgendaAppointment appointment, VisitOutcome outcome)?
+    onDepositLeft,
     void Function(AgendaAppointment appointment, DateTime day)? onSlotFreed,
     void Function(SessionTask task, AppointmentService service)? onSession,
     VisitStatus? anaVisit = VisitStatus.confirmed,
@@ -753,29 +755,138 @@ void main() {
       expect(gateway.serviceActions.single.acknowledged, isTrue);
     });
 
-    testWidgets('«no se realiza» pide el motivo', (tester) async {
-      await pumpAgenda(tester, anaVisit: VisitStatus.arrived, onCharge: (_) {});
+    testWidgets(
+      '«no se realiza» quita un servicio de varios, con su motivo, y la cita sigue',
+      (tester) async {
+        final freed = <String>[];
+        await pumpAgenda(
+          tester,
+          anaVisit: VisitStatus.arrived,
+          onSlotFreed: (appointment, _) => freed.add(appointment.id),
+          setup: (gateway) => gateway.anaSecondLine = LineStatus.pending,
+        );
+        await openAna(tester);
+        // Uno en cada servicio.
+        expect(find.text('No se realiza'), findsNWidgets(2));
+
+        await tester.tap(find.text('No se realiza').first);
+        await tester.pump();
+        expect(find.text('¿No se realiza Limpieza facial?'), findsOneWidget);
+        expect(
+          find.text(
+            'Sale del importe de la cita y su hueco queda libre. '
+            'Lo demás de la cita sigue.',
+          ),
+          findsOneWidget,
+        );
+        await tester.tap(find.text('Sí, no se realiza'));
+        await tester.pumpAndSettle();
+        expect(gateway.serviceActions, isEmpty);
+
+        await tester.enterText(find.byType(TextField), 'Se encontraba mal');
+        await tester.pump();
+        await tester.tap(find.text('Sí, no se realiza'));
+        await tester.pumpAndSettle();
+
+        expect(gateway.serviceActions.single.kind, 'drop');
+        expect(gateway.serviceActions.single.lineId, 'linea-ana');
+        expect(gateway.serviceActions.single.reason, 'Se encontraba mal');
+        // La cita sigue abierta, con lo que queda; no ha salido del día.
+        expect(find.text('No realizado'), findsWidgets);
+        expect(find.text('Iniciar · Manicura'), findsOneWidget);
+        expect(freed, isEmpty);
+        // Lo que queda es ya lo único: para no hacerlo, recepción cancela la cita.
+        expect(find.text('No se realiza'), findsNothing);
+        expect(find.text('Cancelar'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'con un solo servicio sin empezar, recepción no ve «no se realiza»: cancela',
+      (tester) async {
+        await pumpAgenda(tester, anaVisit: VisitStatus.arrived);
+        await openAna(tester);
+
+        expect(find.text('No se realiza'), findsNothing);
+        expect(find.text('Cancelar'), findsOneWidget);
+      },
+    );
+
+    testWidgets('un servicio ya empezado se puede dejar sin hacer', (
+      tester,
+    ) async {
+      await pumpAgenda(
+        tester,
+        anaVisit: VisitStatus.inProgress,
+        setup: (gateway) => gateway.anaLine = LineStatus.inProgress,
+      );
       await openAna(tester);
-      expect(find.text('Cobrar'), findsOneWidget);
 
-      await tester.tap(find.text('No se realiza'));
-      await tester.pump();
-      expect(find.text('¿No se realiza Limpieza facial?'), findsOneWidget);
-      await tester.tap(find.text('Sí, no se realiza'));
+      expect(find.text('No se realiza'), findsOneWidget);
+      expect(find.text('Cancelar'), findsNothing);
+    });
+
+    testWidgets(
+      'quien solo atiende deja sin hacer su único servicio, avisada de que la '
+      'cita sale de la agenda',
+      (tester) async {
+        final freed = <String>[];
+        await pumpAgenda(
+          tester,
+          viewer: carla,
+          anaVisit: VisitStatus.arrived,
+          onSlotFreed: (appointment, _) => freed.add(appointment.id),
+        );
+        await openAna(tester);
+        // No cancela: la visita es cosa de recepción.
+        expect(find.text('Cancelar'), findsNothing);
+
+        await tester.tap(find.text('No se realiza'));
+        await tester.pumpAndSettle();
+        expect(
+          find.text(
+            'Es lo único que quedaba y no se ha hecho nada: queda como '
+            '«No realizada» y sale de la agenda.',
+          ),
+          findsOneWidget,
+        );
+        expect(find.textContaining('Lo demás de la cita sigue'), findsNothing);
+        await tester.enterText(find.byType(TextField), 'Contraindicación');
+        await tester.pump();
+        await tester.tap(find.text('Sí, no se realiza'));
+        await tester.pumpAndSettle();
+
+        expect(gateway.serviceActions.single.kind, 'drop');
+        // Sale del día, se dice lo que ha pasado y su hueco se ofrece.
+        expect(find.text('Ana Torres'), findsNothing);
+        expect(
+          find.text('Apuntado: queda como «No realizada».'),
+          findsOneWidget,
+        );
+        expect(freed, [FakeAgendaGateway.anaId]);
+      },
+    );
+
+    testWidgets('si lo que no se realiza ya está cobrado, avisa de devolverlo', (
+      tester,
+    ) async {
+      await pumpAgenda(
+        tester,
+        anaVisit: VisitStatus.arrived,
+        setup: (gateway) => gateway
+          ..anaPayment = PaymentStatus.paid
+          ..anaSecondLine = LineStatus.pending,
+      );
+      await openAna(tester);
+
+      await tester.tap(find.text('No se realiza').first);
       await tester.pumpAndSettle();
-      expect(gateway.serviceActions, isEmpty);
-
-      await tester.enterText(find.byType(TextField), 'Se encontraba mal');
-      await tester.pump();
-      await tester.tap(find.text('Sí, no se realiza'));
-      await tester.pumpAndSettle();
-
-      expect(gateway.serviceActions.single.kind, 'drop');
-      expect(gateway.serviceActions.single.reason, 'Se encontraba mal');
-      expect(find.text('10:00 · Carla Rojas'), findsOneWidget);
-      expect(find.text('No realizado'), findsWidgets);
-      // No se hizo nada: no queda nada que cobrar.
-      expect(find.text('Cobrar'), findsNothing);
+      expect(
+        find.text(
+          'Este servicio ya está cobrado. Después hay que devolverlo en Caja.',
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('cada profesional lleva sus servicios, no los de otra', (
@@ -1048,9 +1159,11 @@ void main() {
       await tester.pumpAndSettle();
       expect(gateway.skipped.single.reasonText, 'Tiene prisa hoy');
 
-      await tester.ensureVisible(find.text('No se realiza'));
-      await tester.tap(find.text('No se realiza'));
+      // La pregunta más alta del panel: las dos respuestas, el motivo y los botones.
+      await tester.ensureVisible(find.text('Cancelar'));
+      await tester.tap(find.text('Cancelar'));
       await tester.pumpAndSettle();
+      expect(find.text('Se registró por error'), findsOneWidget);
       await tester.enterText(find.byType(TextField), 'Se encontraba mal');
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
@@ -1129,6 +1242,30 @@ void main() {
       await tester.tap(find.text('Escribir las notas'));
       expect(noted?.status, LineStatus.completed);
     });
+
+    testWidgets(
+      'las notas de una cita de otro día se escriben entrando a ella',
+      (tester) async {
+        // «Mi día» ya no las recuerda: quien quiera escribirlas va al día de la cita.
+        AppointmentService? noted;
+        await pumpAgenda(
+          tester,
+          viewer: carla,
+          anaVisit: VisitStatus.completed,
+          onSession: (_, service) => noted = service,
+          setup: (gateway) => gateway
+            ..anaLine = LineStatus.completed
+            ..anaSteps = [notes],
+        );
+        await tester.tap(find.byTooltip('Día anterior'));
+        await tester.pumpAndSettle();
+        expect(gateway.loadedDays.last, DateTime.utc(2026, 11, 17));
+        await openAna(tester);
+
+        await tester.tap(find.text('Escribir las notas'));
+        expect(noted?.lineId, 'linea-ana');
+      },
+    );
 
     testWidgets('las notas de otra profesional no se ofrecen', (tester) async {
       await pumpAgenda(
@@ -1473,10 +1610,11 @@ void main() {
 
       expect(gateway.actions.single.action, VisitAction.arrive);
       expect(gateway.actions.single.id, FakeAgendaGateway.anaId);
-      // El panel sigue abierto y enseña cómo ha quedado; ya no hay nada que cancelar.
+      // El panel sigue abierto y enseña cómo ha quedado. Mientras no empiece ningún
+      // servicio, la visita entera se puede seguir cancelando.
       expect(find.text('Llegó'), findsNWidgets(2));
       expect(find.text('Ha llegado'), findsNothing);
-      expect(find.text('Cancelar'), findsNothing);
+      expect(find.text('Cancelar'), findsOneWidget);
 
       await tester.tap(find.byTooltip('Cerrar el detalle'));
       await tester.pumpAndSettle();
@@ -1505,8 +1643,8 @@ void main() {
     testWidgets('marcada como llegada por error, se deshace', (tester) async {
       await pumpAgenda(tester, anaVisit: VisitStatus.arrived);
       await openAna(tester);
-      // Ha llegado: ya no se cancela; una cita no es una atención sin cita.
-      expect(find.text('Cancelar'), findsNothing);
+      // Con cita o sin ella, el botón para no hacerla es el mismo.
+      expect(find.text('Cancelar'), findsOneWidget);
       expect(find.text('Cancelar la atención'), findsNothing);
 
       await tester.tap(find.text('Deshacer la llegada'));
@@ -1528,26 +1666,99 @@ void main() {
         setup: (gateway) => gateway.anaWalkIn = true,
       );
       await openAna(tester);
-      // No tiene un antes al que volver.
+      // No tiene un antes al que volver, ni un botón aparte: es el mismo «Cancelar».
       expect(find.text('Deshacer la llegada'), findsNothing);
+      expect(find.text('Cancelar la atención'), findsNothing);
 
-      await tester.tap(find.text('Cancelar la atención'));
+      await tester.tap(find.text('Cancelar'));
       await tester.pumpAndSettle();
       expect(find.text('¿Cancelar esta atención?'), findsOneWidget);
-      expect(
-        find.text(
-          'Sale de la agenda y queda en su historial, con el motivo. '
-          'No cuenta como falta: no tenía reserva.',
-        ),
-        findsOneWidget,
-      );
-      await tester.enterText(find.byType(TextField), 'Se registró por error');
+      expect(find.text('Se va sin hacerse nada'), findsOneWidget);
+      await tester.tap(find.text('Se registró por error'));
+      await tester.pump();
+      // Lo que quita el centro lleva siempre su motivo.
+      await tester.tap(find.text('Sí, cancelar la atención'));
+      await tester.pumpAndSettle();
+      expect(gateway.actions, isEmpty);
+
+      await tester.enterText(find.byType(TextField), 'No era para hoy');
+      await tester.pump();
       await tester.tap(find.text('Sí, cancelar la atención'));
       await tester.pumpAndSettle();
 
-      expect(gateway.actions.single.action, VisitAction.cancel);
-      expect(gateway.actions.single.reason, 'Se registró por error');
-      expect(find.text('Cita cancelada.'), findsOneWidget);
+      expect(gateway.actions.single.action, VisitAction.cancelByCenter);
+      expect(gateway.actions.single.reason, 'No era para hoy');
+      expect(
+        find.text('Cita cancelada: no cuenta como falta.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('si ya está en el centro y se va sin hacerse nada, la visita queda como no '
+        'realizada: se ve su adelanto y se ofrece su hueco', (tester) async {
+      final left = <(String, VisitOutcome)>[];
+      final freed = <String>[];
+      await pumpAgenda(
+        tester,
+        anaVisit: VisitStatus.arrived,
+        onDepositLeft: (appointment, outcome) =>
+            left.add((appointment.id, outcome)),
+        onSlotFreed: (appointment, _) => freed.add(appointment.id),
+        setup: (gateway) => gateway
+          ..anaPayment = PaymentStatus.depositPaid
+          ..anaSecondLine = LineStatus.pending,
+      );
+      await openAna(tester);
+
+      await tester.tap(find.text('Cancelar'));
+      await tester.pumpAndSettle();
+      expect(find.text('¿Cancelar esta cita?'), findsOneWidget);
+      expect(
+        find.text(
+          'Queda en su ficha como «No realizada», con el motivo. '
+          'No cuenta como falta.',
+        ),
+        findsOneWidget,
+      );
+      // Viene marcada, pero sin motivo no se puede.
+      await tester.tap(find.text('Sí, cancelar la cita'));
+      await tester.pumpAndSettle();
+      expect(gateway.actions, isEmpty);
+
+      await tester.enterText(find.byType(TextField), 'Tenía prisa');
+      await tester.pump();
+      await tester.tap(find.text('Sí, cancelar la cita'));
+      await tester.pumpAndSettle();
+
+      // Un solo motivo para toda la visita, aunque tuviera dos servicios.
+      expect(gateway.actions.single.action, VisitAction.leaveUnserved);
+      expect(gateway.actions.single.reason, 'Tenía prisa');
+      expect(gateway.serviceActions, isEmpty);
+      expect(find.text('Ana Torres'), findsNothing);
+      expect(find.text('Apuntado: queda como «No realizada».'), findsOneWidget);
+      expect(left, [(FakeAgendaGateway.anaId, VisitOutcome.notPerformed)]);
+      expect(freed, [FakeAgendaGateway.anaId]);
+    });
+
+    testWidgets('ya cobrada y sin empezar, solo cabe que se vaya sin hacerse nada, y avisa '
+        'de devolver el dinero', (tester) async {
+      await pumpAgenda(
+        tester,
+        anaVisit: VisitStatus.arrived,
+        setup: (gateway) => gateway.anaPayment = PaymentStatus.paid,
+      );
+      await openAna(tester);
+
+      await tester.tap(find.text('Cancelar'));
+      await tester.pumpAndSettle();
+      expect(find.text('Se va sin hacerse nada'), findsOneWidget);
+      expect(find.text('Se registró por error'), findsNothing);
+      expect(
+        find.text(
+          'Ya está cobrada. Después hay que devolver el dinero en Caja.',
+        ),
+        findsOneWidget,
+      );
     });
 
     for (final walkIn in [false, true]) {
@@ -1564,7 +1775,7 @@ void main() {
           );
           await openAna(tester);
           expect(find.text('Deshacer la llegada'), findsNothing);
-          expect(find.text('Cancelar la atención'), findsNothing);
+          expect(find.text('Cancelar'), findsNothing);
         },
       );
     }
@@ -1572,10 +1783,11 @@ void main() {
     testWidgets('al cancelar una cita con el adelanto pagado se avisa de él', (
       tester,
     ) async {
-      final left = <String>[];
+      final left = <(String, VisitOutcome)>[];
       await pumpAgenda(
         tester,
-        onDepositLeft: (appointment) => left.add(appointment.id),
+        onDepositLeft: (appointment, outcome) =>
+            left.add((appointment.id, outcome)),
         setup: (gateway) => gateway.anaPayment = PaymentStatus.depositPaid,
       );
       await openAna(tester);
@@ -1585,7 +1797,8 @@ void main() {
       await tester.tap(find.text('Sí, cancelar la cita'));
       await tester.pumpAndSettle();
 
-      expect(left, [FakeAgendaGateway.anaId]);
+      // Y se dice por qué no se hace, que es lo primero que preguntará la caja.
+      expect(left, [(FakeAgendaGateway.anaId, VisitOutcome.cancelledOnTime)]);
     });
 
     testWidgets('al cancelar una cita se avisa del hueco que deja', (
@@ -1612,7 +1825,7 @@ void main() {
       final left = <String>[];
       await pumpAgenda(
         tester,
-        onDepositLeft: (appointment) => left.add(appointment.id),
+        onDepositLeft: (appointment, _) => left.add(appointment.id),
       );
       await openAna(tester);
 
@@ -1634,6 +1847,15 @@ void main() {
       await tester.tap(find.text('Cancelar'));
       await tester.pump();
       expect(find.text('¿Cancelar esta cita?'), findsOneWidget);
+      // Pregunta qué ha pasado, y ya dice lo que implica: su cita era a las 10:00 y
+      // son las 10:40.
+      expect(find.text('La clienta ha cancelado'), findsOneWidget);
+      expect(
+        find.text('Avisa con menos de 24 horas: cuenta como falta.'),
+        findsOneWidget,
+      );
+      expect(find.text('Es cosa del centro o un error'), findsOneWidget);
+      expect(find.text('Motivo, si lo ha dicho'), findsOneWidget);
       expect(gateway.actions, isEmpty);
 
       // Se puede volver atrás sin cancelar nada.
@@ -1647,7 +1869,7 @@ void main() {
       await tester.tap(find.text('Sí, cancelar la cita'));
       await tester.pumpAndSettle();
 
-      expect(gateway.actions.single.action, VisitAction.cancel);
+      expect(gateway.actions.single.action, VisitAction.cancelByClient);
       expect(gateway.actions.single.reason, 'Está enferma');
       // La cita sale de la agenda, su panel se cierra y se dice lo que ha pasado.
       expect(find.text('Ana Torres'), findsNothing);
@@ -1656,6 +1878,66 @@ void main() {
         findsOneWidget,
       );
     });
+
+    testWidgets('si avisa con tiempo, dice que no cuenta como falta', (
+      tester,
+    ) async {
+      // El centro pide dos horas; la cita de mañana es a las 10:00.
+      await pumpAgenda(tester, setup: (gateway) => gateway.lateNoticeHours = 2);
+      await tester.tap(find.byTooltip('Día siguiente'));
+      await tester.pumpAndSettle();
+      await openAna(tester);
+
+      await tester.tap(find.text('Cancelar'));
+      await tester.pump();
+      expect(
+        find.text('Avisa a tiempo: no cuenta como falta.'),
+        findsOneWidget,
+      );
+      // Sin motivo también vale: puede no haberlo dicho.
+      await tester.tap(find.text('Sí, cancelar la cita'));
+      await tester.pumpAndSettle();
+
+      expect(gateway.actions.single.action, VisitAction.cancelByClient);
+      expect(gateway.actions.single.reason, isNull);
+      expect(find.text('Cita cancelada.'), findsOneWidget);
+    });
+
+    testWidgets(
+      'si la cancela el centro, pide el motivo y no cuenta como falta',
+      (tester) async {
+        final freed = <String>[];
+        await pumpAgenda(
+          tester,
+          onSlotFreed: (appointment, _) => freed.add(appointment.id),
+        );
+        await openAna(tester);
+
+        await tester.tap(find.text('Cancelar'));
+        await tester.pump();
+        await tester.tap(find.text('Es cosa del centro o un error'));
+        await tester.pump();
+        expect(find.text('Motivo, si lo ha dicho'), findsNothing);
+        expect(find.text('Motivo'), findsOneWidget);
+        await tester.tap(find.text('Sí, cancelar la cita'));
+        await tester.pumpAndSettle();
+        expect(gateway.actions, isEmpty);
+
+        await tester.enterText(find.byType(TextField), 'Marta está enferma');
+        await tester.pump();
+        await tester.tap(find.text('Sí, cancelar la cita'));
+        await tester.pumpAndSettle();
+
+        expect(gateway.actions.single.action, VisitAction.cancelByCenter);
+        expect(gateway.actions.single.reason, 'Marta está enferma');
+        expect(find.text('Ana Torres'), findsNothing);
+        expect(
+          find.text('Cita cancelada: no cuenta como falta.'),
+          findsOneWidget,
+        );
+        expect(freed, [FakeAgendaGateway.anaId]);
+      },
+    );
 
     testWidgets('si no se presenta se apunta, con confirmación', (
       tester,

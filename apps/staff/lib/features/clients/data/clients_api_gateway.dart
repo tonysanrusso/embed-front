@@ -329,19 +329,24 @@ class ClientsApiGateway implements ClientsGateway {
     },
   );
 
-  static VisitState _visitState(dto.ClientVisitStatus status) =>
-      switch (status) {
-        dto.ClientVisitStatus.PENDING_DEPOSIT => VisitState.awaitingDeposit,
-        dto.ClientVisitStatus.BOOKED ||
-        dto.ClientVisitStatus.CONFIRMED => VisitState.reserved,
-        dto.ClientVisitStatus.ARRIVED ||
-        dto.ClientVisitStatus.IN_PROGRESS => VisitState.inCenter,
-        dto.ClientVisitStatus.COMPLETED => VisitState.attended,
-        dto.ClientVisitStatus.NOT_PERFORMED => VisitState.notPerformed,
-        dto.ClientVisitStatus.CANCELLED_ON_TIME ||
-        dto.ClientVisitStatus.CANCELLED_LATE => VisitState.cancelled,
-        dto.ClientVisitStatus.NO_SHOW => VisitState.noShow,
-      };
+  static VisitState _visitState(
+    dto.ClientVisitStatus status,
+    dto.AppointmentCancellationCause? cause,
+  ) => switch (status) {
+    dto.ClientVisitStatus.PENDING_DEPOSIT => VisitState.awaitingDeposit,
+    dto.ClientVisitStatus.BOOKED ||
+    dto.ClientVisitStatus.CONFIRMED => VisitState.reserved,
+    dto.ClientVisitStatus.ARRIVED ||
+    dto.ClientVisitStatus.IN_PROGRESS => VisitState.inCenter,
+    dto.ClientVisitStatus.COMPLETED => VisitState.attended,
+    dto.ClientVisitStatus.NOT_PERFORMED => VisitState.notPerformed,
+    dto.ClientVisitStatus.CANCELLED_ON_TIME ||
+    dto.ClientVisitStatus.CANCELLED_LATE =>
+      cause == dto.AppointmentCancellationCause.CENTER
+          ? VisitState.cancelledByCenter
+          : VisitState.cancelled,
+    dto.ClientVisitStatus.NO_SHOW => VisitState.noShow,
+  };
 
   @override
   Future<ClientVisits> visits(
@@ -380,7 +385,7 @@ class ClientsApiGateway implements ClientsGateway {
             appointmentId: appointmentId,
           ),
         );
-        final state = _visitState(visit.status);
+        final state = _visitState(visit.status, visit.cancellationCause);
         return _visit(
           visit,
           await _branches.main(),
@@ -400,9 +405,15 @@ class ClientsApiGateway implements ClientsGateway {
   }) => ClientVisit(
     appointmentId: visit.appointmentId,
     startsAt: branch.wallClock(visit.startsAt),
-    state: _visitState(visit.status),
+    state: _visitState(visit.status, visit.cancellationCause),
     total: visit.totalAmount.toDouble(),
     ahead: ahead,
+    cancellationReason: visit.cancellationReason,
+    closedByName: visit.closedByName,
+    closedAt: switch (visit.closedAt) {
+      null => null,
+      final closedAt => branch.wallClock(closedAt),
+    },
     services: [
       for (final service in visit.services)
         VisitService(
@@ -410,6 +421,7 @@ class ClientsApiGateway implements ClientsGateway {
           name: service.name,
           professionalName: service.professionalName,
           performed: service.performed,
+          notPerformedReason: service.notPerformedReason,
         ),
     ],
   );

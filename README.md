@@ -382,20 +382,44 @@ cita» con la misma clienta, los mismos servicios y la nota (`ServicesStep.onBoo
 espera. Lo reservado ya no es una atención sin cita, y el aviso lo dice («Cita reservada»).
 Alguien de paso no puede, y se dice: una cita necesita ficha.
 
-**Lo hecho por error se deshace** desde el panel de la cita, discreto, mientras no se haya
-empezado ningún servicio ni se haya cobrado (`canCancelWalkIn`, `canUndoArrival`):
+**Lo hecho por error se deshace** desde el panel de la cita, mientras no se haya empezado
+ningún servicio ni se haya cobrado:
 
-- una atención sin cita se **cancela** («Cancelar la atención»), con motivo: sale de la
-  agenda, queda en su historial y no cuenta como falta, porque no había reserva;
-- una cita marcada «Llegó» por error **vuelve a como estaba** («Deshacer la llegada»),
-  reservada o confirmada, y desde ahí se cancela o se marca la falta como siempre.
+- una atención sin cita se **cancela** con el mismo «Cancelar» de cualquier cita,
+  eligiendo «Se registró por error»: sale de la agenda, queda en su historial con el
+  motivo y no cuenta como falta;
+- una cita marcada «Llegó» por error **vuelve a como estaba** («Deshacer la llegada»,
+  `canUndoArrival`), reservada o confirmada, y desde ahí se cancela o se marca la falta
+  como siempre.
 
-**Cancelar la atención o «No se realiza».** Cancelar es para lo que no debió registrarse:
-sale de la agenda. «No se realiza» es para quien vino y no se le hizo ese servicio: la
-cita se queda, en gris, con su motivo. Si no se le hizo ninguno, la visita queda **«No
-realizada»** (`VisitStatus.notPerformed`): no hay nada que cobrar, en la ficha sale como
-«Vino, no se le hizo nada» (`VisitState.notPerformed`) y no cuenta como visita atendida
-ni como falta. Si después se le hace otra cosa y se añade en caja, pasa a realizada.
+**«Cancelar» y «No se realiza».** Dos botones, cada uno con un solo sentido.
+
+*«Cancelar»* es para la visita entera, sea cita o atención sin cita, antes y después de
+que llegue la clienta, mientras no haya empezado ningún servicio. El panel pregunta qué ha
+pasado, porque de ello depende lo que le queda a la clienta (`AgendaAppointment.cancelChoices`,
+`ChoiceCard`):
+
+| Momento | Respuestas | Qué queda |
+|---|---|---|
+| Aún no ha llegado | «La clienta ha cancelado» | Cancelada. Si avisa con menos antelación de la que pide el centro, cuenta como falta: el panel lo dice antes («Avisa con menos de 24 horas: cuenta como falta» o «Avisa a tiempo: no cuenta como falta», con `lateCancellationFrom` del servidor). Motivo opcional. |
+| Aún no ha llegado | «Es cosa del centro o un error» | Cancelada por el centro: nunca es falta y su adelanto nunca se retiene. Motivo obligatorio. |
+| Ya está en el centro | «Se va sin hacerse nada» | Visita «No realizada» de una vez, con un solo motivo para todos sus servicios (`markAppointmentNotPerformed`). No es falta. Si ya estaba cobrada, es la única respuesta, y el panel avisa de que hay que devolver el dinero en Caja. |
+| Ya está en el centro, sin nada hecho ni cobrado | «Se registró por error» | Cancelada por el centro. Motivo obligatorio. |
+
+*«No se realiza»* es para un servicio de una visita que sigue: sale del importe y deja
+libre su hueco. Quien lleva la recepción no lo ve cuando ese servicio es lo único que
+queda y no ha empezado (`AgendaAppointment.isWholeVisit`): para eso tiene «Cancelar».
+Quien solo atiende no cancela, así que lo conserva siempre, y el panel le avisa si con él
+la cita sale de la agenda. Si el servicio ya estaba cobrado, avisa de devolverlo en Caja.
+
+Si a una clienta que vino no se le hizo ningún servicio, la visita queda **«No
+realizada»** y sale de la agenda: no hay nada que cobrar, en la ficha sale como «No
+realizada» (`VisitState.notPerformed`) y no cuenta como visita atendida ni como falta.
+
+**Después de cualquiera de las dos**, la Agenda y «Mi día» hacen lo mismo (`afterVisit`):
+dicen lo que ha pasado, porque la cita desaparece y su panel se cierra solo; si tenía el
+adelanto pagado, abren qué se hace con él; y ofrecen el hueco que deja a quien está en la
+lista de espera. Cómo ha quedado la cita lo dice el servidor (`VisitOutcome`).
 
 ### Un servicio terminado antes deja libre el resto
 
@@ -536,7 +560,8 @@ que la agenda ya tiene cargado, sin otra consulta, y se pone al día con ella.
 Administradoras y recepción llevan desde ahí la visita: **confirmar**, **ha llegado**,
 **cancelar** y **no se ha presentado**. Las dos últimas no tienen vuelta atrás y piden
 confirmación en el mismo panel. Qué se ofrece en cada estado repite las reglas del back
-(una cita que espera su adelanto no puede llegar; una clienta que ya llegó no cancela), y
+(una cita que espera su adelanto no puede llegar; con un servicio empezado la visita ya no
+se cancela), y
 si otra tablet cambió la cita mientras tanto, el panel lo dice y enseña cómo está. Si la
 cancelación cuenta como falta lo decide el servidor, y la app lo avisa. Para las demás
 profesionales el panel es solo de consulta.
@@ -706,10 +731,10 @@ No hace nada por su cuenta: cada servicio abre el mismo detalle de la cita que l
 lo pendiente abre el cierre de su sesión. Se compone de la agenda de hoy y de los pasos de
 sus citas (`getMyDay`), y se pone al día con la misma consulta de cambios que la agenda.
 
-Debajo de lo de hoy, **«De días anteriores»**: las notas de sesión que dejó sin escribir
-otro día (`listMyPendingNotes`, `EarlierNote`), con «Ayer» o su fecha. Se abren igual; al
-tocar una se trae la agenda de aquel día para dar con su cita. Solo las notas: las fotos de
-después, pasado el día, ya no se pueden hacer. Salen aunque hoy no tenga citas.
+«Por escribir» es solo lo de hoy. Una nota que no se escribió en su día no se recuerda
+aquí ni en ningún otro sitio: quien quiera ponerla va en la Agenda al día de la cita, la
+abre y toca «Escribir las notas» en su servicio. Las fotos de después, pasado el día, ya no
+se pueden hacer.
 
 Qué secciones tiene cada persona sale de sus roles (`app/shell/app_section.dart`): quien
 realiza servicios tiene «Mi día». Por cuál empieza, en
@@ -732,7 +757,7 @@ realiza servicios tiene «Mi día». Por cuál empieza, en
   «Ver más» trae más. Lo ve todo el personal y solo se lee: una cita se cambia en la agenda.
 - **El detalle de una cita** (`ClientVisitView`): tocar una cita de la ficha la abre con
   todo lo de ese día junto, que es como se piensa una visita. De cada servicio, quién lo
-  hizo y si se realizó, el consentimiento que firmó (con «Ver»), lo que respondió a las
+  hizo y si se realizó —y si no, por qué—, el consentimiento que firmó (con «Ver»), lo que respondió a las
   preguntas del tratamiento, la nota de la sesión y sus fotos de antes y de después; de la
   cita, qué pasó con su cuestionario de salud (lo rellenó entero, confirmó que nada había
   cambiado, o no se le pidió) y su cobro: cada venta y su adelanto, con su ticket, cómo
@@ -877,6 +902,10 @@ de su descuento.
 - **Con varios métodos:** «Pagar con varios métodos» deja marcar más de uno. Se escribe lo
   de cada uno y el último marcado se lleva el resto, así que con dos solo se escribe un
   importe. Aquí lo de efectivo es justo lo que entrega: no hay vuelto.
+- **Lo que se le añade, junto:** bajo las líneas de la venta, en una fila, van las
+  opciones de añadirle algo —«Añadir producto», «Añadir un servicio que se le hizo» y
+  «Añadir descuento»—, cada una con su «+» y forma de botón; la que se toca se abre ahí
+  mismo (`SaleDetail.more`). Después vienen los importes, que así se leen de corrido.
 - **Productos:** «Añadir producto» despliega los que el centro vende, con su precio.
   Tocar uno lo añade o suma uno más; en su línea, − y + cambian la cantidad, y a cero se
   quita. Sirve en el cobro de una cita, para lo que la clienta se lleve además, y en la
@@ -899,11 +928,14 @@ de su descuento.
   ticket dice que el comprobante se entrega aparte.
 - **Adelanto:** una cita que espera su adelanto tiene «Cobrar el adelanto» en su detalle.
   Es el mismo cobro, sin productos, descuento ni saldo a favor (`SaleOrigin.deposit`).
-- **El adelanto de una cita cancelada:** al cancelar una cita que lo tenía pagado, o si la
-  clienta no se presenta, sale sola la pantalla de su adelanto (`DepositOutcomeFlow`).
-  Si se canceló a tiempo se decide ahí: saldo a favor, que puede recepción, o devolverlo
-  con un método de pago, que solo se ofrece a una administradora. Si no, dice lo que ya ha
-  pasado con él según las reglas del centro: retenido o pasado a saldo. Si esa pantalla se
+- **El adelanto de una cita que no se hace:** al cancelar una cita que lo tenía pagado,
+  si la clienta no se presenta o si viene y no se le hace nada, sale sola la pantalla de su
+  adelanto (`DepositOutcomeFlow`). Lo primero que dice es por qué no se hizo la cita
+  (`AppointmentEnding`: «Canceló la cita», «La cita la canceló el centro», «Vino, pero no
+  se le hizo nada»). Si la clienta no ha faltado a su palabra se decide ahí: saldo a favor,
+  que puede recepción, o devolverlo con un método de pago, que solo se ofrece a una
+  administradora. Si canceló tarde o no se presentó, dice lo que ya ha pasado con él según
+  las reglas del centro: retenido o pasado a saldo. Si esa pantalla se
   cierra sin elegir, el adelanto no se pierde de vista: la Caja lo lista debajo de lo que
   hay por cobrar, en «Adelantos por decidir» (`listUndecidedDeposits`,
   `UndecidedDeposit`), y «Decidir» abre la misma pantalla. Ahí sale también el de una
@@ -916,7 +948,7 @@ de su descuento.
   ella desde «Ventas de la caja»; si el centro lo ha puesto así, sale solo al cobrar. Que
   no salga no deshace el cobro: se dice ahí mismo y se reintenta. Ver «La impresora de
   tickets».
-- **Descuento:** «Añadir descuento», bajo los importes, pone uno sobre el total, en
+- **Descuento:** «Añadir descuento», con lo demás que se añade, pone uno sobre el total, en
   porcentaje o en importe; lo que descuenta y cómo quedan la base y el impuesto lo calcula
   el servidor. Hasta el límite del centro recepción lo aplica sola. Por encima, la venta
   queda con él pero no se puede cobrar: en lugar de cómo paga se pide el PIN de una
@@ -982,8 +1014,15 @@ de su descuento.
   venta se anula. Tras devolver, la venta se relee: si luego se anula, vuelve solo lo que
   quedaba cobrado. El ticket marca las líneas devueltas y cuenta cada devolución: cuándo,
   su motivo, cuánto volvió en dinero y cuánto como saldo, y su nota de crédito, aparte.
-- **Entrada o salida de efectivo** que no es una venta, siempre con su motivo.
-- **Cerrar la caja:** se cuenta el efectivo y se compara con lo esperado. Lo que sobre o
+- **Entrada o salida de efectivo** que no es una venta, siempre con su motivo. No sale
+  listada en la Caja, que es para cobrar: cuenta en lo que debería haber, se ve restada o
+  sumada al cerrar, y una a una está en «Cajas anteriores», cada una con su hora, su motivo
+  y quién la anotó (`SessionMovement.recordedBy`).
+- **Cerrar la caja:** antes de contar, el cierre dice de dónde sale lo que debería haber,
+  partida a partida —fondo, cobrado en efectivo y, si las ha habido, entradas, salidas y
+  devuelto en efectivo—, para que quien no cuadra vea por qué sin salir de ahí. Las
+  cifras son del servidor (`CashBreakdown`, `cashBreakdown`); la app no suma nada. Luego
+  se cuenta el efectivo y se compara con lo esperado. Lo que sobre o
   falte queda anotado y a la vista; no se ajusta nada.
 - **El ticket por WhatsApp:** en la venta cobrada, «Pasar el ticket por WhatsApp» abre
   WhatsApp con el mensaje del centro y un enlace que abre el ticket en PDF, sin entrar en
@@ -1071,6 +1110,27 @@ mismo tono. Las tarjetas de la agenda toman el fondo de su tono (`StatusTone.car
 lo que explica o avisa sigue siendo una frase o un `NoticeBanner`. Un estado se dice
 igual en todas partes («Falta el adelanto», «Confirmada», «No realizada», «Retirado»). El
 diseño está en el lienzo, página «Etiquetas de estado».
+
+## Las opciones secundarias tienen forma de botón
+
+Una opción que es solo un texto («Añadir producto», «Quitar sus datos», «Cambiar») se
+confunde con un dato más de la pantalla. Por eso en toda la app, y en el panel de
+plataforma, la opción secundaria tiene forma: una píldora suave del color de acento. Sale
+del tema común (`buildAppTheme`, `textButtonTheme`), así que un `TextButton` sin estilo
+propio ya la lleva. Tres reglas:
+
+- **Lo que añade lleva «+»** (`AddButton`, de `embed_shared`): un producto a la venta, otro
+  servicio a la cita, una fase, un tramo del horario, un servicio a una categoría.
+- **El color dice lo que hace o dónde está** (`OptionTone`): `danger` para lo que quita o
+  deshace algo que no vuelve («Retirar del catálogo», «Anular la venta», «Ya no trabaja
+  aquí») y `onDark` sobre un fondo oscuro. No se cambia solo el color del texto: el fondo
+  va con él.
+- **Dos opciones juntas van separadas** (8 de aire), igual que una opción y la etiqueta de
+  estado que tiene al lado: con forma, pegadas se leen como una sola.
+
+La jerarquía queda en tres escalones: relleno, la acción principal; contorno, la segunda;
+píldora suave, lo demás. Una respuesta que se elige entre varias no es una opción de estas:
+es un `OptionButton`.
 
 ## Lo que está mal, cómo se dice
 
@@ -1373,7 +1433,8 @@ traducción de los fallos del servidor (`guardSettings`).
   `WaitlistScreen`, `waitlistProvider`;
   `BookingGateway.addToWaitlist/waitlist/stopWaiting/markWaitlistBooked`, y `book`
   devuelve ya el identificador de la cita.
-  **El hueco liberado:** al cancelar una cita o moverla a otra hora, el armazón pregunta
+  **El hueco liberado:** al cancelar una cita desde la Agenda o desde «Mi día», al quedar
+  «No realizada» o al moverla a otra hora, el armazón pregunta
   quién de la lista encaja en el hueco que deja (`waitlistFitting`: espera uno de esos
   servicios, le vale ese día y lo quiere con esa profesional o con cualquiera) y, si hay
   alguien, lo avisa arriba (`FreedSlotBanner`) hasta que se mira o se cierra. «Ver quién

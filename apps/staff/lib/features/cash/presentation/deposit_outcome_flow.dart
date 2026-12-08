@@ -12,18 +12,21 @@ import 'package:embed_shared/ui/widgets/option_button.dart';
 import '../../../l10n/app_localizations.dart';
 import '../application/cash_desk.dart';
 import '../application/cash_ports.dart';
+import '../domain/model/appointment_ending.dart';
 import '../domain/model/cash_failure.dart';
 import '../domain/model/deposit.dart';
 import 'widgets/cash_failure_text.dart';
 
-/// Qué pasa con el adelanto de una cita que se acaba de cancelar, o a la que la clienta no
-/// se presentó. Si se canceló a tiempo, se decide aquí: saldo a favor o devolverlo en
-/// dinero, que solo puede una administradora. Si no, se dice lo que ya ha pasado con él
-/// según las reglas del centro.
+/// Qué pasa con el adelanto de una cita que ya no se va a hacer: se canceló, la clienta no
+/// se presentó o vino y no se le hizo nada. Si la clienta no ha faltado a su palabra, se
+/// decide aquí: saldo a favor o devolverlo en dinero, que solo puede una administradora.
+/// Si canceló tarde o no se presentó, se dice lo que ya ha pasado con él según las reglas
+/// del centro.
 class DepositOutcomeFlow extends ConsumerStatefulWidget {
   const DepositOutcomeFlow({
     required this.appointmentId,
     required this.about,
+    required this.ending,
     required this.canRefund,
     required this.onClose,
     super.key,
@@ -33,6 +36,9 @@ class DepositOutcomeFlow extends ConsumerStatefulWidget {
 
   /// De quién era la cita, para la barra superior.
   final String about;
+
+  /// Por qué no se va a hacer la cita: se dice antes de preguntar qué se hace con él.
+  final AppointmentEnding ending;
 
   /// Quien mira puede devolverlo en dinero: solo una administradora.
   final bool canRefund;
@@ -163,7 +169,7 @@ class _DepositOutcomeFlowState extends ConsumerState<DepositOutcomeFlow> {
         ],
       );
 
-  /// Se canceló a tiempo: saldo a favor o, si quien mira puede, devolverlo en dinero.
+  /// Sigue cobrado: saldo a favor o, si quien mira puede, devolverlo en dinero.
   Widget _decide(
     AppLocalizations l10n,
     TextTheme text,
@@ -181,10 +187,12 @@ class _DepositOutcomeFlowState extends ConsumerState<DepositOutcomeFlow> {
           style: text.headlineMedium?.copyWith(fontSize: 30),
         ),
         const SizedBox(height: 10),
-        Text(
-          l10n.depositAsk,
-          style: text.bodyLarge?.copyWith(color: AppColors.inkSoft),
-        ),
+        Text(switch (widget.ending) {
+          AppointmentEnding.cancelledByClient => l10n.depositAskCancelled,
+          AppointmentEnding.cancelledByCenter => l10n.depositAskByCenter,
+          AppointmentEnding.noShow => l10n.depositAskNoShow,
+          AppointmentEnding.notPerformed => l10n.depositAskNotPerformed,
+        }, style: text.bodyLarge?.copyWith(color: AppColors.inkSoft)),
         const SizedBox(height: 24),
         FilledButton(
           onPressed: _busy ? null : () => _resolve(deposit, toCredit: true),

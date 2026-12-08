@@ -5,6 +5,7 @@ import 'package:embed_shared/ui/app_colors.dart';
 
 import '../../../../core/ui/money_text.dart';
 
+import 'package:embed_shared/ui/widgets/add_button.dart';
 import 'package:embed_shared/ui/widgets/option_button.dart';
 
 import '../../../../l10n/app_localizations.dart';
@@ -105,12 +106,9 @@ class _ExtraServiceCardState extends ConsumerState<ExtraServiceCard> {
     final text = Theme.of(context).textTheme;
     final muted = text.bodyMedium?.copyWith(color: AppColors.inkMuted);
     if (!_open) {
-      return Align(
-        alignment: AlignmentDirectional.centerStart,
-        child: TextButton(
-          onPressed: () => setState(() => _open = true),
-          child: Text(l10n.saleExtraAdd),
-        ),
+      return AddButton(
+        label: l10n.saleExtraAdd,
+        onPressed: () => setState(() => _open = true),
       );
     }
     final service = _service;

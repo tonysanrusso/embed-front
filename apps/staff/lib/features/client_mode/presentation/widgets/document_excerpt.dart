@@ -1,7 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'package:embed_shared/ui/app_colors.dart';
-
 import '../../../../l10n/app_localizations.dart';
 
 /// El principio de un texto del centro, para no llenarle la pantalla. Si no cabe entero,
@@ -55,11 +53,7 @@ class DocumentExcerpt extends StatelessWidget {
             if (cut)
               TextButton(
                 onPressed: onRead,
-                style: TextButton.styleFrom(
-                  minimumSize: const Size(0, 48),
-                  foregroundColor: AppColors.accent,
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                ),
+                style: TextButton.styleFrom(minimumSize: const Size(0, 48)),
                 child: Text(
                   l10n.clientReadWhole,
                   style: const TextStyle(fontSize: 17),

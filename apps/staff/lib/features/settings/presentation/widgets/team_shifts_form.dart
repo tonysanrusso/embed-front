@@ -164,6 +164,7 @@ class _TeamShiftsFormState extends ConsumerState<TeamShiftsForm> {
             child: editing == shift.id
                 ? form
                 : Row(
+                    spacing: 8,
                     children: [
                       SizedBox(
                         width: 220,

@@ -1,4 +1,5 @@
 import 'package:embed_shared/ui/app_colors.dart';
+import 'package:embed_shared/ui/option_tone.dart';
 import 'package:embed_shared/ui/widgets/nav_group_label.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -123,9 +124,7 @@ class _PanelShellState extends State<PanelShell> {
                   alignment: AlignmentDirectional.centerStart,
                   child: TextButton(
                     onPressed: widget.onSignOut,
-                    style: TextButton.styleFrom(
-                      foregroundColor: AppColors.white,
-                    ),
+                    style: OptionTone.onDark,
                     child: Text(l10n.signOut),
                   ),
                 ),

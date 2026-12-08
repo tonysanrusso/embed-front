@@ -119,8 +119,12 @@ void main() {
     // Pase lo que pase después, no se queda ocupando el hueco.
     addTearDown(() async {
       final left = await booked();
-      if (left != null && left.canCancel) {
-        await agenda.act(left.id, VisitAction.cancel);
+      if (left != null && left.canCancelAhead) {
+        await agenda.act(
+          left.id,
+          VisitAction.cancelByCenter,
+          reason: 'Fin de la prueba',
+        );
       }
     });
 
@@ -364,14 +368,14 @@ void main() {
     expect(
       await agenda.act(
         appointment.id,
-        VisitAction.cancel,
-        cancellationReason: 'Fin de la prueba',
+        VisitAction.cancelByClient,
+        reason: 'Fin de la prueba',
       ),
-      VisitOutcome.done,
+      VisitOutcome.cancelledOnTime,
     );
     expect(await booked(), isNull);
     await expectLater(
-      agenda.act(appointment.id, VisitAction.cancel),
+      agenda.act(appointment.id, VisitAction.cancelByClient),
       throwsA(
         isA<AgendaFailure>().having(
           (failure) => failure.reason,
@@ -475,8 +479,8 @@ void main() {
     addTearDown(() async {
       for (final when in [today, day, nextWeek]) {
         for (final left in await mine(when)) {
-          if (left.canCancel) {
-            await agenda.act(left.id, VisitAction.cancel);
+          if (left.canCancelAhead) {
+            await agenda.act(left.id, VisitAction.cancelByCenter, reason: note);
           } else {
             for (final service in left.services.where(
               (service) => service.status == LineStatus.pending,

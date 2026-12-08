@@ -1,5 +1,6 @@
 import 'package:embed_staff/features/cash/domain/model/product.dart';
 import 'package:embed_staff/features/cash/presentation/deposit_outcome_flow.dart';
+import 'package:embed_staff/features/cash/domain/model/appointment_ending.dart';
 import 'package:embed_staff/features/cash/domain/model/undecided_deposit.dart';
 import 'package:embed_staff/features/cash/domain/model/deposit.dart';
 import 'package:embed_staff/core/links/link_opener.dart';
@@ -161,6 +162,7 @@ void main() {
                 appointmentId: 'cita-cancelada',
                 clientName: 'Nadia Flores Ruiz',
                 appointmentAt: DateTime(2026, 11, 16, 10),
+                ending: AppointmentEnding.cancelledByCenter,
                 amount: 30,
                 currency: 'PEN',
               ),
@@ -253,9 +255,7 @@ void main() {
       expect(find.text('S/ 280.00'), findsOneWidget);
     });
 
-    testWidgets('con otro método se puede apuntar el número de operación', (
-      tester,
-    ) async {
+    testWidgets('con otro método no hay nada más que escribir', (tester) async {
       await pumpCash(tester);
       await tester.tap(find.text('Cobrar').first);
       await tester.pumpAndSettle();
@@ -266,16 +266,11 @@ void main() {
       );
       await tester.pump();
       expect(field('Entrega en efectivo'), findsNothing);
-      await tester.enterText(
-        field('Número de operación (opcional)'),
-        ' 00123 ',
-      );
       await tester.tap(find.text('Cobrar S/ 80.00'));
       await tester.pumpAndSettle();
 
       final payment = gateway.payments.single.payments.single;
       expect(payment.methodId, FakeCashGateway.yapeId);
-      expect(payment.operationNumber, '00123');
       expect(payment.cashReceived, isNull);
       expect(find.text('Cobrado.'), findsOneWidget);
     });
@@ -326,10 +321,6 @@ void main() {
         await tester.pump();
         expect(find.text('el resto'), findsOneWidget);
         expect(find.text('S/ 29.50'), findsOneWidget);
-        await tester.enterText(
-          field('Número de operación de Yape (opcional)'),
-          '00123',
-        );
         await tester.tap(find.text('Cobrar S/ 80.00'));
         await tester.pumpAndSettle();
 
@@ -341,7 +332,6 @@ void main() {
         expect(payments.map((payment) => payment.amount), [50.5, 29.5]);
         // Con varios, lo de efectivo es justo lo que entrega: no hay vuelto.
         expect(payments.first.cashReceived, isNull);
-        expect(payments.last.operationNumber, '00123');
         expect(find.text('Cobrado.'), findsOneWidget);
       },
     );
@@ -1404,7 +1394,10 @@ void main() {
         findsOneWidget,
       );
       expect(find.textContaining('Comisión estimada'), findsOneWidget);
-      expect(find.text('11:20 · Compra de algodón'), findsOneWidget);
+      // De cada entrada o salida, primero por qué; debajo, a qué hora y quién la anotó.
+      expect(find.text('Compra de algodón'), findsOneWidget);
+      expect(find.text('11:20 · Lucía Vega'), findsOneWidget);
+      expect(find.text('POR MÉTODO'), findsOneWidget);
       expect(find.text('− S/ 20.00'), findsOneWidget);
 
       // Desde ahí se llega a sus ventas, y de ellas se vuelve aquí.
@@ -1436,6 +1429,8 @@ void main() {
         isNull,
       );
       expect(find.text('ENTRADAS Y SALIDAS'), findsNothing);
+      // Sin nada cobrado tampoco hay métodos: el título no sale solo.
+      expect(find.text('POR MÉTODO'), findsNothing);
     });
 
     testWidgets('con la caja cerrada también se consultan las anteriores', (
@@ -2061,6 +2056,12 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('Debería haber'), findsOneWidget);
+        // De dónde sale la cifra: el fondo y lo cobrado. Lo que no ha habido no se enseña.
+        expect(find.text('Fondo'), findsOneWidget);
+        expect(find.text('Cobrado en efectivo'), findsOneWidget);
+        expect(find.text('Entradas'), findsNothing);
+        expect(find.text('Salidas'), findsNothing);
+        expect(find.text('Devuelto en efectivo'), findsNothing);
         expect(find.text('S/ 200.00'), findsWidgets);
         await tester.enterText(field('Efectivo contado'), '190');
         await tester.pump();
@@ -2075,6 +2076,29 @@ void main() {
         await tester.tap(find.text('Listo'));
         await tester.pumpAndSettle();
         expect(find.text('La caja está cerrada.'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'al cerrar, una salida del día se ve restada de lo que debería haber',
+      (tester) async {
+        await pumpCash(tester);
+        await tester.tap(find.text('Entrada o salida de efectivo'));
+        await tester.pumpAndSettle();
+        await tester.enterText(field('Importe'), '35');
+        await tester.enterText(field('Motivo'), 'Cambio para el taxi');
+        await tester.pump();
+        await tester.tap(find.text('Anotar'));
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.text('Cerrar la caja').first);
+        await tester.pumpAndSettle();
+
+        expect(find.text('Salidas'), findsOneWidget);
+        expect(find.text('− S/ 35.00'), findsOneWidget);
+        expect(find.text('Entradas'), findsNothing);
+        // El fondo de 200 menos la salida: lo dice el cierre, y la caja de detrás.
+        expect(find.text('S/ 165.00'), findsWidgets);
       },
     );
 

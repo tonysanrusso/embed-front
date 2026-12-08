@@ -24,6 +24,7 @@ import '../../features/agenda/domain/model/agenda_appointment.dart';
 import '../../features/agenda/domain/model/agenda_viewer.dart';
 import '../../features/agenda/domain/model/appointment_service.dart';
 import '../../features/agenda/domain/model/appointment_status.dart';
+import '../../features/agenda/domain/model/visit_outcome.dart';
 import '../../features/agenda/presentation/agenda_screen.dart';
 import '../../features/agenda/presentation/finish_service_flow.dart';
 import '../../features/agenda/presentation/my_day_screen.dart';
@@ -33,6 +34,7 @@ import '../../features/booking/domain/model/appointment_to_move.dart';
 import '../../features/booking/domain/model/client_summary.dart';
 import '../../features/cash/application/cash_desk.dart';
 import '../../features/cash/application/cash_ports.dart';
+import '../../features/cash/domain/model/appointment_ending.dart';
 import '../../features/cash/domain/model/sale_origin.dart';
 import '../../features/cash/presentation/cash_screen.dart';
 import '../../features/cash/presentation/widgets/cash_glance.dart';
@@ -199,8 +201,9 @@ class _AppShellState extends ConsumerState<AppShell> {
   /// La cita que se está cobrando desde su detalle, y de quién es.
   ({SaleOrigin origin, String about})? _charging;
 
-  /// La cita, ya cancelada, de cuyo adelanto se está viendo qué pasa, y de quién era.
-  ({String appointmentId, String about})? _depositOf;
+  /// La cita, que ya no se va a hacer, de cuyo adelanto se está viendo qué pasa: de quién
+  /// era y por qué no se hace.
+  ({String appointmentId, String about, AppointmentEnding ending})? _depositOf;
 
   /// Lo que se está haciendo con la sesión de un servicio a pantalla completa (sus fotos
   /// de antes o su cierre); `null` si nada.
@@ -539,8 +542,8 @@ class _AppShellState extends ConsumerState<AppShell> {
     }
   }
 
-  /// Una cita con el adelanto pagado se ha cancelado: se ve qué pasa con él.
-  void _depositLeft(AgendaAppointment appointment) {
+  /// Una cita con el adelanto pagado ya no se va a hacer: se ve qué pasa con él.
+  void _depositLeft(AgendaAppointment appointment, VisitOutcome outcome) {
     setState(() {
       _depositOf = (
         appointmentId: appointment.id,
@@ -548,9 +551,32 @@ class _AppShellState extends ConsumerState<AppShell> {
             appointment.clientName ??
             AppLocalizations.of(context)
                 .agendaWalkIn(ClientWords.of(context).singularTitle),
+        ending: switch (outcome) {
+          VisitOutcome.cancelledByCenter => AppointmentEnding.cancelledByCenter,
+          VisitOutcome.noShow => AppointmentEnding.noShow,
+          VisitOutcome.notPerformed => AppointmentEnding.notPerformed,
+          // Aquí solo llega una cita que ya no está en pie.
+          VisitOutcome.cancelledOnTime ||
+          VisitOutcome.cancelledLate ||
+          VisitOutcome.done => AppointmentEnding.cancelledByClient,
+        },
       );
     });
   }
+
+  /// Una cita de ese día ya no se va a hacer: su hueco puede servirle a quien espera uno.
+  void _appointmentLeft(AgendaAppointment appointment, DateTime day) =>
+      _slotFreed(
+        FreedSlot(
+          day: day,
+          startMinute: appointment.span.start,
+          endMinute: appointment.span.end,
+          professionalByService: {
+            for (final service in appointment.services)
+              service.serviceId: service.professionalId,
+          },
+        ),
+      );
 
   /// Abre el cobro de una cita, o el de su adelanto si aún lo espera, sin salir de donde
   /// se estaba.
@@ -813,6 +839,7 @@ class _AppShellState extends ConsumerState<AppShell> {
                 child: DepositOutcomeFlow(
                   appointmentId: depositOf.appointmentId,
                   about: depositOf.about,
+                  ending: depositOf.ending,
                   canRefund: _admin,
                   onClose: () => setState(() => _depositOf = null),
                 ),
@@ -945,6 +972,7 @@ class _AppShellState extends ConsumerState<AppShell> {
                           onCompleteData: _completeData,
                           onCharge: _canCharge ? _charge : null,
                           onDepositLeft: _frontDesk ? _depositLeft : null,
+                          onSlotFreed: _appointmentLeft,
                           onSession: _openSession,
                           // Su horario está con lo de su cuenta, en Ajustes.
                           onSchedule: () => setState(() {
@@ -965,17 +993,7 @@ class _AppShellState extends ConsumerState<AppShell> {
                           onWaitlist: _frontDesk
                               ? () => setState(() => _waitlistOpen = true)
                               : null,
-                          onSlotFreed: (appointment, day) => _slotFreed(
-                            FreedSlot(
-                              day: day,
-                              startMinute: appointment.span.start,
-                              endMinute: appointment.span.end,
-                              professionalByService: {
-                                for (final service in appointment.services)
-                                  service.serviceId: service.professionalId,
-                              },
-                            ),
-                          ),
+                          onSlotFreed: _appointmentLeft,
                           onMoveAppointment: _canBook ? _startMoving : null,
                           onHandOver: _handOver,
                           onCompleteData: _completeData,

@@ -1,4 +1,3 @@
-import 'package:embed_staff/features/agenda/domain/model/earlier_note.dart';
 import 'package:embed_staff/features/agenda/application/agenda_controller.dart';
 import 'package:embed_staff/features/agenda/application/agenda_ports.dart';
 import 'package:embed_staff/features/agenda/domain/model/agenda_appointment.dart';
@@ -255,6 +254,8 @@ void main() {
         currency: 'PEN',
         total: 90,
         deposit: 30,
+        lateCancelFrom: DateTime(2026, 11, 17, 10),
+        lateNoticeHours: 24,
         services: const [
           AppointmentService(
             lineId: 'linea',
@@ -307,6 +308,7 @@ void main() {
       ValueChanged<AgendaAppointment>? onCharge,
       void Function(SessionTask task, AppointmentService service)? onSession,
       VoidCallback? onSchedule,
+      void Function(AgendaAppointment appointment, DateTime day)? onSlotFreed,
       required void Function(FakeAgendaGateway gateway) setup,
     }) async {
       useTabletScreen(tester);
@@ -336,6 +338,7 @@ void main() {
               onCompleteData: (_) {},
               onCharge: onCharge,
               onDepositLeft: null,
+              onSlotFreed: onSlotFreed ?? (_, _) {},
               onSession: (task, _, service) => onSession?.call(task, service),
               onSchedule: onSchedule ?? () {},
             ),
@@ -415,49 +418,6 @@ void main() {
 
       expect(asked, [SessionTask.close]);
     });
-
-    testWidgets(
-      'las notas de días anteriores siguen a la vista y se abren desde ahí',
-      (tester) async {
-        final asked = <String>[];
-        await pumpMyDay(
-          tester,
-          onSession: (task, service) {
-            expect(task, SessionTask.close);
-            asked.add(service.lineId);
-          },
-          setup: (gateway) => gateway.earlier = [
-            // Ayer, y otra de la semana pasada, de alguien de paso.
-            EarlierNote(
-              appointmentId: FakeAgendaGateway.anaId,
-              lineId: 'linea-ana',
-              day: DateTime.utc(2026, 11, 17),
-              serviceName: 'Limpieza facial profunda',
-              clientName: 'Ana Torres',
-            ),
-            EarlierNote(
-              appointmentId: 'otra',
-              lineId: 'linea-otra',
-              day: DateTime.utc(2026, 11, 11),
-              serviceName: 'Peeling químico',
-            ),
-          ],
-        );
-
-        expect(find.text('DE DÍAS ANTERIORES'), findsOneWidget);
-        expect(find.text('Ayer · Limpieza facial profunda'), findsOneWidget);
-        expect(find.text('mié, 11 nov · Peeling químico'), findsOneWidget);
-        expect(find.text('Clienta de paso'), findsOneWidget);
-        expect(find.text('Todo al día.'), findsNothing);
-
-        // Se abre con la cita de aquel día, que se trae entonces.
-        gateway.loadedDays.clear();
-        await tester.tap(find.text('Escribir las notas').first);
-        await tester.pumpAndSettle();
-        expect(gateway.loadedDays, [DateTime.utc(2026, 11, 17)]);
-        expect(asked, ['linea-ana']);
-      },
-    );
 
     testWidgets('quien no escribe en la ficha no ve «por escribir»', (
       tester,
@@ -565,6 +525,38 @@ void main() {
       expect(find.text('Puede pasar'), findsNWidgets(2));
       expect(find.text('Ha llegado'), findsNothing);
     });
+
+    testWidgets(
+      'cancelar desde su día hace lo mismo que desde la agenda: ofrece el hueco',
+      (tester) async {
+        final freed = <(String, DateTime)>[];
+        await pumpMyDay(
+          tester,
+          viewer: carlaAtDesk,
+          onSlotFreed: (appointment, day) => freed.add((appointment.id, day)),
+          setup: (gateway) => gateway.anaVisit = VisitStatus.confirmed,
+        );
+        await tester.tap(find.text('Abrir la cita'));
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.text('Cancelar'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Es cosa del centro o un error'));
+        await tester.pump();
+        await tester.enterText(find.byType(TextField), 'Cita repetida');
+        await tester.pump();
+        await tester.tap(find.text('Sí, cancelar la cita'));
+        await tester.pumpAndSettle();
+
+        expect(gateway.actions.single.action, VisitAction.cancelByCenter);
+        expect(
+          find.text('Cita cancelada: no cuenta como falta.'),
+          findsOneWidget,
+        );
+        expect(freed.single.$1, FakeAgendaGateway.anaId);
+        expect(freed.single.$2, gateway.moment.day);
+      },
+    );
 
     testWidgets('si la llegada no se puede marcar, lo dice', (tester) async {
       await pumpMyDay(

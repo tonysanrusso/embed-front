@@ -347,6 +347,7 @@ class _MessageFormState extends ConsumerState<MessageForm> {
             )
           else
             Row(
+              spacing: 8,
               children: [
                 // Solo hay a qué volver si el centro ha escrito el suyo.
                 if (message.custom)

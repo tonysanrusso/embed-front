@@ -71,13 +71,19 @@ ThemeData buildAppTheme() {
             ),
           ),
     ),
+    // Una opción secundaria tiene forma de botón: sin ella se confunde con un texto más
+    // de la pantalla. Suave, para no competir con la acción principal.
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
-        minimumSize: const Size(0, 48),
-        padding: const EdgeInsets.symmetric(horizontal: 20),
+        minimumSize: const Size(0, 44),
+        padding: const EdgeInsets.symmetric(horizontal: 18),
         shape: pill,
-        foregroundColor: AppColors.inkSoft,
-        textStyle: buttonText.copyWith(fontWeight: FontWeight.w500),
+        foregroundColor: AppColors.accent,
+        backgroundColor: AppColors.accentTint,
+        disabledForegroundColor: AppColors.inkMuted,
+        disabledBackgroundColor: AppColors.neutralSoft,
+        iconSize: 20,
+        textStyle: buttonText.copyWith(fontSize: 15),
       ),
     ),
     inputDecorationTheme: InputDecorationTheme(

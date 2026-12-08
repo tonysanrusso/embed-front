@@ -1,4 +1,5 @@
 import 'package:embed_shared/ui/app_colors.dart';
+import 'package:embed_shared/ui/option_tone.dart';
 import 'package:embed_shared/ui/pickers/date_picker.dart';
 import 'package:embed_shared/ui/widgets/notice_banner.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -149,7 +150,7 @@ class _CenterStateCardState extends ConsumerState<CenterStateCard> {
         CenterStatus.suspended => OutlinedButton(onPressed: ask, child: label),
         CenterStatus.blocked => TextButton(
           onPressed: ask,
-          style: TextButton.styleFrom(foregroundColor: AppColors.danger),
+          style: OptionTone.danger,
           child: label,
         ),
         CenterStatus.trial => TextButton(onPressed: ask, child: label),
@@ -235,6 +236,7 @@ class _CenterStateCardState extends ConsumerState<CenterStateCard> {
             value: day(center.paidUntil),
             valueColor: center.paidUntil == null ? AppColors.inkMuted : null,
             action: Row(
+              spacing: 8,
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (center.paidUntil != null)

@@ -4,6 +4,7 @@
 
 // ignore_for_file: unused_element
 import 'package:embed_api/src/model/cash_method_total.dart';
+import 'package:embed_api/src/model/cash_breakdown.dart';
 import 'package:embed_api/src/model/cash_movement_response.dart';
 import 'package:json_annotation/json_annotation.dart';
 
@@ -37,6 +38,8 @@ class CashSessionResponse {
      this.closedAt,
 
     required  this.expectedCash,
+
+    required  this.cashBreakdown,
 
      this.countedCash,
 
@@ -163,6 +166,18 @@ class CashSessionResponse {
 
   @JsonKey(
     
+    name: r'cashBreakdown',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final CashBreakdown cashBreakdown;
+
+
+
+  @JsonKey(
+    
     name: r'countedCash',
     required: false,
     includeIfNull: false,
@@ -250,6 +265,7 @@ class CashSessionResponse {
       other.closedBy == closedBy &&
       other.closedAt == closedAt &&
       other.expectedCash == expectedCash &&
+      other.cashBreakdown == cashBreakdown &&
       other.countedCash == countedCash &&
       other.difference == difference &&
       other.closingNotes == closingNotes &&
@@ -268,6 +284,7 @@ class CashSessionResponse {
         closedBy.hashCode +
         closedAt.hashCode +
         expectedCash.hashCode +
+        cashBreakdown.hashCode +
         countedCash.hashCode +
         difference.hashCode +
         closingNotes.hashCode +

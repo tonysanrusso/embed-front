@@ -5,6 +5,7 @@ import 'package:embed_shared/ui/app_colors.dart';
 
 import '../../../../core/ui/money_text.dart';
 
+import 'package:embed_shared/ui/widgets/add_button.dart';
 import 'package:embed_shared/ui/widgets/option_button.dart';
 
 import '../../../../l10n/app_localizations.dart';
@@ -20,7 +21,6 @@ class SalePaymentForm extends ChangeNotifier {
   /// Con un solo método en efectivo, lo que entrega; vacío si entrega justo.
   final received = TextEditingController();
   final _amounts = <String, TextEditingController>{};
-  final _operations = <String, TextEditingController>{};
 
   /// Los métodos marcados, en el orden en que se marcaron.
   final _picked = <String>[];
@@ -32,10 +32,6 @@ class SalePaymentForm extends ChangeNotifier {
   /// Lo que se cobra con ese método cuando hay varios.
   TextEditingController amountOf(String methodId) =>
       _amounts.putIfAbsent(methodId, TextEditingController.new);
-
-  /// El número de operación apuntado para ese método.
-  TextEditingController operationOf(String methodId) =>
-      _operations.putIfAbsent(methodId, TextEditingController.new);
 
   /// Los métodos con los que paga. Con uno solo, mientras no se elija es el primero del
   /// centro.
@@ -85,11 +81,6 @@ class SalePaymentForm extends ChangeNotifier {
   /// marcar un método, algún importe no vale o lo que entrega en efectivo no alcanza.
   List<Payment>? payments(double due, List<PaymentMethod> methods) {
     final chosen = this.chosen(methods);
-    String? operation(PaymentMethod method) {
-      final number = operationOf(method.id).text.trim();
-      return method.takesOperationNumber && number.isNotEmpty ? number : null;
-    }
-
     if (chosen.isEmpty) {
       return null;
     }
@@ -101,12 +92,7 @@ class SalePaymentForm extends ChangeNotifier {
         return null;
       }
       return [
-        Payment(
-          methodId: method.id,
-          amount: due,
-          cashReceived: cashReceived,
-          operationNumber: operation(method),
-        ),
+        Payment(methodId: method.id, amount: due, cashReceived: cashReceived),
       ];
     }
     final typed = [
@@ -122,7 +108,6 @@ class SalePaymentForm extends ChangeNotifier {
         Payment(
           methodId: method.id,
           amount: index < typed.length ? typed[index]! : last,
-          operationNumber: operation(method),
         ),
     ];
   }
@@ -130,7 +115,7 @@ class SalePaymentForm extends ChangeNotifier {
   @override
   void dispose() {
     received.dispose();
-    for (final controller in [..._amounts.values, ..._operations.values]) {
+    for (final controller in _amounts.values) {
       controller.dispose();
     }
     super.dispose();
@@ -177,11 +162,19 @@ class SalePaymentSection extends StatelessWidget {
               ),
           ],
         ),
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: TextButton(
-            onPressed: () => form.setSeveral(!form.several, methods),
-            child: Text(form.several ? l10n.saleSingle : l10n.saleSeveral),
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: form.several
+                ? TextButton(
+                    onPressed: () => form.setSeveral(false, methods),
+                    child: Text(l10n.saleSingle),
+                  )
+                : AddButton(
+                    label: l10n.saleSeveral,
+                    onPressed: () => form.setSeveral(true, methods),
+                  ),
           ),
         ),
         if (form.several && chosen.length < 2)
@@ -200,18 +193,15 @@ class SalePaymentSection extends StatelessWidget {
     );
   }
 
-  /// Un solo método: en efectivo, lo que entrega y el vuelto; con los demás, el número
-  /// de operación.
+  /// Un solo método: en efectivo, lo que entrega y el vuelto; con los demás no hay nada
+  /// que escribir.
   List<Widget> _single(
     AppLocalizations l10n,
     TextTheme text,
     PaymentMethod method,
   ) {
     if (!method.cash) {
-      return [
-        if (method.takesOperationNumber)
-          _operationField(method, l10n.saleOperationNumber),
-      ];
+      return const [];
     }
     final received = parseAmount(form.received.text);
     final short =
@@ -289,19 +279,9 @@ class SalePaymentSection extends StatelessWidget {
             ),
           ],
         ),
-        if (method.takesOperationNumber) ...[
-          const SizedBox(height: 8),
-          _operationField(method, l10n.saleOperationNumberOf(method.name)),
-        ],
         const SizedBox(height: 14),
       ],
       if (rest <= 0) InlineError(l10n.saleSplitOver),
     ];
   }
-
-  Widget _operationField(PaymentMethod method, String label) => TextField(
-    controller: form.operationOf(method.id),
-    maxLength: 60,
-    decoration: InputDecoration(labelText: label, counterText: ''),
-  );
 }

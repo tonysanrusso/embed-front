@@ -10,6 +10,7 @@ import 'package:embed_api/src/deserialize.dart';
 import 'package:dio/dio.dart';
 
 import 'package:embed_api/src/model/appointment_cancellation_request.dart';
+import 'package:embed_api/src/model/appointment_not_performed_request.dart';
 import 'package:embed_api/src/model/appointment_request.dart';
 import 'package:embed_api/src/model/appointment_response.dart';
 import 'package:embed_api/src/model/deposit_deadline_request.dart';
@@ -317,7 +318,7 @@ _responseData = rawData == null ? null : deserialize<AppointmentResponse, Appoin
   }
 
   /// Cancela una cita
-  /// Administradores y recepcion. Deja libre todo lo que la cita ocupaba. El servidor decide si la cancelacion es tardia, segun la antelacion configurada por el centro. Solo se cancela una cita que aun no ha empezado. Una atencion sin cita (&#x60;WALK_IN&#x60;) tambien, mientras no se haya empezado ni resuelto ningun servicio ni se haya cobrado, y nunca es tardia: no habia reserva. 
+  /// Administradores y recepcion. Deja libre todo lo que la cita ocupaba. Hay que decir de quien parte (&#x60;cause&#x60;).  Si la cancela la clienta (&#x60;CLIENT&#x60;), solo antes de que llegue. El servidor decide si es tardia, segun la antelacion configurada por el centro (&#x60;lateCancellationFrom&#x60;), y entonces le cuenta como falta.  Si es cosa del centro (&#x60;CENTER&#x60;: se registro por error, esta repetida o no puede atenderla), tambien con la clienta ya marcada como llegada, mientras no se haya empezado ni resuelto ningun servicio ni se haya cobrado; asi se quita una atencion sin cita (&#x60;WALK_IN&#x60;) registrada por error. Nunca es tardia ni cuenta como falta, y lleva siempre su motivo.  Si la clienta ya esta en el centro y se va sin que se le haga nada, no es una cancelacion: &#x60;markAppointmentNotPerformed&#x60;. 
   ///
   /// Parameters:
   /// * [id] - Identificador del recurso (UUID)
@@ -333,7 +334,7 @@ _responseData = rawData == null ? null : deserialize<AppointmentResponse, Appoin
   /// Throws [DioException] if API call or serialization fails
   Future<Response<AppointmentResponse>> cancelAppointment({ 
     required String id,
-    AppointmentCancellationRequest? appointmentCancellationRequest,
+    required AppointmentCancellationRequest appointmentCancellationRequest,
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
     Map<String, dynamic>? extra,
@@ -846,7 +847,7 @@ _responseData = rawData == null ? null : deserialize<AppointmentResponse, Appoin
   }
 
   /// Un servicio no se realiza
-  /// Lo marca la profesional del servicio, o un administrador o recepcion, con el motivo. El servicio sale del importe de la cita y deja libre lo que ocupaba. Antes de que la clienta llegue no se marca: se quita de la cita cambiandola. 
+  /// Lo marca la profesional del servicio, o un administrador o recepcion, con el motivo. El servicio sale del importe de la cita y deja libre lo que ocupaba. Antes de que la clienta llegue no se marca: se quita de la cita cambiandola. Si era el ultimo por resolver y no se hizo ninguno, la visita queda como &#x60;NOT_PERFORMED&#x60;. 
   ///
   /// Parameters:
   /// * [id] - Identificador del recurso (UUID)
@@ -990,6 +991,105 @@ _responseData = rawData == null ? null : deserialize<AppointmentResponse, Appoin
 
     final _response = await _dio.request<Object>(
       _path,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    AppointmentResponse? _responseData;
+
+    try {
+final rawData = _response.data;
+_responseData = rawData == null ? null : deserialize<AppointmentResponse, AppointmentResponse>(rawData, 'AppointmentResponse', growable: true);
+
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<AppointmentResponse>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
+  /// La clienta se va sin que se le haga nada
+  /// Administradores y recepcion. Con la clienta en el centro y antes de empezar ningun servicio: ninguno de los que le quedaban se realiza, todos con el mismo motivo, y la visita queda como &#x60;NOT_PERFORMED&#x60;, que no cuenta como visita atendida ni como falta. Deja libre lo que ocupaba. Si tenia pagado un adelanto queda por decidir (&#x60;listUndecidedDeposits&#x60;); lo que ya se le hubiera cobrado se devuelve en caja. Con algun servicio empezado o hecho, lo que no se hace se marca servicio a servicio (&#x60;markAppointmentLineNotPerformed&#x60;). 
+  ///
+  /// Parameters:
+  /// * [id] - Identificador del recurso (UUID)
+  /// * [appointmentNotPerformedRequest] 
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [AppointmentResponse] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<AppointmentResponse>> markAppointmentNotPerformed({ 
+    required String id,
+    required AppointmentNotPerformedRequest appointmentNotPerformedRequest,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/app/appointments/{id}/not-performed'.replaceAll('{' r'id' '}', id.toString());
+    final _options = Options(
+      method: r'POST',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearerAuth',
+          },
+        ],
+        ...?extra,
+      },
+      contentType: 'application/json',
+      validateStatus: validateStatus,
+    );
+
+    dynamic _bodyData;
+
+    try {
+      _bodyData = jsonEncode(appointmentNotPerformedRequest);
+
+    } catch(error, stackTrace) {
+      throw DioException(
+         requestOptions: _options.compose(
+          _dio.options,
+          _path,
+        ),
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    final _response = await _dio.request<Object>(
+      _path,
+      data: _bodyData,
       options: _options,
       cancelToken: cancelToken,
       onSendProgress: onSendProgress,

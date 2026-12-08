@@ -16,7 +16,6 @@ PaymentMethodResponse _$PaymentMethodResponseFromJson(
       'code',
       'name',
       'kind',
-      'allowsOperationNumber',
       'enabled',
       'sortOrder',
       'feePercent',
@@ -30,10 +29,6 @@ PaymentMethodResponse _$PaymentMethodResponseFromJson(
     kind: $checkedConvert(
       'kind',
       (v) => $enumDecode(_$PaymentMethodKindEnumMap, v),
-    ),
-    allowsOperationNumber: $checkedConvert(
-      'allowsOperationNumber',
-      (v) => v as bool,
     ),
     enabled: $checkedConvert('enabled', (v) => v as bool),
     sortOrder: $checkedConvert('sortOrder', (v) => (v as num).toInt()),
@@ -50,7 +45,6 @@ Map<String, dynamic> _$PaymentMethodResponseToJson(
   'code': instance.code,
   'name': instance.name,
   'kind': _$PaymentMethodKindEnumMap[instance.kind]!,
-  'allowsOperationNumber': instance.allowsOperationNumber,
   'enabled': instance.enabled,
   'sortOrder': instance.sortOrder,
   'feePercent': instance.feePercent,

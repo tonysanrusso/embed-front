@@ -1015,7 +1015,11 @@ void main() {
         expect(visitTone(tester, 'Finalizada'), StatusTone.positive);
         expect(find.text('S/ 165.00'), findsOneWidget);
         expect(visitTone(tester, 'No se presentó'), StatusTone.critical);
-        expect(visitTone(tester, 'Cancelada'), StatusTone.inactive);
+        // No la canceló ella: se dice, para que no parezca que falla a sus citas.
+        expect(
+          visitTone(tester, 'Cancelada por el centro'),
+          StatusTone.inactive,
+        );
         // Un servicio que al final no se hizo.
         expect(
           colorOf(tester, 'Manicura (no realizado) · Marta Díaz'),
@@ -1117,11 +1121,13 @@ void main() {
           toneOf(tester, 'No realizado', within: ClientVisitView),
           StatusTone.inactive,
         );
+        // Y por qué, como se escribió entonces.
+        expect(inVisit(find.text('«Tenía prisa»')), findsOneWidget);
         // De esta no se guardó nada clínico, ni se cobró: se dice, para que no parezca
         // que falta.
         expect(
           inVisit(find.text('De este servicio no hay nada apuntado.')),
-          findsNWidgets(2),
+          findsOneWidget,
         );
         expect(
           inVisit(find.text('En esta cita no se le pidió.')),
@@ -1139,6 +1145,68 @@ void main() {
         expect(find.byType(ClientVisitView), findsNothing);
         expect(find.text('ANTERIORES'), findsOneWidget);
       });
+
+      testWidgets(
+        'de una cita que canceló el centro se lee el motivo y quién lo apuntó',
+        (tester) async {
+          await openCamila(tester);
+
+          await reach(tester, find.byKey(const ValueKey('cita-cancelada')));
+
+          expect(
+            toneOf(tester, 'Cancelada por el centro', within: ClientVisitView),
+            StatusTone.inactive,
+          );
+          expect(
+            inVisit(
+              find.text(
+                '«Marta está enferma» · lo apuntó Lucía Vega, 5 oct, 9:12',
+              ),
+            ),
+            findsOneWidget,
+          );
+        },
+      );
+
+      testWidgets('de una falta se lee quién la apuntó y cuándo', (
+        tester,
+      ) async {
+        await openCamila(tester);
+
+        await reach(tester, find.byKey(const ValueKey('cita-falta')));
+
+        expect(
+          inVisit(find.text('lo apuntó Lucía Vega, 20 oct, 12:40')),
+          findsOneWidget,
+        );
+      });
+
+      testWidgets(
+        'si vino y no se le hizo nada, el porqué se lee una vez, arriba',
+        (tester) async {
+          await openCamila(tester);
+          final more = find.descendant(
+            of: find.byType(ClientVisitsBlock),
+            matching: find.text('Ver más'),
+          );
+          await reach(tester, more);
+
+          await reach(tester, find.byKey(const ValueKey('cita-sin-hacer')));
+
+          expect(
+            toneOf(tester, 'No realizada', within: ClientVisitView),
+            StatusTone.inactive,
+          );
+          expect(
+            inVisit(
+              find.textContaining('«Contraindicación» · lo apuntó Carla Rojas'),
+            ),
+            findsOneWidget,
+          );
+          // En su único servicio no se repite.
+          expect(inVisit(find.text('«Contraindicación»')), findsNothing);
+        },
+      );
 
       testWidgets(
         'desde sus fotos se va a la cita, con todo lo de ese día junto',

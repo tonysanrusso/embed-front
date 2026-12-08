@@ -168,7 +168,8 @@ class _PanelTeamScreenState extends ConsumerState<PanelTeamScreen> {
               else
                 Wrap(
                   alignment: WrapAlignment.end,
-                  spacing: 4,
+                  spacing: 8,
+                  runSpacing: 4,
                   children: [
                     if (member.invitationPending)
                       TextButton(

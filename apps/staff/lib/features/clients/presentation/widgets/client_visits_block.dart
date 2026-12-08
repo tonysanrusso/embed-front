@@ -74,10 +74,7 @@ class _ClientVisitsBlockState extends ConsumerState<ClientVisitsBlock> {
 
     Widget line(ClientVisit visit, {required bool upcoming}) {
       // Lo que no ocurrió va apagado, y se dice qué pasó.
-      final gone =
-          visit.state == VisitState.cancelled ||
-          visit.state == VisitState.noShow ||
-          visit.state == VisitState.notPerformed;
+      final gone = visit.state.gone;
       final state = visitStateTag(l10n, visit);
       // El importe, solo en la que está por llegar y en la que se hizo.
       final showTotal =

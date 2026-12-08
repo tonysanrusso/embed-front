@@ -1,3 +1,5 @@
+import 'package:embed_shared/ui/option_tone.dart';
+import 'package:embed_shared/ui/widgets/add_button.dart';
 import 'package:embed_shared/ui/app_colors.dart';
 import 'package:embed_shared/ui/widgets/notice_banner.dart';
 import 'package:embed_shared/ui/widgets/status_tag.dart';
@@ -326,6 +328,7 @@ class _CatalogListState extends ConsumerState<CatalogList> {
                         ),
                   child: Text(l10n.catalogCategoryCreate),
                 ),
+                const SizedBox(width: 8),
                 TextButton(
                   onPressed: _busy
                       ? null
@@ -513,23 +516,11 @@ class _CategoryCard extends StatelessWidget {
           ],
           if (addLabel != null) ...[
             const Divider(height: 1, indent: 22, color: AppColors.mist),
-            InkWell(
-              onTap: onAdd,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 14, 22, 14),
-                child: Row(
-                  children: [
-                    const Icon(Icons.add, size: 20, color: AppColors.accent),
-                    const SizedBox(width: 8),
-                    Text(
-                      addLabel,
-                      style: text.bodyLarge?.copyWith(
-                        color: AppColors.accent,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ],
-                ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 8, 22, 8),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: AddButton(label: addLabel, onPressed: onAdd),
               ),
             ),
           ],
@@ -593,6 +584,7 @@ class _CategoryEditor extends StatelessWidget {
               onPressed: busy ? null : onCancel,
               child: Text(l10n.cancel),
             ),
+            const SizedBox(width: 8),
             FilledButton(
               onPressed: busy ? null : onSave,
               child: Text(l10n.settingsSave),
@@ -613,10 +605,7 @@ class _CategoryEditor extends StatelessWidget {
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: TextButton(
-              style: TextButton.styleFrom(
-                foregroundColor: AppColors.danger,
-                padding: const EdgeInsets.symmetric(horizontal: 4),
-              ),
+              style: OptionTone.danger,
               onPressed: busy ? null : onRemove,
               child: Text(l10n.catalogCategoryRemove),
             ),

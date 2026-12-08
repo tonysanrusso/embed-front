@@ -136,8 +136,12 @@ void main() {
       if (left == null) {
         return;
       }
-      if (left.canCancel) {
-        await session.act(left.id, VisitAction.cancel);
+      if (left.canCancelAhead) {
+        await session.act(
+          left.id,
+          VisitAction.cancelByCenter,
+          reason: 'Fin de la prueba',
+        );
         return;
       }
       final pending = left.services.where((s) => !s.resolved).firstOrNull;
@@ -483,8 +487,12 @@ void main() {
     addTearDown(() async {
       final left = await booked();
       final pending = left?.services.where((s) => !s.resolved).firstOrNull;
-      if (left != null && left.canCancel) {
-        await reception.act(left.id, VisitAction.cancel);
+      if (left != null && left.canCancelAhead) {
+        await reception.act(
+          left.id,
+          VisitAction.cancelByCenter,
+          reason: 'Fin de la prueba',
+        );
       } else if (left != null && pending != null) {
         await reception.dropService(
           left.id,

@@ -1,5 +1,3 @@
-import '../domain/model/earlier_note.dart';
-
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -33,13 +31,6 @@ final myDaySourceProvider =
       ).wait;
       return (today: today, day: day, flows: flows);
     });
-
-/// Las notas de sesión que quien tiene la sesión dejó sin escribir en días anteriores:
-/// «Mi día» es de hoy, y una nota olvidada ayer no debe perderse de vista. Caduca a la vez
-/// que «Mi día».
-final earlierNotesProvider = FutureProvider.autoDispose<List<EarlierNote>>(
-  (ref) => ref.watch(agendaGatewayProvider).earlierNotes(),
-);
 
 /// El servicio de una cita cuya nota de sesión se está escribiendo.
 typedef SessionNoteKey = ({String appointmentId, String lineId});

@@ -37,6 +37,19 @@ ClientVisitResponse _$ClientVisitResponseFromJson(
           .map((e) => ClientVisitService.fromJson(e as Map<String, dynamic>))
           .toList(),
     ),
+    cancellationCause: $checkedConvert(
+      'cancellationCause',
+      (v) => $enumDecodeNullable(_$AppointmentCancellationCauseEnumMap, v),
+    ),
+    cancellationReason: $checkedConvert(
+      'cancellationReason',
+      (v) => v as String?,
+    ),
+    closedByName: $checkedConvert('closedByName', (v) => v as String?),
+    closedAt: $checkedConvert(
+      'closedAt',
+      (v) => v == null ? null : DateTime.parse(v as String),
+    ),
   );
   return val;
 });
@@ -51,6 +64,11 @@ Map<String, dynamic> _$ClientVisitResponseToJson(
   'totalAmount': instance.totalAmount,
   'currency': instance.currency,
   'services': instance.services.map((e) => e.toJson()).toList(),
+  'cancellationCause':
+      ?_$AppointmentCancellationCauseEnumMap[instance.cancellationCause],
+  'cancellationReason': ?instance.cancellationReason,
+  'closedByName': ?instance.closedByName,
+  'closedAt': ?instance.closedAt?.toIso8601String(),
 };
 
 const _$ClientVisitStatusEnumMap = {
@@ -64,4 +82,9 @@ const _$ClientVisitStatusEnumMap = {
   ClientVisitStatus.CANCELLED_ON_TIME: 'CANCELLED_ON_TIME',
   ClientVisitStatus.CANCELLED_LATE: 'CANCELLED_LATE',
   ClientVisitStatus.NO_SHOW: 'NO_SHOW',
+};
+
+const _$AppointmentCancellationCauseEnumMap = {
+  AppointmentCancellationCause.CLIENT: 'CLIENT',
+  AppointmentCancellationCause.CENTER: 'CENTER',
 };

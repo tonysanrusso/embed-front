@@ -20,6 +20,10 @@ ClientVisitService _$ClientVisitServiceFromJson(Map<String, dynamic> json) =>
           (v) => v as String,
         ),
         performed: $checkedConvert('performed', (v) => v as bool),
+        notPerformedReason: $checkedConvert(
+          'notPerformedReason',
+          (v) => v as String?,
+        ),
       );
       return val;
     });
@@ -30,4 +34,5 @@ Map<String, dynamic> _$ClientVisitServiceToJson(ClientVisitService instance) =>
       'name': instance.name,
       'professionalName': instance.professionalName,
       'performed': instance.performed,
+      'notPerformedReason': ?instance.notPerformedReason,
     };

@@ -144,6 +144,7 @@ class OrderedRow extends StatelessWidget {
             icon: const Icon(Icons.arrow_downward),
           ),
           TextButton(onPressed: onOpen, child: Text(words.change)),
+          const SizedBox(width: 8),
           TextButton(onPressed: onRemove, child: Text(words.remove)),
         ],
       ),

@@ -13,8 +13,7 @@ import '../application/agenda_controller.dart';
 import '../application/agenda_state.dart';
 import '../application/agenda_week_provider.dart';
 import '../domain/model/agenda_appointment.dart';
-import '../domain/model/appointment_status.dart';
-import '../domain/model/visit_action.dart';
+import '../domain/model/visit_outcome.dart';
 import '../domain/model/agenda_day.dart';
 import '../domain/model/agenda_failure.dart';
 import '../domain/model/agenda_viewer.dart';
@@ -72,7 +71,7 @@ class AgendaScreen extends ConsumerStatefulWidget {
   /// Abre la lista de espera; `null` si quien tiene la sesión no la lleva.
   final VoidCallback? onWaitlist;
 
-  /// Se ha cancelado esa cita de ese día y ha dejado un hueco.
+  /// Esa cita de ese día ya no se va a hacer y ha dejado un hueco.
   final void Function(AgendaAppointment appointment, DateTime day) onSlotFreed;
 
   /// Abre «Mover la cita» para una cita del día que se ve; `null` si quien tiene la sesión
@@ -89,9 +88,10 @@ class AgendaScreen extends ConsumerStatefulWidget {
   /// Abre el cobro de una cita; `null` si quien mira no puede cobrar.
   final ValueChanged<AgendaAppointment>? onCharge;
 
-  /// Una cita con el adelanto pagado se ha cancelado, o su clienta no se ha presentado:
-  /// hay que ver qué pasa con él. `null` si quien mira no lleva la caja.
-  final ValueChanged<AgendaAppointment>? onDepositLeft;
+  /// Una cita con el adelanto pagado ya no se va a hacer, por eso que ha pasado: hay que
+  /// ver qué se hace con él. `null` si quien mira no lleva la caja.
+  final void Function(AgendaAppointment appointment, VisitOutcome outcome)?
+  onDepositLeft;
 
   /// Abre, a pantalla completa, lo que se hace con la sesión de un servicio de una cita:
   /// sus fotos de antes o su cierre.
@@ -274,19 +274,13 @@ class _AgendaScreenState extends ConsumerState<AgendaScreen> {
                   upcoming: state.today?.isBefore(day) ?? false,
                   viewer: widget.viewer,
                   onClose: () => setState(() => _openId = null),
-                  onDone: (action, outcome) {
-                    announceVisit(context, action, outcome);
-                    // La cita ya no está, pero su adelanto sigue cobrado.
-                    if ((action == VisitAction.cancel ||
-                            action == VisitAction.noShow) &&
-                        open.payment == PaymentStatus.depositPaid) {
-                      widget.onDepositLeft?.call(open);
-                    }
-                    // El hueco que deja puede servirle a quien espera uno.
-                    if (action == VisitAction.cancel) {
-                      widget.onSlotFreed(open, day);
-                    }
-                  },
+                  onDone: (outcome) => afterVisit(
+                    context,
+                    outcome,
+                    appointment: open,
+                    onDepositLeft: widget.onDepositLeft,
+                    onSlotFreed: (freed) => widget.onSlotFreed(freed, day),
+                  ),
                   onMove: switch (widget.onMoveAppointment) {
                     null => null,
                     final move => () => move(open, day),

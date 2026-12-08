@@ -29,6 +29,7 @@ CashMovementResponse _$CashMovementResponseFromJson(
     amount: $checkedConvert('amount', (v) => v as num),
     reason: $checkedConvert('reason', (v) => v as String),
     recordedBy: $checkedConvert('recordedBy', (v) => v as String),
+    recordedByName: $checkedConvert('recordedByName', (v) => v as String?),
     occurredAt: $checkedConvert(
       'occurredAt',
       (v) => DateTime.parse(v as String),
@@ -45,6 +46,7 @@ Map<String, dynamic> _$CashMovementResponseToJson(
   'amount': instance.amount,
   'reason': instance.reason,
   'recordedBy': instance.recordedBy,
+  'recordedByName': ?instance.recordedByName,
   'occurredAt': instance.occurredAt.toIso8601String(),
 };
 

@@ -100,14 +100,10 @@ class AgendaController extends Notifier<AgendaState> {
   Future<VisitActionResult> act(
     String appointmentId,
     VisitAction action, {
-    String? cancellationReason,
+    String? reason,
   }) async {
     try {
-      final outcome = await _gateway.act(
-        appointmentId,
-        action,
-        cancellationReason: cancellationReason,
-      );
+      final outcome = await _gateway.act(appointmentId, action, reason: reason);
       await reload();
       return VisitActionResult.done(outcome);
     } on AgendaFailure catch (failure) {
@@ -299,12 +295,21 @@ class AgendaController extends Notifier<AgendaState> {
     }
   }
 
-  /// Marca que un servicio no se realiza. Devuelve por qué no se ha podido, o `null`.
-  Future<AgendaFailure?> dropService(
+  /// Marca que un servicio no se realiza, y dice cómo ha quedado la cita: si era lo único
+  /// que quedaba y no se ha hecho nada, la visita entera queda como no realizada.
+  Future<VisitActionResult> dropService(
     String appointmentId,
     String lineId,
     String reason,
-  ) => _advance(() => _gateway.dropService(appointmentId, lineId, reason));
+  ) async {
+    var outcome = VisitOutcome.done;
+    final failure = await _advance(() async {
+      outcome = await _gateway.dropService(appointmentId, lineId, reason);
+    });
+    return failure == null
+        ? VisitActionResult.done(outcome)
+        : VisitActionResult.failed(failure);
+  }
 
   /// Da más plazo al adelanto de una cita: su hueco se guarda hasta [due], en el reloj de
   /// la sede. Devuelve por qué no se ha podido, o `null`.
@@ -383,7 +388,6 @@ class AgendaController extends Notifier<AgendaState> {
     ref.invalidate(agendaWeekProvider);
     ref.invalidate(visitFlowProvider);
     ref.invalidate(myDaySourceProvider);
-    ref.invalidate(earlierNotesProvider);
   }
 
   Future<void> _start() async {

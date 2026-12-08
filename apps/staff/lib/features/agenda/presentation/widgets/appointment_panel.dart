@@ -30,6 +30,7 @@ import '../../domain/model/visit_flow.dart';
 import '../../domain/model/visit_outcome.dart';
 import '../../domain/model/visit_step.dart';
 import '../session_task.dart';
+import 'choice_card.dart';
 import 'consent_start.dart';
 import 'panel_prompt.dart';
 import 'skip_step_prompt.dart';
@@ -40,7 +41,8 @@ import 'visit_steps_list.dart';
 ///
 /// Recepción lleva la visita (confirmar, llegada, cancelar, no se presentó) y cada
 /// profesional sus servicios (iniciar, finalizar, no se realiza), que recepción puede
-/// avanzar en su nombre. Cuando la clienta llega aparecen los pasos de antes de pasar a
+/// avanzar en su nombre. «Cancelar» es para la visita entera, y pregunta qué ha pasado;
+/// «No se realiza», para un servicio de una visita que sigue. Cuando la clienta llega aparecen los pasos de antes de pasar a
 /// cabina: lo que le toca a ella se hace entregándole la tablet. Lo que no tiene vuelta
 /// atrás, y las alertas de la clienta antes de empezar, se preguntan aquí mismo, sin abrir
 /// otra ventana.
@@ -73,8 +75,8 @@ class AppointmentPanel extends ConsumerStatefulWidget {
   final AgendaViewer viewer;
   final VoidCallback onClose;
 
-  /// Una acción sobre la visita ha salido bien. La agenda ya está al día.
-  final void Function(VisitAction action, VisitOutcome outcome) onDone;
+  /// Una acción ha salido bien y la cita ha quedado así. La agenda ya está al día.
+  final ValueChanged<VisitOutcome> onDone;
 
   /// Abre «Mover la cita»; `null` si quien tiene la sesión no puede mover citas.
   final VoidCallback? onMove;
@@ -102,11 +104,14 @@ sealed class _Prompt {
   const _Prompt();
 }
 
-/// Cancelar la cita o marcar que la clienta no se presentó.
-final class _VisitPrompt extends _Prompt {
-  const _VisitPrompt(this.action);
+/// La visita entera no se va a hacer: hay que decir qué ha pasado.
+final class _CancelPrompt extends _Prompt {
+  const _CancelPrompt();
+}
 
-  final VisitAction action;
+/// La clienta no se ha presentado.
+final class _NoShowPrompt extends _Prompt {
+  const _NoShowPrompt();
 }
 
 /// La clienta tiene alertas: hay que tenerlas en cuenta antes de iniciar el servicio.
@@ -147,6 +152,9 @@ class _AppointmentPanelState extends ConsumerState<AppointmentPanel> {
 
   _Prompt? _prompt;
 
+  /// Lo que se ha elegido como respuesta a por qué se cancela.
+  VisitAction? _cancelAs;
+
   /// Se ha marcado que las alertas se han tenido en cuenta.
   bool _acknowledged = false;
   bool _busy = false;
@@ -170,6 +178,10 @@ class _AppointmentPanelState extends ConsumerState<AppointmentPanel> {
     _pinRejected = false;
     _failure = null;
     _prompt = prompt;
+    // Viene marcada la primera respuesta, que es la de casi siempre.
+    _cancelAs = prompt is _CancelPrompt
+        ? widget.appointment.cancelChoices.firstOrNull
+        : null;
   });
 
   /// El servicio lo realiza quien tiene la sesión.
@@ -178,23 +190,50 @@ class _AppointmentPanelState extends ConsumerState<AppointmentPanel> {
 
   void _back() => setState(() => _prompt = null);
 
-  Future<void> _runVisit(VisitAction action) async {
+  /// El motivo que hay escrito ahora mismo; `null` si no hay ninguno.
+  String? get _typedReason {
+    final reason = _reason.text.trim();
+    return reason.isEmpty ? null : reason;
+  }
+
+  /// Lleva la visita a su siguiente punto. [reason] es por qué no se va a hacer, cuando
+  /// se cancela.
+  Future<void> _runVisit(VisitAction action, {String? reason}) async {
     setState(() {
       _busy = true;
       _failure = null;
     });
-    final reason = _reason.text.trim();
     // Al cancelar, la cita sale del día y este panel se cierra antes de que la acción
     // vuelva: el aviso de que ha salido bien no puede depender de que siga montado.
     final onDone = widget.onDone;
     final result = await _controller.act(
       widget.appointment.id,
       action,
-      cancellationReason: reason.isEmpty ? null : reason,
+      reason: reason,
     );
     final outcome = result.outcome;
     if (outcome != null) {
-      onDone(action, outcome);
+      onDone(outcome);
+    }
+    _settle(result.failure);
+  }
+
+  /// Un servicio no se realiza. Si era lo único que quedaba y no se ha hecho nada, la
+  /// visita entera acaba sin hacerse: sale del día, como si se hubiera cancelado.
+  Future<void> _drop(AppointmentService service, String reason) async {
+    setState(() {
+      _busy = true;
+      _failure = null;
+    });
+    final onDone = widget.onDone;
+    final result = await _controller.dropService(
+      widget.appointment.id,
+      service.lineId,
+      reason,
+    );
+    final outcome = result.outcome;
+    if (outcome != null && outcome.over) {
+      onDone(outcome);
     }
     _settle(result.failure);
   }
@@ -558,17 +597,19 @@ class _AppointmentPanelState extends ConsumerState<AppointmentPanel> {
                     // El PIN se pide en el centro de la pantalla, por encima del panel.
                     null ||
                     _ConsentPrompt() => _actions(l10n, appointment, next, flow),
-                    final _VisitPrompt prompt => _visitPrompt(
-                      l10n,
-                      text,
-                      prompt,
-                    ),
+                    _CancelPrompt() => _cancelPrompt(l10n, appointment),
+                    _NoShowPrompt() => _noShowPrompt(l10n, text),
                     final _AlertsPrompt prompt => _alertsPrompt(
                       l10n,
                       text,
                       prompt,
                     ),
-                    final _DropPrompt prompt => _dropPrompt(l10n, text, prompt),
+                    final _DropPrompt prompt => _dropPrompt(
+                      l10n,
+                      text,
+                      appointment,
+                      prompt.service,
+                    ),
                     _SkipPrompt() => SkipStepPrompt(
                       steps: flow?.skippable ?? const [],
                       serviceNames: serviceNames,
@@ -647,10 +688,14 @@ class _AppointmentPanelState extends ConsumerState<AppointmentPanel> {
             pending ? l10n.serviceStartShort : l10n.serviceFinishShort,
           ),
         ),
-      TextButton(
-        onPressed: _busy ? null : () => _ask(_DropPrompt(service)),
-        child: Text(l10n.serviceDrop),
-      ),
+      // Si es lo único que le queda y no ha empezado, dejarlo sin hacer es no hacer la
+      // visita: quien lleva la recepción tiene para eso «Cancelar». Quien solo atiende no
+      // cancela, así que lo conserva.
+      if (!widget.viewer.frontDesk || !appointment.isWholeVisit(service))
+        TextButton(
+          onPressed: _busy ? null : () => _ask(_DropPrompt(service)),
+          child: Text(l10n.serviceDrop),
+        ),
     ];
   }
 
@@ -745,9 +790,7 @@ class _AppointmentPanelState extends ConsumerState<AppointmentPanel> {
         ),
       if (manages && appointment.canCancel)
         OutlinedButton(
-          onPressed: _busy
-              ? null
-              : () => _ask(const _VisitPrompt(VisitAction.cancel)),
+          onPressed: _busy ? null : () => _ask(const _CancelPrompt()),
           style: compact,
           child: Text(l10n.cancel),
         ),
@@ -890,23 +933,12 @@ class _AppointmentPanelState extends ConsumerState<AppointmentPanel> {
         if (manages && appointment.canArrive && !widget.upcoming) ...[
           const SizedBox(height: 4),
           TextButton(
-            onPressed: _busy
-                ? null
-                : () => _ask(const _VisitPrompt(VisitAction.noShow)),
+            onPressed: _busy ? null : () => _ask(const _NoShowPrompt()),
             child: Text(l10n.detailNoShow),
           ),
         ],
-        // Lo que se hizo por error y aún no ha tenido consecuencias se deshace, discreto:
-        // la atención sin cita se cancela; la llegada de una cita vuelve atrás.
-        if (manages && appointment.canCancelWalkIn) ...[
-          const SizedBox(height: 4),
-          TextButton(
-            onPressed: _busy
-                ? null
-                : () => _ask(const _VisitPrompt(VisitAction.cancel)),
-            child: Text(l10n.walkInCancelAction),
-          ),
-        ],
+        // La llegada que se marcó por error y aún no ha tenido consecuencias se deshace,
+        // discreto.
         if (receives && appointment.canUndoArrival) ...[
           const SizedBox(height: 4),
           TextButton(
@@ -918,50 +950,93 @@ class _AppointmentPanelState extends ConsumerState<AppointmentPanel> {
     );
   }
 
-  Widget _visitPrompt(
-    AppLocalizations l10n,
-    TextTheme text,
-    _VisitPrompt prompt,
-  ) {
-    final cancelling = prompt.action == VisitAction.cancel;
-    // Una atención sin cita no tenía reserva: cancelarla nunca cuenta como falta.
-    final walkIn = widget.appointment.walkIn;
+  /// La visita entera no se va a hacer. Se elige qué ha pasado, porque de ello depende lo
+  /// que le queda a la clienta: una falta, nada, o la visita apuntada como no realizada.
+  Widget _cancelPrompt(AppLocalizations l10n, AgendaAppointment appointment) {
+    final choices = appointment.cancelChoices;
+    // Si la cita cambia mientras se pregunta, lo elegido puede haber dejado de valer.
+    final chosen = choices.contains(_cancelAs)
+        ? _cancelAs
+        : choices.firstOrNull;
+    // Lo que dice la clienta puede no saberse; lo que decide el centro lleva su motivo.
+    final reasonOptional = chosen == VisitAction.cancelByClient;
+    final now = _branchNow();
+    final late = now != null && appointment.cancelsLate(now);
     return PanelPrompt(
-      title: !cancelling
-          ? l10n.detailNoShowTitle
-          : walkIn
+      title: appointment.walkIn
           ? l10n.walkInCancelTitle
           : l10n.detailCancelTitle,
-      confirmLabel: !cancelling
-          ? l10n.detailNoShowConfirm
-          : walkIn
+      confirmLabel: appointment.walkIn
           ? l10n.walkInCancelConfirm
           : l10n.detailCancelConfirm,
-      onConfirm: _busy ? null : () => _runVisit(prompt.action),
+      onConfirm:
+          _busy || chosen == null || !(reasonOptional || _typedReason != null)
+          ? null
+          : () => _runVisit(chosen, reason: _typedReason),
       onBack: _busy ? null : _back,
       children: [
-        Text(
-          !cancelling
-              ? l10n.detailNoShowWarning
-              : walkIn
-              ? l10n.walkInCancelWarning
-              : l10n.detailCancelWarning,
-          style: text.bodyMedium,
-        ),
-        if (cancelling) ...[
-          const SizedBox(height: 12),
-          TextField(
-            controller: _reason,
-            maxLength: 500,
-            decoration: InputDecoration(
-              labelText: l10n.detailCancelReason,
-              counterText: '',
-            ),
+        const SizedBox(height: 8),
+        for (final choice in choices) ...[
+          ChoiceCard(
+            title: switch (choice) {
+              VisitAction.cancelByClient => l10n.cancelByClient(
+                ClientWords.sentence(ClientWords.of(context).the),
+              ),
+              VisitAction.leaveUnserved => l10n.cancelLeaves,
+              // Con la clienta ya en el centro, lo único que el centro quita es un error.
+              _ =>
+                appointment.canCancelAhead
+                    ? l10n.cancelByCenter
+                    : l10n.cancelMistake,
+            },
+            detail: switch (choice) {
+              VisitAction.cancelByClient =>
+                late
+                    ? l10n.cancelByClientLate(appointment.lateNoticeHours)
+                    : l10n.cancelByClientOnTime,
+              VisitAction.leaveUnserved =>
+                appointment.clientId == null
+                    ? l10n.cancelLeavesDetailNoFile
+                    : l10n.cancelLeavesDetail,
+              _ =>
+                appointment.canCancelAhead
+                    ? l10n.cancelByCenterDetail
+                    : l10n.cancelMistakeDetail,
+            },
+            warns: choice == VisitAction.cancelByClient && late,
+            selected: choice == chosen,
+            onTap: _busy ? null : () => setState(() => _cancelAs = choice),
           ),
+          const SizedBox(height: 8),
         ],
+        if (appointment.payment == PaymentStatus.paid) ...[
+          NoticeBanner(text: l10n.cancelPaidNotice, blocking: false),
+          const SizedBox(height: 8),
+        ],
+        const SizedBox(height: 4),
+        TextField(
+          controller: _reason,
+          maxLength: 500,
+          // El botón se enciende en cuanto hay motivo, si hace falta.
+          onChanged: (_) => setState(() {}),
+          decoration: InputDecoration(
+            labelText: reasonOptional
+                ? l10n.detailCancelReason
+                : l10n.serviceDropReason,
+            counterText: '',
+          ),
+        ),
       ],
     );
   }
+
+  Widget _noShowPrompt(AppLocalizations l10n, TextTheme text) => PanelPrompt(
+    title: l10n.detailNoShowTitle,
+    confirmLabel: l10n.detailNoShowConfirm,
+    onConfirm: _busy ? null : () => _runVisit(VisitAction.noShow),
+    onBack: _busy ? null : _back,
+    children: [Text(l10n.detailNoShowWarning, style: text.bodyMedium)],
+  );
 
   /// Quien tiene permiso clínico lee las alertas y confirma que las ha revisado; quien no,
   /// solo sabe que existen y confirma que ha avisado a la profesional.
@@ -1046,28 +1121,31 @@ class _AppointmentPanelState extends ConsumerState<AppointmentPanel> {
     );
   }
 
+  /// Un servicio no se va a realizar. Avisa de lo que no se ve venir: que con él se acaba
+  /// la visita, o que ya estaba cobrado.
   Widget _dropPrompt(
     AppLocalizations l10n,
     TextTheme text,
-    _DropPrompt prompt,
+    AgendaAppointment appointment,
+    AppointmentService service,
   ) {
-    final service = prompt.service;
-    final reason = _reason.text.trim();
     return PanelPrompt(
       title: l10n.serviceDropTitle(service.serviceName),
       confirmLabel: l10n.serviceDropConfirm,
-      onConfirm: _busy || reason.isEmpty
+      onConfirm: _busy || _typedReason == null
           ? null
-          : () => _advance(
-              () => _controller.dropService(
-                widget.appointment.id,
-                service.lineId,
-                reason,
-              ),
-            ),
+          : () => _drop(service, _typedReason ?? ''),
       onBack: _busy ? null : _back,
       children: [
-        Text(l10n.serviceDropWarning, style: text.bodyMedium),
+        if (appointment.endsUnservedWithout(service)) ...[
+          const SizedBox(height: 6),
+          NoticeBanner(text: l10n.serviceDropEndsVisit, blocking: false),
+        ] else
+          Text(l10n.serviceDropWarning, style: text.bodyMedium),
+        if (appointment.payment == PaymentStatus.paid) ...[
+          const SizedBox(height: 8),
+          NoticeBanner(text: l10n.serviceDropPaid, blocking: false),
+        ],
         const SizedBox(height: 12),
         TextField(
           controller: _reason,
@@ -1083,13 +1161,11 @@ class _AppointmentPanelState extends ConsumerState<AppointmentPanel> {
     );
   }
 
-  /// Hasta cuándo se le guarda el hueco a la espera del adelanto, o que el plazo ya
-  /// venció, y cómo darle un día más: al vencer, la cita no se cancela sola.
-  Widget _depositDeadline(AppLocalizations l10n, TextTheme text, DateTime due) {
-    final locale = Localizations.localeOf(context).toLanguageTag();
+  /// Qué día y qué hora es ahora en el reloj de la sede; `null` si aún no se sabe.
+  DateTime? _branchNow() {
     final agenda = ref.watch(agendaControllerProvider);
     final today = agenda.today;
-    final now = today == null
+    return today == null
         ? null
         : DateTime(
             today.year,
@@ -1098,6 +1174,13 @@ class _AppointmentPanelState extends ConsumerState<AppointmentPanel> {
             0,
             agenda.nowMinute ?? 0,
           );
+  }
+
+  /// Hasta cuándo se le guarda el hueco a la espera del adelanto, o que el plazo ya
+  /// venció, y cómo darle un día más: al vencer, la cita no se cancela sola.
+  Widget _depositDeadline(AppLocalizations l10n, TextTheme text, DateTime due) {
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final now = _branchNow();
     final expired = now != null && !due.isAfter(now);
     final when = DateFormat.MMMMEEEEd(locale).format(due);
     final time = clockText(due.hour * 60 + due.minute);
@@ -1307,7 +1390,12 @@ class _ServiceRow extends StatelessWidget {
             Align(
               alignment: Alignment.centerRight,
               // Si no caben en una línea, bajan a la siguiente.
-              child: Wrap(alignment: WrapAlignment.end, children: actions),
+              child: Wrap(
+                alignment: WrapAlignment.end,
+                spacing: 8,
+                runSpacing: 4,
+                children: actions,
+              ),
             ),
         ],
       ),

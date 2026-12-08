@@ -22,6 +22,7 @@ AppointmentResponse _$AppointmentResponseFromJson(
       'currency',
       'totalAmount',
       'depositRequired',
+      'lateCancellationFrom',
       'lines',
     ],
   );
@@ -60,6 +61,14 @@ AppointmentResponse _$AppointmentResponseFromJson(
       'cancellationReason',
       (v) => v as String?,
     ),
+    cancellationCause: $checkedConvert(
+      'cancellationCause',
+      (v) => $enumDecodeNullable(_$AppointmentCancellationCauseEnumMap, v),
+    ),
+    lateCancellationFrom: $checkedConvert(
+      'lateCancellationFrom',
+      (v) => DateTime.parse(v as String),
+    ),
     lines: $checkedConvert(
       'lines',
       (v) => (v as List<dynamic>)
@@ -95,6 +104,9 @@ Map<String, dynamic> _$AppointmentResponseToJson(
   'depositDueAt': ?instance.depositDueAt?.toIso8601String(),
   'notes': ?instance.notes,
   'cancellationReason': ?instance.cancellationReason,
+  'cancellationCause':
+      ?_$AppointmentCancellationCauseEnumMap[instance.cancellationCause],
+  'lateCancellationFrom': instance.lateCancellationFrom.toIso8601String(),
   'lines': instance.lines.map((e) => e.toJson()).toList(),
   'warnings': ?instance.warnings?.map((e) => e.toJson()).toList(),
 };
@@ -121,4 +133,9 @@ const _$AppointmentPaymentStatusEnumMap = {
   AppointmentPaymentStatus.UNPAID: 'UNPAID',
   AppointmentPaymentStatus.DEPOSIT_PAID: 'DEPOSIT_PAID',
   AppointmentPaymentStatus.PAID: 'PAID',
+};
+
+const _$AppointmentCancellationCauseEnumMap = {
+  AppointmentCancellationCause.CLIENT: 'CLIENT',
+  AppointmentCancellationCause.CENTER: 'CENTER',
 };

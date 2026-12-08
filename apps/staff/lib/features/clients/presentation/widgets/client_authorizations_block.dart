@@ -126,7 +126,8 @@ class _ClientAuthorizationsBlockState
                     ),
                     if (widget.canChange &&
                         _spoken(authorization) &&
-                        _changing != authorization.kind)
+                        _changing != authorization.kind) ...[
+                      const SizedBox(width: 8),
                       TextButton(
                         onPressed: _busy
                             ? null
@@ -136,6 +137,7 @@ class _ClientAuthorizationsBlockState
                               }),
                         child: Text(l10n.authChange),
                       ),
+                    ],
                   ],
                 ),
                 // Lo que se le pregunta en la tablet dice dónde, para que no parezca un fallo.

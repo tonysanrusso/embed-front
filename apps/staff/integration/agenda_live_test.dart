@@ -33,46 +33,6 @@ void main() {
   final pins = sample['pins'] as Map<String, dynamic>;
 
   test(
-    'una profesional ve las notas que dejó sin escribir en días anteriores',
-    () async {
-      final client = ApiClient(baseUrl: sample['api'] as String);
-      addTearDown(client.close);
-      final access = AccessApiGateway(client);
-      final employees = (await access.pinRoster(deviceToken: deviceToken))
-          .employees;
-      await access.loginWithPin(
-        deviceToken: deviceToken,
-        employeeId: employees
-            .firstWhere((e) => e.fullName == 'Lucía Fernández')
-            .id,
-        pin: pins['Lucía Fernández'] as String,
-      );
-      final agenda = AgendaApiGateway(client, BranchDirectory(client));
-      final today = (await agenda.now()).day;
-
-      // Las que haya: cada una es de antes de hoy, dice de qué servicio es y su cita sigue
-      // en la agenda de aquel día, que es de donde se abre.
-      final earlier = await agenda.earlierNotes();
-      for (final note in earlier) {
-        expect(note.day.isBefore(today), isTrue);
-        expect(note.serviceName, isNotEmpty);
-      }
-      if (earlier.isNotEmpty) {
-        final note = earlier.first;
-        final day = await agenda.loadDay(note.day);
-        final appointment = day.appointment(note.appointmentId);
-        expect(appointment, isNotNull);
-        expect(
-          appointment!.services.map((service) => service.lineId),
-          contains(note.lineId),
-        );
-      }
-      // ignore: avoid_print
-      print('notas de días anteriores: ${earlier.length}');
-    },
-  );
-
-  test(
     'recepción ve la agenda de un día con nombres y en la hora de la sede',
     () async {
       final client = ApiClient(baseUrl: sample['api'] as String);
@@ -224,7 +184,11 @@ void main() {
         (await agenda.loadDay(day)).appointments
             .singleWhere((appointment) => appointment.notes == note);
     addTearDown(
-      () async => agenda.act((await booked()).id, VisitAction.cancel),
+      () async => agenda.act(
+        (await booked()).id,
+        VisitAction.cancelByCenter,
+        reason: 'Fin de la prueba',
+      ),
     );
 
     final appointment = await booked();

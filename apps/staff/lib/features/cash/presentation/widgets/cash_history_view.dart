@@ -222,9 +222,12 @@ class _CashHistoryViewState extends ConsumerState<CashHistoryView> {
               const SizedBox(height: 4),
               Text(notes, style: text.bodyMedium),
             ],
-            const SizedBox(height: 12),
-            Text(l10n.historyByMethod, style: text.labelSmall),
-            const SizedBox(height: 10),
+            // Una caja en la que no se ha cobrado nada no tiene métodos que enseñar.
+            if (detail.byMethod.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              Text(l10n.historyByMethod, style: text.labelSmall),
+              const SizedBox(height: 10),
+            ],
             for (final method in detail.byMethod) ...[
               row(method.name, money(method.net)),
               // Lo cobrado sigue siendo lo cobrado: debajo, solo si el método tiene
@@ -249,10 +252,41 @@ class _CashHistoryViewState extends ConsumerState<CashHistoryView> {
               Text(l10n.historyMovements, style: text.labelSmall),
               const SizedBox(height: 10),
               for (final movement in detail.movements)
-                row(
-                  // Si la caja siguió abierta otro día, el movimiento dice de cuál es.
-                  '${_sameDay(movement.at, session.openedAt) ? _clock(movement.at) : '${_day(context, movement.at)} ${_clock(movement.at)}'} · ${movement.reason}',
-                  '${movement.incoming ? '+' : '−'} ${money(movement.amount)}',
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            // Por qué entró o salió el dinero es lo que se busca: va
+                            // delante. Debajo, cuándo y quién lo anotó, si se sabe; si la
+                            // caja siguió abierta otro día, también de cuál es.
+                            Text(movement.reason, style: text.bodyLarge),
+                            const SizedBox(height: 2),
+                            Text(
+                              [
+                                _sameDay(movement.at, session.openedAt)
+                                    ? _clock(movement.at)
+                                    : '${_day(context, movement.at)} '
+                                          '${_clock(movement.at)}',
+                                ?movement.recordedBy,
+                              ].join(' · '),
+                              style: muted,
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 16),
+                      Text(
+                        '${movement.incoming ? '+' : '−'} '
+                        '${money(movement.amount)}',
+                        style: text.titleMedium,
+                      ),
+                    ],
+                  ),
                 ),
             ],
             const SizedBox(height: 16),

@@ -1,4 +1,5 @@
 import 'package:embed_shared/ui/app_colors.dart';
+import 'package:embed_shared/ui/widgets/add_button.dart';
 import 'package:embed_shared/ui/widgets/inline_error.dart';
 import 'package:embed_shared/ui/widgets/option_button.dart';
 import 'package:flutter/services.dart';
@@ -172,14 +173,14 @@ class _CatalogPhasesEditorState extends State<CatalogPhasesEditor> {
           const Divider(height: 1, color: AppColors.line),
           Row(
             children: [
-              TextButton(
+              AddButton(
+                label: l10n.catalogPhaseAdd,
                 onPressed:
                     widget.enabled && _phases.length < ServicePhase.maxInARow
                     ? () => _touch(
                         () => _phases.add(_PhaseDraft(PhaseKind.work, 20)),
                       )
                     : null,
-                child: Text(l10n.catalogPhaseAdd),
               ),
               const Spacer(),
               Text(

@@ -131,6 +131,7 @@ campo `code`, no el status. **Esta tabla hay que mantenerla a mano.**
 | `ERR-APT-4233` | 422 | completeFlowRegistration | A la ficha de la clienta le siguen faltando el documento o la fecha de nacimiento |
 | `ERR-APT-4234` | 422 | completeFlowRegistration, recordFlowAuthorization | La cita no tiene ese paso pendiente, o es de una clienta de paso |
 | `ERR-APT-4235` | 422 | bookWalkIn | La atencion sin cita no empieza ahora: queda a mas de 30 minutos de este momento |
+| `ERR-APT-4236` | 422 | cancelAppointment | La cita la cancela el centro (`CENTER`) y no trae su motivo |
 | `ERR-CLN-403` | 403 | Ficha clinica, notas, fotos y archivos | Quien actua no tiene permiso clinico |
 | `ERR-CLN-404` | 404 | getDocumentFile | No existe el documento firmado en este centro |
 | `ERR-CLN-4041` | 404 | getPhotoFile | No existe la foto en este centro |
@@ -293,6 +294,7 @@ Class | Method | HTTP request | Description
 [*AppAppointmentsApi*](doc/AppAppointmentsApi.md) | [**markAppointmentArrived**](doc/AppAppointmentsApi.md#markappointmentarrived) | **POST** /app/appointments/{id}/arrival | La clienta ha llegado
 [*AppAppointmentsApi*](doc/AppAppointmentsApi.md) | [**markAppointmentLineNotPerformed**](doc/AppAppointmentsApi.md#markappointmentlinenotperformed) | **POST** /app/appointments/{id}/lines/{lineId}/not-performed | Un servicio no se realiza
 [*AppAppointmentsApi*](doc/AppAppointmentsApi.md) | [**markAppointmentNoShow**](doc/AppAppointmentsApi.md#markappointmentnoshow) | **POST** /app/appointments/{id}/no-show | La clienta no se presento
+[*AppAppointmentsApi*](doc/AppAppointmentsApi.md) | [**markAppointmentNotPerformed**](doc/AppAppointmentsApi.md#markappointmentnotperformed) | **POST** /app/appointments/{id}/not-performed | La clienta se va sin que se le haga nada
 [*AppAppointmentsApi*](doc/AppAppointmentsApi.md) | [**rescheduleAppointment**](doc/AppAppointmentsApi.md#rescheduleappointment) | **PUT** /app/appointments/{id} | Cambia una cita
 [*AppAppointmentsApi*](doc/AppAppointmentsApi.md) | [**startAppointmentLine**](doc/AppAppointmentsApi.md#startappointmentline) | **POST** /app/appointments/{id}/lines/{lineId}/start | Empieza un servicio
 [*AppAppointmentsApi*](doc/AppAppointmentsApi.md) | [**unconfirmAppointment**](doc/AppAppointmentsApi.md#unconfirmappointment) | **DELETE** /app/appointments/{id}/confirmation | Se confirmo por error
@@ -407,7 +409,6 @@ Class | Method | HTTP request | Description
 [*AppFlowApi*](doc/AppFlowApi.md) | [**getAppointmentFlow**](doc/AppFlowApi.md#getappointmentflow) | **GET** /app/appointments/{id}/flow | Flujo guiado de una cita
 [*AppFlowApi*](doc/AppFlowApi.md) | [**getMyDay**](doc/AppFlowApi.md#getmyday) | **GET** /app/my-day | Mi dia
 [*AppFlowApi*](doc/AppFlowApi.md) | [**listAwaitingConsent**](doc/AppFlowApi.md#listawaitingconsent) | **GET** /app/agenda/awaiting-consent | Servicios del dia a los que les falta la firma
-[*AppFlowApi*](doc/AppFlowApi.md) | [**listMyPendingNotes**](doc/AppFlowApi.md#listmypendingnotes) | **GET** /app/my-day/pending-notes | Notas de sesion que quedaron sin escribir en dias anteriores
 [*AppFlowApi*](doc/AppFlowApi.md) | [**listSkipReasons**](doc/AppFlowApi.md#listskipreasons) | **GET** /app/skip-reasons | Motivos de omision del centro
 [*AppFlowApi*](doc/AppFlowApi.md) | [**recordFlowAuthorization**](doc/AppFlowApi.md#recordflowauthorization) | **POST** /app/appointments/{id}/flow/authorizations | La clienta acepta o rechaza algo en la tablet
 [*AppFlowApi*](doc/AppFlowApi.md) | [**skipFlowStep**](doc/AppFlowApi.md#skipflowstep) | **POST** /app/appointments/{id}/flow/steps/{stepId}/skip | Omite un paso
@@ -497,12 +498,14 @@ Class | Method | HTTP request | Description
  - [AllergyTestResponse](doc/AllergyTestResponse.md)
  - [AppPlatform](doc/AppPlatform.md)
  - [AppVersionPolicyResponse](doc/AppVersionPolicyResponse.md)
+ - [AppointmentCancellationCause](doc/AppointmentCancellationCause.md)
  - [AppointmentCancellationRequest](doc/AppointmentCancellationRequest.md)
  - [AppointmentClient](doc/AppointmentClient.md)
  - [AppointmentFlowResponse](doc/AppointmentFlowResponse.md)
  - [AppointmentLineRequest](doc/AppointmentLineRequest.md)
  - [AppointmentLineResponse](doc/AppointmentLineResponse.md)
  - [AppointmentLineStatus](doc/AppointmentLineStatus.md)
+ - [AppointmentNotPerformedRequest](doc/AppointmentNotPerformedRequest.md)
  - [AppointmentOrigin](doc/AppointmentOrigin.md)
  - [AppointmentPaymentStatus](doc/AppointmentPaymentStatus.md)
  - [AppointmentPhase](doc/AppointmentPhase.md)
@@ -535,6 +538,7 @@ Class | Method | HTTP request | Description
  - [BusinessData](doc/BusinessData.md)
  - [BusinessDataOptions](doc/BusinessDataOptions.md)
  - [BuyerDocumentTypeOption](doc/BuyerDocumentTypeOption.md)
+ - [CashBreakdown](doc/CashBreakdown.md)
  - [CashClosingRequest](doc/CashClosingRequest.md)
  - [CashMethodTotal](doc/CashMethodTotal.md)
  - [CashMovementRequest](doc/CashMovementRequest.md)
@@ -601,6 +605,7 @@ Class | Method | HTTP request | Description
  - [DayHoursSlot](doc/DayHoursSlot.md)
  - [DayReviewItemResponse](doc/DayReviewItemResponse.md)
  - [DayReviewPending](doc/DayReviewPending.md)
+ - [DepositAppointmentEnding](doc/DepositAppointmentEnding.md)
  - [DepositDeadlineRequest](doc/DepositDeadlineRequest.md)
  - [DepositResponse](doc/DepositResponse.md)
  - [DepositStatus](doc/DepositStatus.md)
@@ -674,7 +679,6 @@ Class | Method | HTTP request | Description
  - [PaymentMethodResponse](doc/PaymentMethodResponse.md)
  - [PaymentMethodUpdateRequest](doc/PaymentMethodUpdateRequest.md)
  - [PendingChargeResponse](doc/PendingChargeResponse.md)
- - [PendingNoteResponse](doc/PendingNoteResponse.md)
  - [PhaseType](doc/PhaseType.md)
  - [PhotoMoment](doc/PhotoMoment.md)
  - [PhotosPolicy](doc/PhotosPolicy.md)

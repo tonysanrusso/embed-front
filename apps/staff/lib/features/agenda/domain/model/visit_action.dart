@@ -15,6 +15,15 @@ enum VisitAction {
   /// La clienta no se ha presentado: su hueco queda libre y cuenta como falta.
   noShow,
 
-  /// La cita se cancela y su hueco queda libre.
-  cancel,
+  /// La clienta ha avisado de que no viene. Si avisa con menos antelación de la que pide
+  /// el centro, cuenta como falta.
+  cancelByClient,
+
+  /// La cita se registró por error, está repetida o el centro no puede atenderla. Nunca
+  /// cuenta como falta, y lleva siempre su motivo.
+  cancelByCenter,
+
+  /// La clienta ya estaba en el centro y se va sin que se le haga nada: la visita entera
+  /// queda como no realizada, con un solo motivo.
+  leaveUnserved,
 }

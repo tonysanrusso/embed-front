@@ -5,7 +5,7 @@
 // ignore_for_file: unused_element
 import 'package:json_annotation/json_annotation.dart';
 
-/// Estado de la visita. Es independiente del de cada servicio y del de pago. COMPLETED: se hizo al menos uno de sus servicios. NOT_PERFORMED: la clienta vino, pero no se hizo ninguno; no cuenta como visita atendida ni como falta, y un adelanto cobrado queda por decidir (`listUndecidedDeposits`). 
+/// Estado de la visita. Es independiente del de cada servicio y del de pago. COMPLETED: se hizo al menos uno de sus servicios. NOT_PERFORMED: la clienta vino, pero no se hizo ninguno; no cuenta como visita atendida ni como falta, y un adelanto cobrado queda por decidir (`listUndecidedDeposits`). CANCELLED_ON_TIME: cancelada sin falta, porque la clienta aviso con tiempo o porque la cancelo el centro (`cancellationCause`). CANCELLED_LATE: la clienta aviso tarde, y le cuenta como falta. 
 enum VisitStatus {
   @JsonValue(r'PENDING_DEPOSIT')
   PENDING_DEPOSIT(r'PENDING_DEPOSIT'),

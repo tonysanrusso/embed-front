@@ -7,6 +7,7 @@ import '../../../core/ui/client_words.dart';
 import '../../../core/ui/clock_text.dart';
 import '../../../core/ui/money_text.dart';
 
+import 'package:embed_shared/ui/widgets/add_button.dart';
 import 'package:embed_shared/ui/app_colors.dart';
 import 'package:embed_shared/ui/widgets/notice_banner.dart';
 
@@ -287,11 +288,9 @@ class _ServicesStepState extends ConsumerState<ServicesStep> {
         else ...[
           Align(
             alignment: Alignment.centerLeft,
-            child: TextButton.icon(
+            child: AddButton(
+              label: l10n.bookingAddAnother,
               onPressed: () => _openPicker(),
-              style: TextButton.styleFrom(foregroundColor: AppColors.accent),
-              icon: const Icon(Icons.add, size: 20),
-              label: Text(l10n.bookingAddAnother),
             ),
           ),
           const SizedBox(height: 18),

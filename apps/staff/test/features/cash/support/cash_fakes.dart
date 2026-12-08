@@ -229,6 +229,16 @@ class FakeCashGateway implements CashGateway {
     openedToday: openedToday,
     openingFloat: float,
     expectedCash: float + cashCharged + moved,
+    breakdown: CashBreakdown(
+      charged: cashCharged,
+      refunded: 0,
+      movedIn: movements
+          .where((movement) => movement.incoming)
+          .fold(0, (sum, movement) => sum + movement.amount),
+      movedOut: movements
+          .where((movement) => !movement.incoming)
+          .fold(0, (sum, movement) => sum + movement.amount),
+    ),
     byMethod: [
       MethodTotal(name: 'Efectivo', net: cashCharged),
       const MethodTotal(name: 'Yape', net: 0),
@@ -275,18 +285,8 @@ class FakeCashGateway implements CashGateway {
 
   @override
   Future<List<PaymentMethod>> paymentMethods() async => const [
-    PaymentMethod(
-      id: cashId,
-      name: 'Efectivo',
-      cash: true,
-      takesOperationNumber: false,
-    ),
-    PaymentMethod(
-      id: yapeId,
-      name: 'Yape',
-      cash: false,
-      takesOperationNumber: true,
-    ),
+    PaymentMethod(id: cashId, name: 'Efectivo', cash: true),
+    PaymentMethod(id: yapeId, name: 'Yape', cash: false),
   ];
 
   /// Quienes atienden en el centro: pueden haber vendido un producto.
@@ -847,13 +847,15 @@ class FakeCashGateway implements CashGateway {
                 amount: 20,
                 reason: 'Compra de algodón',
                 at: DateTime(2026, 11, 17, 11, 20),
+                recordedBy: 'Lucía Vega',
               ),
             ],
             sales: 12,
             notes: 'Falta un billete',
           )
+        // Como el servidor: una caja sin cobros no trae ningún método.
         : const SessionDetail(
-            byMethod: [MethodTotal(name: 'Efectivo', net: 0)],
+            byMethod: [],
             movements: [],
             sales: 0,
             notes: null,

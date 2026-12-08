@@ -191,40 +191,47 @@ class _SetupPaneState extends ConsumerState<SetupPane> {
                 state.minimum ? l10n.setupNeeded : l10n.setupPending,
                 tone: StatusTone.attention,
               ),
-            if (state.step == SetupStep.catalog && hasBase)
-              TextButton(
-                onPressed: _busy
-                    ? null
-                    : () => setState(() {
-                        _choosingBase = true;
-                        _added = null;
-                      }),
-                child: Text(l10n.setupBaseCatalog),
+            // Lo que se puede hacer con el paso, cada opción separada de la de al lado.
+            for (final action in [
+              if (state.step == SetupStep.catalog && hasBase)
+                TextButton(
+                  onPressed: _busy
+                      ? null
+                      : () => setState(() {
+                          _choosingBase = true;
+                          _added = null;
+                        }),
+                  child: Text(l10n.setupBaseCatalog),
+                ),
+              // Lo que no deja rastro se marca a mano, y la marca se puede quitar.
+              if (state.manual && !skipped)
+                TextButton(
+                  onPressed: _busy
+                      ? null
+                      : () => _mark(
+                          state.step,
+                          done ? SetupStatus.pending : SetupStatus.done,
+                        ),
+                  child: Text(done ? l10n.setupUnmark : l10n.setupMarkDone),
+                ),
+              // Lo opcional se puede decir que no se va a hacer, y cambiar de idea.
+              if (state.skippable && !done)
+                TextButton(
+                  onPressed: _busy
+                      ? null
+                      : () => _mark(
+                          state.step,
+                          skipped ? SetupStatus.pending : SetupStatus.skipped,
+                        ),
+                  child: Text(skipped ? l10n.setupUnskip : l10n.setupSkip),
+                ),
+              if (open != null)
+                TextButton(onPressed: open, child: Text(l10n.setupGo)),
+            ])
+              Padding(
+                padding: const EdgeInsetsDirectional.only(start: 8),
+                child: action,
               ),
-            // Lo que no deja rastro se marca a mano, y la marca se puede quitar.
-            if (state.manual && !skipped)
-              TextButton(
-                onPressed: _busy
-                    ? null
-                    : () => _mark(
-                        state.step,
-                        done ? SetupStatus.pending : SetupStatus.done,
-                      ),
-                child: Text(done ? l10n.setupUnmark : l10n.setupMarkDone),
-              ),
-            // Lo opcional se puede decir que no se va a hacer, y cambiar de idea.
-            if (state.skippable && !done)
-              TextButton(
-                onPressed: _busy
-                    ? null
-                    : () => _mark(
-                        state.step,
-                        skipped ? SetupStatus.pending : SetupStatus.skipped,
-                      ),
-                child: Text(skipped ? l10n.setupUnskip : l10n.setupSkip),
-              ),
-            if (open != null)
-              TextButton(onPressed: open, child: Text(l10n.setupGo)),
           ],
         ),
       );

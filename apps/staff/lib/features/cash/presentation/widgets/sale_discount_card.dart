@@ -4,6 +4,7 @@ import 'package:embed_shared/ui/app_colors.dart';
 
 import '../../../../core/ui/money_text.dart';
 
+import 'package:embed_shared/ui/widgets/add_button.dart';
 import 'package:embed_shared/ui/widgets/option_button.dart';
 
 import '../../../../l10n/app_localizations.dart';
@@ -43,56 +44,46 @@ class _SaleDiscountCardState extends State<SaleDiscountCard> {
     final discount = widget.discount;
     final onSet = widget.onSet;
     if (discount == null && !_editing) {
-      return Align(
-        alignment: AlignmentDirectional.centerStart,
-        child: TextButton(
-          onPressed: onSet == null
-              ? null
-              : () => setState(() => _editing = true),
-          child: Text(l10n.saleDiscountAdd),
-        ),
+      return AddButton(
+        label: l10n.saleDiscountAdd,
+        onPressed: onSet == null ? null : () => setState(() => _editing = true),
       );
     }
-    return Padding(
-      padding: const EdgeInsets.only(top: 12),
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(20, 12, 12, 12),
-        decoration: const BoxDecoration(
-          color: AppColors.white,
-          borderRadius: BorderRadius.all(Radius.circular(16)),
-        ),
-        child: discount != null
-            ? Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      discount.percent
-                          ? l10n.saleDiscountOfPercent(
-                              numberText(discount.value),
-                            )
-                          : l10n.saleDiscountOfAmount(
-                              moneyText(discount.value, widget.currency),
-                            ),
-                      style: text.bodyLarge,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  OutlinedButton(
-                    onPressed: onSet == null ? null : () => onSet(null),
-                    child: Text(l10n.saleDiscountRemove),
-                  ),
-                ],
-              )
-            : DiscountForm(
-                onApply: onSet == null
-                    ? null
-                    : (typed) {
-                        onSet(typed);
-                        setState(() => _editing = false);
-                      },
-                onCancel: () => setState(() => _editing = false),
-              ),
+    return Container(
+      padding: const EdgeInsets.fromLTRB(20, 12, 12, 12),
+      decoration: const BoxDecoration(
+        color: AppColors.white,
+        borderRadius: BorderRadius.all(Radius.circular(16)),
       ),
+      child: discount != null
+          ? Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    discount.percent
+                        ? l10n.saleDiscountOfPercent(numberText(discount.value))
+                        : l10n.saleDiscountOfAmount(
+                            moneyText(discount.value, widget.currency),
+                          ),
+                    style: text.bodyLarge,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                OutlinedButton(
+                  onPressed: onSet == null ? null : () => onSet(null),
+                  child: Text(l10n.saleDiscountRemove),
+                ),
+              ],
+            )
+          : DiscountForm(
+              onApply: onSet == null
+                  ? null
+                  : (typed) {
+                      onSet(typed);
+                      setState(() => _editing = false);
+                    },
+              onCancel: () => setState(() => _editing = false),
+            ),
     );
   }
 }

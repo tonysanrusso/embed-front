@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/ui/amount_text.dart';
 
 import 'package:embed_shared/ui/app_colors.dart';
+import 'package:embed_shared/ui/option_tone.dart';
 
 import '../../../../core/ui/money_text.dart';
 
@@ -314,7 +315,7 @@ class _CatalogServiceFormState extends ConsumerState<CatalogServiceForm> {
               )
             else if (saved != null)
               TextButton(
-                style: TextButton.styleFrom(foregroundColor: AppColors.danger),
+                style: OptionTone.danger,
                 // Deja de ofrecerse como está guardado: lo a medio escribir no cuenta.
                 onPressed: _busy
                     ? null

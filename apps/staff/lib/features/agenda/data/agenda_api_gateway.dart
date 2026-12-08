@@ -1,5 +1,3 @@
-import '../domain/model/earlier_note.dart';
-
 import 'package:embed_api/embed_api.dart' as dto;
 
 import '../../../core/api/api_client.dart';
@@ -197,7 +195,7 @@ class AgendaApiGateway implements AgendaGateway {
   Future<VisitOutcome> act(
     String appointmentId,
     VisitAction action, {
-    String? cancellationReason,
+    String? reason,
   }) => _guarded(() async {
     final changed = await _client.send((api) {
       final appointments = api.getAppAppointmentsApi();
@@ -217,18 +215,45 @@ class AgendaApiGateway implements AgendaGateway {
         VisitAction.noShow => appointments.markAppointmentNoShow(
           id: appointmentId,
         ),
-        VisitAction.cancel => appointments.cancelAppointment(
+        VisitAction.cancelByClient => appointments.cancelAppointment(
           id: appointmentId,
           appointmentCancellationRequest: dto.AppointmentCancellationRequest(
-            reason: cancellationReason,
+            cause: dto.AppointmentCancellationCause.CLIENT,
+            reason: reason,
+          ),
+        ),
+        VisitAction.cancelByCenter => appointments.cancelAppointment(
+          id: appointmentId,
+          appointmentCancellationRequest: dto.AppointmentCancellationRequest(
+            cause: dto.AppointmentCancellationCause.CENTER,
+            reason: reason,
+          ),
+        ),
+        VisitAction.leaveUnserved => appointments.markAppointmentNotPerformed(
+          id: appointmentId,
+          // Sin motivo el servidor no lo admite: el panel no deja llegar hasta aquí.
+          appointmentNotPerformedRequest: dto.AppointmentNotPerformedRequest(
+            reason: reason ?? '',
           ),
         ),
       };
     });
-    return changed.visitStatus == dto.VisitStatus.CANCELLED_LATE
-        ? VisitOutcome.cancelledLate
-        : VisitOutcome.done;
+    return _outcome(changed);
   });
+
+  /// Cómo ha quedado la cita, por lo que el servidor devuelve de ella.
+  static VisitOutcome _outcome(dto.AppointmentResponse appointment) =>
+      switch (appointment.visitStatus) {
+        dto.VisitStatus.CANCELLED_LATE => VisitOutcome.cancelledLate,
+        dto.VisitStatus.CANCELLED_ON_TIME =>
+          appointment.cancellationCause ==
+                  dto.AppointmentCancellationCause.CENTER
+              ? VisitOutcome.cancelledByCenter
+              : VisitOutcome.cancelledOnTime,
+        dto.VisitStatus.NO_SHOW => VisitOutcome.noShow,
+        dto.VisitStatus.NOT_PERFORMED => VisitOutcome.notPerformed,
+        _ => VisitOutcome.done,
+      };
 
   @override
   Future<ClientAlerts?> clientAlerts(
@@ -288,31 +313,6 @@ class AgendaApiGateway implements AgendaGateway {
       (api) => api.getAppFlowApi().getMyDay(date: Branch.dateText(day)),
     );
     return {for (final flow in flows) flow.appointment.id: _flow(flow)};
-  });
-
-  @override
-  Future<List<EarlierNote>> earlierNotes() => _guarded(() async {
-    final pending = await _client.send(
-      (api) => api.getAppFlowApi().listMyPendingNotes(),
-    );
-    if (pending.isEmpty) {
-      return const [];
-    }
-    // El servidor da el servicio por su identificador: el nombre sale del catálogo.
-    final services = await _client.send(
-      (api) => api.getAppCatalogApi().listServices(),
-    );
-    final names = {for (final service in services) service.id: service.name};
-    return [
-      for (final note in pending)
-        EarlierNote(
-          appointmentId: note.appointmentId,
-          lineId: note.lineId,
-          day: DateTime.parse('${note.date}T00:00:00Z'),
-          serviceName: names[note.serviceId] ?? '',
-          clientName: note.clientName,
-        ),
-    ];
   });
 
   static VisitFlow _flow(dto.AppointmentFlowResponse flow) => VisitFlow(
@@ -415,18 +415,19 @@ class AgendaApiGateway implements AgendaGateway {
       });
 
   @override
-  Future<void> dropService(
+  Future<VisitOutcome> dropService(
     String appointmentId,
     String lineId,
     String reason,
   ) => _guarded(() async {
-    await _client.send(
+    final changed = await _client.send(
       (api) => api.getAppAppointmentsApi().markAppointmentLineNotPerformed(
         id: appointmentId,
         lineId: lineId,
         lineNotPerformedRequest: dto.LineNotPerformedRequest(reason: reason),
       ),
     );
+    return _outcome(changed);
   });
 
   @override

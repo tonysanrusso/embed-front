@@ -2,6 +2,7 @@ import 'agenda_viewer.dart';
 import 'appointment_service.dart';
 import 'appointment_status.dart';
 import 'minute_span.dart';
+import 'visit_action.dart';
 
 /// Una cita del día, entera: de quién es, sus servicios, su importe y en qué punto está.
 ///
@@ -17,6 +18,8 @@ class AgendaAppointment {
     required this.total,
     required this.deposit,
     required this.services,
+    required this.lateCancelFrom,
+    required this.lateNoticeHours,
     this.clientId,
     this.clientName,
     this.clientPhone,
@@ -62,6 +65,13 @@ class AgendaAppointment {
   final List<AppointmentService> services;
   final String? notes;
 
+  /// Desde cuándo, en el reloj de la sede, que la clienta la cancele le cuenta como falta:
+  /// ya queda menos antelación de la que pide el centro. Lo calcula el servidor.
+  final DateTime lateCancelFrom;
+
+  /// Las horas de antelación que pide el centro para cancelar sin que cuente como falta.
+  final int lateNoticeHours;
+
   /// La misma cita con la visita y los servicios en otro punto.
   AgendaAppointment advanced({
     required VisitStatus visit,
@@ -82,6 +92,8 @@ class AgendaAppointment {
     services: services,
     notes: notes,
     walkIn: walkIn,
+    lateCancelFrom: lateCancelFrom,
+    lateNoticeHours: lateNoticeHours,
   );
 
   /// Está a la espera de que se cobre su adelanto en caja.
@@ -97,13 +109,54 @@ class AgendaAppointment {
   bool get canArrive =>
       visit == VisitStatus.booked || visit == VisitStatus.confirmed;
 
-  /// Solo se cancela lo que aún no ha empezado: una clienta que ya llegó no «cancela».
-  bool get canCancel => awaitsDeposit || canArrive;
+  /// La visita entera se puede dar por no hecha: mientras no haya empezado ninguno de sus
+  /// servicios, haya llegado ya la clienta o no.
+  bool get canCancel => cancelChoices.isNotEmpty;
 
-  /// Una atención sin cita en la que aún no se ha hecho nada se cancela: se registró por
-  /// error, o la clienta se fue antes de empezar. No cuenta como falta.
-  bool get canCancelWalkIn =>
-      walkIn && visit == VisitStatus.arrived && _nothingDone;
+  /// Lo que puede haber pasado para que la visita entera no se haga, según esté la cita;
+  /// vacío si ya no se puede cancelar. Quien cancela elige una.
+  ///
+  /// Antes de llegar, la cancela la clienta o el centro. Con la clienta ya en el centro,
+  /// se va sin que se le haga nada o, si aún no se ha hecho ni cobrado nada, se registró
+  /// por error y se quita sin más.
+  List<VisitAction> get cancelChoices => [
+    if (canCancelAhead) ...[
+      VisitAction.cancelByClient,
+      VisitAction.cancelByCenter,
+    ] else if (_canLeaveUnserved) ...[
+      VisitAction.leaveUnserved,
+      if (_nothingDone) VisitAction.cancelByCenter,
+    ],
+  ];
+
+  /// La clienta aún no ha llegado: puede cancelarla ella, o el centro.
+  bool get canCancelAhead => awaitsDeposit || canArrive;
+
+  /// La clienta ya está en el centro y no ha empezado ningún servicio.
+  bool get _canLeaveUnserved =>
+      visit == VisitStatus.arrived &&
+      services.every(
+        (service) =>
+            service.status == LineStatus.pending ||
+            service.status == LineStatus.notPerformed,
+      );
+
+  /// Si la clienta la cancelara en ese momento del reloj de la sede, le contaría como
+  /// falta. Lo decide el servidor; aquí se adelanta para decírselo a quien cancela.
+  bool cancelsLate(DateTime now) => now.isAfter(lateCancelFrom);
+
+  /// Con ese servicio fuera no quedaría nada hecho ni por hacer: la visita entera
+  /// acabaría como no realizada y saldría de la agenda.
+  bool endsUnservedWithout(AppointmentService dropped) => services.every(
+    (service) =>
+        service.lineId == dropped.lineId ||
+        service.status == LineStatus.notPerformed,
+  );
+
+  /// Dejar sin hacer ese servicio sería dar por no hecha la visita entera, y eso ya se
+  /// puede hacer cancelándola: es lo único que le queda y no ha empezado.
+  bool isWholeVisit(AppointmentService service) =>
+      _canLeaveUnserved && endsUnservedWithout(service);
 
   /// Se marcó como llegada por error y aún no se ha hecho nada: vuelve a como estaba.
   bool get canUndoArrival =>
@@ -117,7 +170,7 @@ class AgendaAppointment {
   /// Se puede llevar a otra hora mientras no haya empezado ninguno de sus servicios,
   /// aunque la clienta ya esté en el centro.
   bool get canMove =>
-      (canCancel || visit == VisitStatus.arrived) &&
+      (canCancelAhead || visit == VisitStatus.arrived) &&
       services.every((service) => service.status == LineStatus.pending);
 
   /// La clienta está en el centro: sus servicios se pueden iniciar y finalizar.

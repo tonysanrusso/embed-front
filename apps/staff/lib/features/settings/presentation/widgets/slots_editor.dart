@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:embed_shared/ui/widgets/add_button.dart';
 import 'package:embed_shared/ui/app_colors.dart';
 
 import '../../../../core/ui/clock_text.dart';
@@ -97,9 +98,9 @@ class SlotsEditor extends ConsumerWidget {
             ],
           ),
         if (extra != null)
-          TextButton(
+          AddButton(
+            label: l10n.scheduleAddSlot,
             onPressed: enabled ? () => onChanged(extra) : null,
-            child: Text(l10n.scheduleAddSlot),
           ),
       ],
     );

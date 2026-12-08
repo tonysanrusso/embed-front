@@ -27,8 +27,6 @@ class PaymentMethodResponse {
 
     required  this.kind,
 
-    required  this.allowsOperationNumber,
-
     required  this.enabled,
 
     required  this.sortOrder,
@@ -83,19 +81,6 @@ class PaymentMethodResponse {
 
 
   final PaymentMethodKind kind;
-
-
-
-      /// Admite anotar el numero de operacion, para cuadrar la caja
-  @JsonKey(
-    
-    name: r'allowsOperationNumber',
-    required: true,
-    includeIfNull: false,
-  )
-
-
-  final bool allowsOperationNumber;
 
 
 
@@ -157,7 +142,6 @@ class PaymentMethodResponse {
       other.code == code &&
       other.name == name &&
       other.kind == kind &&
-      other.allowsOperationNumber == allowsOperationNumber &&
       other.enabled == enabled &&
       other.sortOrder == sortOrder &&
       other.feePercent == feePercent &&
@@ -169,7 +153,6 @@ class PaymentMethodResponse {
         code.hashCode +
         name.hashCode +
         kind.hashCode +
-        allowsOperationNumber.hashCode +
         enabled.hashCode +
         sortOrder.hashCode +
         feePercent.hashCode +

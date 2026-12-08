@@ -12,10 +12,6 @@ SalePaymentItem _$SalePaymentItemFromJson(Map<String, dynamic> json) =>
       final val = SalePaymentItem(
         paymentMethodId: $checkedConvert('paymentMethodId', (v) => v as String),
         amount: $checkedConvert('amount', (v) => v as num),
-        operationNumber: $checkedConvert(
-          'operationNumber',
-          (v) => v as String?,
-        ),
         cashReceived: $checkedConvert('cashReceived', (v) => v as num?),
       );
       return val;
@@ -25,6 +21,5 @@ Map<String, dynamic> _$SalePaymentItemToJson(SalePaymentItem instance) =>
     <String, dynamic>{
       'paymentMethodId': instance.paymentMethodId,
       'amount': instance.amount,
-      'operationNumber': ?instance.operationNumber,
       'cashReceived': ?instance.cashReceived,
     };

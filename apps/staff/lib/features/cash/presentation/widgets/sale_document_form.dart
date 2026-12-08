@@ -4,6 +4,7 @@ import 'package:embed_shared/ui/app_colors.dart';
 
 import '../../../../core/ui/money_text.dart';
 
+import 'package:embed_shared/ui/widgets/add_button.dart';
 import 'package:embed_shared/ui/widgets/option_button.dart';
 
 import '../../../../l10n/app_localizations.dart';
@@ -216,10 +217,10 @@ class SaleDocumentSection extends StatelessWidget {
           Row(
             children: [
               Text(l10n.saleBuyerNone, style: muted),
-              const SizedBox(width: 4),
-              TextButton(
+              const SizedBox(width: 12),
+              AddButton(
+                label: l10n.saleBuyerAdd,
                 onPressed: () => form.setNamed(true),
-                child: Text(l10n.saleBuyerAdd),
               ),
             ],
           )
@@ -233,7 +234,7 @@ class SaleDocumentSection extends StatelessWidget {
                   style: text.bodyMedium,
                 ),
               ),
-              const SizedBox(width: 4),
+              const SizedBox(width: 12),
               TextButton(
                 onPressed: () => form.setNamed(false),
                 child: Text(l10n.saleBuyerRemove),

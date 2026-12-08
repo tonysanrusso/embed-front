@@ -25,6 +25,8 @@ class ClientVisitService {
     required  this.professionalName,
 
     required  this.performed,
+
+     this.notPerformedReason,
   });
 
       /// El servicio dentro de la cita. Con el van su nota de sesion, su consentimiento, sus fotos y sus respuestas 
@@ -78,6 +80,19 @@ class ClientVisitService {
 
 
 
+      /// Por que no se realizo. Falta si se realizo.
+  @JsonKey(
+    
+    name: r'notPerformedReason',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final String? notPerformedReason;
+
+
+
 
 
     @override
@@ -85,14 +100,16 @@ class ClientVisitService {
       other.lineId == lineId &&
       other.name == name &&
       other.professionalName == professionalName &&
-      other.performed == performed;
+      other.performed == performed &&
+      other.notPerformedReason == notPerformedReason;
 
     @override
     int get hashCode =>
         lineId.hashCode +
         name.hashCode +
         professionalName.hashCode +
-        performed.hashCode;
+        performed.hashCode +
+        notPerformedReason.hashCode;
 
   factory ClientVisitService.fromJson(Map<String, dynamic> json) => _$ClientVisitServiceFromJson(json);
 

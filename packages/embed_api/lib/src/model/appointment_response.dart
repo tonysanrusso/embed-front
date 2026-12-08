@@ -4,6 +4,7 @@
 
 // ignore_for_file: unused_element
 import 'package:embed_api/src/model/appointment_origin.dart';
+import 'package:embed_api/src/model/appointment_cancellation_cause.dart';
 import 'package:embed_api/src/model/appointment_warning.dart';
 import 'package:embed_api/src/model/appointment_line_response.dart';
 import 'package:embed_api/src/model/visit_status.dart';
@@ -51,6 +52,10 @@ class AppointmentResponse {
      this.notes,
 
      this.cancellationReason,
+
+     this.cancellationCause,
+
+    required  this.lateCancellationFrom,
 
     required  this.lines,
 
@@ -230,6 +235,32 @@ class AppointmentResponse {
 
 
 
+      /// De quien partio la cancelacion. Falta si la cita no esta cancelada.
+  @JsonKey(
+    
+    name: r'cancellationCause',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final AppointmentCancellationCause? cancellationCause;
+
+
+
+      /// Desde cuando, si la cancela la clienta, la cancelacion es tardia y le cuenta como falta: el inicio de la cita menos la antelacion que pide el centro. 
+  @JsonKey(
+    
+    name: r'lateCancellationFrom',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final DateTime lateCancellationFrom;
+
+
+
   @JsonKey(
     
     name: r'lines',
@@ -273,6 +304,8 @@ class AppointmentResponse {
       other.depositDueAt == depositDueAt &&
       other.notes == notes &&
       other.cancellationReason == cancellationReason &&
+      other.cancellationCause == cancellationCause &&
+      other.lateCancellationFrom == lateCancellationFrom &&
       other.lines == lines &&
       other.warnings == warnings;
 
@@ -292,6 +325,8 @@ class AppointmentResponse {
         depositDueAt.hashCode +
         notes.hashCode +
         cancellationReason.hashCode +
+        cancellationCause.hashCode +
+        lateCancellationFrom.hashCode +
         lines.hashCode +
         warnings.hashCode;
 

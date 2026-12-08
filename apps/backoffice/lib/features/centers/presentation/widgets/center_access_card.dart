@@ -251,7 +251,8 @@ class _CenterAccessCardState extends ConsumerState<CenterAccessCard> {
               const SizedBox(height: 4),
               Wrap(
                 alignment: WrapAlignment.end,
-                spacing: 4,
+                spacing: 8,
+                runSpacing: 4,
                 children: [
                   if (administrator.invitationPending)
                     TextButton(

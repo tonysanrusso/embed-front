@@ -41,11 +41,15 @@ class SessionMovement {
     required this.amount,
     required this.reason,
     required this.at,
+    this.recordedBy,
   });
 
   final bool incoming;
   final double amount;
   final String reason;
+
+  /// Quién lo anotó; `null` si ya no está entre el personal.
+  final String? recordedBy;
 
   /// Cuándo se anotó, en la hora de la sede.
   final DateTime at;

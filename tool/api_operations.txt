@@ -34,6 +34,7 @@ undoAppointmentArrival
 markAppointmentArrived
 markAppointmentNoShow
 cancelAppointment
+markAppointmentNotPerformed
 
 # Agenda: llevar cada servicio desde el detalle de la cita
 startAppointmentLine
@@ -51,7 +52,6 @@ addAllergyTest
 # Agenda: los pasos de la cita antes de pasar a cabina
 getAppointmentFlow
 getMyDay
-listMyPendingNotes
 listAwaitingConsent
 completeFlowRegistration
 listSkipReasons

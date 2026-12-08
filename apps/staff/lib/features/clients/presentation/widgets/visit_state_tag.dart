@@ -13,6 +13,10 @@ import '../../domain/model/client_visits.dart';
       ),
       VisitState.inCenter => (l10n.clientVisitInCenter, StatusTone.highlight),
       VisitState.cancelled => (l10n.clientVisitCancelled, StatusTone.inactive),
+      VisitState.cancelledByCenter => (
+        l10n.clientVisitCancelledByCenter,
+        StatusTone.inactive,
+      ),
       VisitState.noShow => (l10n.clientVisitNoShow, StatusTone.critical),
       VisitState.notPerformed => (
         l10n.clientVisitNothingDone,

@@ -13,7 +13,6 @@ import 'package:embed_api/src/model/appointment_flow_response.dart';
 import 'package:embed_api/src/model/awaiting_consent_response.dart';
 import 'package:embed_api/src/model/flow_authorization_request.dart';
 import 'package:embed_api/src/model/flow_step_type.dart';
-import 'package:embed_api/src/model/pending_note_response.dart';
 import 'package:embed_api/src/model/problem_detail.dart';
 import 'package:embed_api/src/model/skip_reason_request.dart';
 import 'package:embed_api/src/model/skip_reason_response.dart';
@@ -437,82 +436,6 @@ _responseData = rawData == null ? null : deserialize<AwaitingConsentResponse, Aw
     }
 
     return Response<AwaitingConsentResponse>(
-      data: _responseData,
-      headers: _response.headers,
-      isRedirect: _response.isRedirect,
-      requestOptions: _response.requestOptions,
-      redirects: _response.redirects,
-      statusCode: _response.statusCode,
-      statusMessage: _response.statusMessage,
-      extra: _response.extra,
-    );
-  }
-
-  /// Notas de sesion que quedaron sin escribir en dias anteriores
-  /// Las notas de sesion que quien hace la peticion tiene pendientes en servicios ya finalizados de dias anteriores a hoy, de la mas reciente a la mas antigua (como mucho 50). \&quot;Mi dia\&quot; solo da los pasos de un dia; con esto una nota olvidada ayer no se pierde de vista. Las fotos de despues no entran: pasado el dia ya no se pueden hacer. 
-  ///
-  /// Parameters:
-  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
-  /// * [headers] - Can be used to add additional headers to the request
-  /// * [extras] - Can be used to add flags to the request
-  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
-  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
-  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
-  ///
-  /// Returns a [Future] containing a [Response] with a [List<PendingNoteResponse>] as data
-  /// Throws [DioException] if API call or serialization fails
-  Future<Response<List<PendingNoteResponse>>> listMyPendingNotes({ 
-    CancelToken? cancelToken,
-    Map<String, dynamic>? headers,
-    Map<String, dynamic>? extra,
-    ValidateStatus? validateStatus,
-    ProgressCallback? onSendProgress,
-    ProgressCallback? onReceiveProgress,
-  }) async {
-    final _path = r'/app/my-day/pending-notes';
-    final _options = Options(
-      method: r'GET',
-      headers: <String, dynamic>{
-        ...?headers,
-      },
-      extra: <String, dynamic>{
-        'secure': <Map<String, String>>[
-          {
-            'type': 'http',
-            'scheme': 'bearer',
-            'name': 'bearerAuth',
-          },
-        ],
-        ...?extra,
-      },
-      validateStatus: validateStatus,
-    );
-
-    final _response = await _dio.request<Object>(
-      _path,
-      options: _options,
-      cancelToken: cancelToken,
-      onSendProgress: onSendProgress,
-      onReceiveProgress: onReceiveProgress,
-    );
-
-    List<PendingNoteResponse>? _responseData;
-
-    try {
-final rawData = _response.data;
-_responseData = rawData == null ? null : deserialize<List<PendingNoteResponse>, PendingNoteResponse>(rawData, 'List<PendingNoteResponse>', growable: true);
-
-    } catch (error, stackTrace) {
-      throw DioException(
-        requestOptions: _response.requestOptions,
-        response: _response,
-        type: DioExceptionType.unknown,
-        error: error,
-        stackTrace: stackTrace,
-      );
-    }
-
-    return Response<List<PendingNoteResponse>>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,

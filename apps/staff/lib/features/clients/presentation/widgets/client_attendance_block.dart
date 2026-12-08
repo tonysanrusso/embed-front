@@ -133,7 +133,8 @@ class _ClientAttendanceBlockState extends ConsumerState<ClientAttendanceBlock> {
               },
               if (widget.canJustify &&
                   incident.justification == null &&
-                  _justifyingId != incident.id)
+                  _justifyingId != incident.id) ...[
+                const SizedBox(width: 8),
                 TextButton(
                   onPressed: _busy
                       ? null
@@ -144,6 +145,7 @@ class _ClientAttendanceBlockState extends ConsumerState<ClientAttendanceBlock> {
                         }),
                   child: Text(l10n.faultJustify),
                 ),
+              ],
             ],
           ),
           if (_justifyingId == incident.id) ...[

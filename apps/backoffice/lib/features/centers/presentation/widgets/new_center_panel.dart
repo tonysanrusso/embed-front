@@ -192,6 +192,7 @@ class _NewCenterPanelState extends ConsumerState<NewCenterPanel> {
         Text(l10n.centerTrial, style: text.labelSmall),
         const SizedBox(height: 4),
         Row(
+          spacing: 8,
           children: [
             Expanded(
               child: Text(switch (_trialEndsOn) {

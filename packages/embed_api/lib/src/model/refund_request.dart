@@ -21,8 +21,6 @@ class RefundRequest {
      this.toCredit = false,
 
      this.paymentMethodId,
-
-     this.operationNumber,
   });
 
       /// Queda como saldo a favor de la clienta, en vez de devolverse en dinero
@@ -51,31 +49,17 @@ class RefundRequest {
 
 
 
-  @JsonKey(
-    
-    name: r'operationNumber',
-    required: false,
-    includeIfNull: false,
-  )
-
-
-  final String? operationNumber;
-
-
-
 
 
     @override
     bool operator ==(Object other) => identical(this, other) || other is RefundRequest &&
       other.toCredit == toCredit &&
-      other.paymentMethodId == paymentMethodId &&
-      other.operationNumber == operationNumber;
+      other.paymentMethodId == paymentMethodId;
 
     @override
     int get hashCode =>
         toCredit.hashCode +
-        paymentMethodId.hashCode +
-        operationNumber.hashCode;
+        paymentMethodId.hashCode;
 
   factory RefundRequest.fromJson(Map<String, dynamic> json) => _$RefundRequestFromJson(json);
 

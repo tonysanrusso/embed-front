@@ -108,6 +108,10 @@ class AgendaDayAssembler {
           },
           notes: appointment.notes,
           walkIn: appointment.origin == dto.AppointmentOrigin.WALK_IN,
+          lateCancelFrom: _wallClock(appointment.lateCancellationFrom),
+          lateNoticeHours: appointment.startsAt
+              .difference(appointment.lateCancellationFrom)
+              .inHours,
           services: [
             for (final line in [
               ...appointment.lines,

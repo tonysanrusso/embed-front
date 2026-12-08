@@ -9,6 +9,7 @@ import '../../../core/api/api_client.dart';
 import 'package:embed_shared/api/api_failure.dart';
 
 import '../../../core/api/branch_directory.dart';
+import '../domain/model/appointment_ending.dart';
 import '../domain/model/cash_failure.dart';
 import '../domain/model/cash_history.dart';
 import '../domain/model/cash_session.dart';
@@ -147,7 +148,6 @@ class CashApiGateway implements CashGateway {
             id: method.id,
             name: method.name,
             cash: method.kind == dto.PaymentMethodKind.CASH,
-            takesOperationNumber: method.allowsOperationNumber,
           ),
     ];
   });
@@ -445,7 +445,6 @@ class CashApiGateway implements CashGateway {
                 paymentMethodId: payment.methodId,
                 amount: payment.amount,
                 cashReceived: payment.cashReceived,
-                operationNumber: payment.operationNumber,
               ),
           ],
           document: document == null
@@ -618,6 +617,15 @@ class CashApiGateway implements CashGateway {
           appointmentId: one.deposit.appointmentId,
           clientName: one.clientName,
           appointmentAt: branch.wallClock(one.appointmentStartsAt),
+          ending: switch (one.appointmentEnding) {
+            dto.DepositAppointmentEnding.CANCELLED_BY_CLIENT =>
+              AppointmentEnding.cancelledByClient,
+            dto.DepositAppointmentEnding.CANCELLED_BY_CENTER =>
+              AppointmentEnding.cancelledByCenter,
+            dto.DepositAppointmentEnding.NO_SHOW => AppointmentEnding.noShow,
+            dto.DepositAppointmentEnding.NOT_PERFORMED =>
+              AppointmentEnding.notPerformed,
+          },
           amount: one.deposit.amount.toDouble(),
           currency: one.deposit.currency,
         ),
@@ -708,6 +716,7 @@ class CashApiGateway implements CashGateway {
             amount: movement.amount.toDouble(),
             reason: movement.reason,
             at: branch.wallClock(movement.occurredAt),
+            recordedBy: movement.recordedByName,
           ),
       ],
       sales: session.sales,
@@ -770,6 +779,12 @@ class CashApiGateway implements CashGateway {
           openedAt.day == now.day,
       openingFloat: session.openingFloat.toDouble(),
       expectedCash: session.expectedCash.toDouble(),
+      breakdown: CashBreakdown(
+        charged: session.cashBreakdown.charged.toDouble(),
+        refunded: session.cashBreakdown.refunded.toDouble(),
+        movedIn: session.cashBreakdown.movedIn.toDouble(),
+        movedOut: session.cashBreakdown.movedOut.toDouble(),
+      ),
       byMethod: [
         for (final method in session.byMethod)
           MethodTotal(name: method.name, net: method.net.toDouble()),

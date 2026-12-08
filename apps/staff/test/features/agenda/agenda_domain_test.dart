@@ -3,11 +3,13 @@ import 'package:embed_staff/features/agenda/domain/model/agenda_column.dart';
 import 'package:embed_staff/features/agenda/domain/model/agenda_day.dart';
 import 'package:embed_staff/features/agenda/domain/model/agenda_entry.dart';
 import 'package:embed_staff/features/agenda/domain/model/agenda_entry_state.dart';
+import 'package:embed_staff/features/agenda/domain/model/appointment_service.dart';
 import 'package:embed_staff/features/agenda/domain/model/appointment_status.dart';
 import 'package:embed_staff/features/agenda/domain/model/day_opening.dart';
 import 'package:embed_staff/features/agenda/domain/model/minute_span.dart';
 import 'package:embed_staff/features/agenda/domain/model/photo_moment.dart';
 import 'package:embed_staff/features/agenda/domain/model/professional.dart';
+import 'package:embed_staff/features/agenda/domain/model/visit_action.dart';
 import 'package:embed_staff/features/agenda/domain/model/visit_flow.dart';
 import 'package:embed_staff/features/agenda/domain/model/visit_step.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -178,15 +180,37 @@ void main() {
   });
 
   group('lo que se puede hacer con una cita', () {
-    AgendaAppointment at(VisitStatus visit) => AgendaAppointment(
+    AppointmentService service(String id, LineStatus status) =>
+        AppointmentService(
+          lineId: id,
+          serviceId: 'corte',
+          serviceName: 'Corte',
+          professionalId: 'carla',
+          professionalName: 'Carla Rojas',
+          startMinute: 10 * 60,
+          price: 65,
+          status: status,
+          requiresConsent: false,
+        );
+
+    AgendaAppointment at(
+      VisitStatus visit, {
+      PaymentStatus payment = PaymentStatus.unpaid,
+      List<LineStatus> lines = const [LineStatus.pending],
+    }) => AgendaAppointment(
       id: 'c',
       visit: visit,
-      payment: PaymentStatus.unpaid,
+      payment: payment,
       span: const MinuteSpan(10 * 60, 11 * 60),
       currency: 'PEN',
       total: 65,
       deposit: 0,
-      services: const [],
+      // La cita es el 19 a las 10:00, y el centro pide 24 horas.
+      lateCancelFrom: DateTime(2026, 11, 18, 10),
+      lateNoticeHours: 24,
+      services: [
+        for (final (index, status) in lines.indexed) service('l$index', status),
+      ],
     );
 
     test(
@@ -210,10 +234,91 @@ void main() {
       },
     );
 
-    test('una clienta que ya llegó no cancela', () {
-      expect(at(VisitStatus.arrived).canCancel, isFalse);
-      expect(at(VisitStatus.inProgress).canCancel, isFalse);
-      expect(at(VisitStatus.completed).canCancel, isFalse);
+    test('antes de llegar la cancela la clienta, o el centro', () {
+      for (final visit in [
+        VisitStatus.pendingDeposit,
+        VisitStatus.booked,
+        VisitStatus.confirmed,
+      ]) {
+        expect(at(visit).cancelChoices, [
+          VisitAction.cancelByClient,
+          VisitAction.cancelByCenter,
+        ]);
+      }
+    });
+
+    test('ya en el centro, se va sin hacerse nada o se registró por error', () {
+      expect(at(VisitStatus.arrived).cancelChoices, [
+        VisitAction.leaveUnserved,
+        VisitAction.cancelByCenter,
+      ]);
+      // Cobrada, o con un servicio ya dejado sin hacer, no es un error: algo pasó.
+      expect(
+        at(VisitStatus.arrived, payment: PaymentStatus.paid).cancelChoices,
+        [VisitAction.leaveUnserved],
+      );
+      expect(
+        at(
+          VisitStatus.arrived,
+          lines: [LineStatus.notPerformed, LineStatus.pending],
+        ).cancelChoices,
+        [VisitAction.leaveUnserved],
+      );
+    });
+
+    test('con algún servicio empezado o hecho, la visita ya no se cancela', () {
+      expect(
+        at(VisitStatus.inProgress, lines: [LineStatus.inProgress]).canCancel,
+        isFalse,
+      );
+      expect(
+        at(
+          VisitStatus.inProgress,
+          lines: [LineStatus.completed, LineStatus.pending],
+        ).canCancel,
+        isFalse,
+      );
+      expect(
+        at(VisitStatus.completed, lines: [LineStatus.completed]).canCancel,
+        isFalse,
+      );
+    });
+
+    test('cancelar cuenta como falta desde que falta menos de lo que pide el '
+        'centro', () {
+      final booked = at(VisitStatus.booked);
+      expect(booked.cancelsLate(DateTime(2026, 11, 18, 9, 59)), isFalse);
+      expect(booked.cancelsLate(DateTime(2026, 11, 18, 10)), isFalse);
+      expect(booked.cancelsLate(DateTime(2026, 11, 18, 10, 1)), isTrue);
+    });
+
+    test('dejar sin hacer lo único que queda es dejar sin hacer la visita', () {
+      final single = at(VisitStatus.arrived);
+      expect(single.endsUnservedWithout(single.services.single), isTrue);
+      expect(single.isWholeVisit(single.services.single), isTrue);
+
+      // Con otro servicio por hacer, la visita sigue.
+      final two = at(
+        VisitStatus.arrived,
+        lines: [LineStatus.pending, LineStatus.pending],
+      );
+      expect(two.endsUnservedWithout(two.services.first), isFalse);
+      expect(two.isWholeVisit(two.services.first), isFalse);
+
+      // Si el otro se hizo, lo que se hizo se queda: la visita acaba atendida.
+      final oneDone = at(
+        VisitStatus.inProgress,
+        lines: [LineStatus.completed, LineStatus.pending],
+      );
+      expect(oneDone.endsUnservedWithout(oneDone.services.last), isFalse);
+
+      // Empezado y parado: acaba sin hacerse nada, pero no es «cancelar».
+      final started = at(
+        VisitStatus.inProgress,
+        lines: [LineStatus.inProgress],
+      );
+      expect(started.endsUnservedWithout(started.services.single), isTrue);
+      expect(started.isWholeVisit(started.services.single), isFalse);
     });
   });
 

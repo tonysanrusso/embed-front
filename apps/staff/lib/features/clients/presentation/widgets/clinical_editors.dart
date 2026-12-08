@@ -87,6 +87,7 @@ class _AlertsEditorState extends ConsumerState<AlertsEditor> {
             padding: const EdgeInsets.only(bottom: 6),
             child: _removingId == alert.id
                 ? Row(
+                    spacing: 8,
                     children: [
                       Expanded(
                         child: Text(
