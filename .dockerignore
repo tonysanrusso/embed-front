@@ -1,0 +1,14 @@
+# Lo que NO entra en el contexto de build de la imagen web (Dockerfile): la imagen compila
+# desde cero y no necesita lo que Flutter, Dart o el IDE dejan en la máquina.
+.git
+**/.dart_tool
+**/build
+**/.idea
+**/*.iml
+**/.flutter-plugins-dependencies
+
+# La tablet Android no se compila aquí.
+apps/staff/android
+
+# La generación de los clientes de la API (ya generados en packages/).
+tool

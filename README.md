@@ -167,6 +167,11 @@ Para otro entorno, las direcciones se fijan al compilar:
 | `EMBED_IDENTITY_ISSUER` | Realm de Keycloak | `http://localhost:8080/realms/embed` |
 | `EMBED_IDENTITY_CLIENT_ID` | Cliente público de la app en el realm | `embed-app` |
 
+En producción, la versión web de las dos aplicaciones la compila el `Dockerfile` de aquí
+(`APP=staff` o `APP=backoffice`, con estas direcciones como argumentos) y la sirve con
+Caddy. Lo construye y lo despliega el repositorio `infra`, que dice también cómo compilar la
+APK de la tablet con las direcciones de producción.
+
 ## Perfiles y permisos
 
 Lo que alguien puede hacer en la app sale de su ficha del equipo (Ajustes › Equipo), que
