@@ -37,6 +37,10 @@ TemplateResponse _$TemplateResponseFromJson(Map<String, dynamic> json) =>
           'baseUpdateAvailable',
           (v) => v as bool,
         ),
+        consentValidityMonths: $checkedConvert(
+          'consentValidityMonths',
+          (v) => (v as num?)?.toInt(),
+        ),
         current: $checkedConvert(
           'current',
           (v) => v == null
@@ -62,6 +66,7 @@ Map<String, dynamic> _$TemplateResponseToJson(TemplateResponse instance) =>
       'active': instance.active,
       'usable': instance.usable,
       'baseUpdateAvailable': instance.baseUpdateAvailable,
+      'consentValidityMonths': ?instance.consentValidityMonths,
       'current': ?instance.current?.toJson(),
       'draft': ?instance.draft?.toJson(),
     };

@@ -422,6 +422,13 @@ class ClientsApiGateway implements ClientsGateway {
           professionalName: service.professionalName,
           performed: service.performed,
           notPerformedReason: service.notPerformedReason,
+          coveringConsent: switch (service.consentCover) {
+            null => null,
+            final cover => (
+              documentId: cover.documentId,
+              signedOn: branch.wallClock(cover.signedAt),
+            ),
+          },
         ),
     ],
   );
@@ -557,6 +564,10 @@ class ClientsApiGateway implements ClientsGateway {
           (api) => api.getAppClinicalApi().listSignedDocuments(id: clientId),
         );
         final branch = await _branches.main();
+        final now = branch.now();
+        final today = DateTime(now.year, now.month, now.day);
+        DateTime? day(String? date) =>
+            date == null ? null : DateTime.parse(date);
         return [
           for (final document in documents)
             SignedDocument(
@@ -568,6 +579,8 @@ class ClientsApiGateway implements ClientsGateway {
               sealed: document.sealed_,
               appointmentId: document.appointmentId,
               lineId: document.lineId,
+              validUntil: day(document.validUntil),
+              expired: day(document.validUntil)?.isBefore(today) ?? false,
             ),
         ];
       });

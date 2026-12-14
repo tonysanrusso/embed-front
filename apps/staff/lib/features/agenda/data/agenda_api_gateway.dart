@@ -38,6 +38,9 @@ class AgendaApiGateway implements AgendaGateway {
     'ERR-APT-4043': AgendaFailureReason.outdated,
     'ERR-APT-4223': AgendaFailureReason.outdated,
     'ERR-APT-4229': AgendaFailureReason.outdated,
+    // La app no deja iniciar sin el cuestionario: si el servidor lo rechaza es que la cita
+    // ha cambiado en otra tablet.
+    'ERR-APT-4237': AgendaFailureReason.outdated,
     'ERR-APT-4233': AgendaFailureReason.outdated,
     'ERR-APT-4234': AgendaFailureReason.outdated,
     'ERR-CLN-4230': AgendaFailureReason.alertsPending,
@@ -338,6 +341,10 @@ class AgendaApiGateway implements AgendaGateway {
       for (final line in flow.lines)
         if (line.consentSigned) line.lineId,
     },
+    questionnaireMissing: {
+      for (final line in flow.lines)
+        if (line.questionnaireMissing) line.lineId,
+    },
   );
 
   @override
@@ -380,6 +387,17 @@ class AgendaApiGateway implements AgendaGateway {
       ),
     );
   });
+
+  @override
+  Future<void> requestConsentAgain(String appointmentId, String lineId) =>
+      _guarded(() async {
+        await _client.send(
+          (api) => api.getAppFlowApi().requestConsentAgain(
+            id: appointmentId,
+            lineId: lineId,
+          ),
+        );
+      });
 
   static VisitStepKind _kind(dto.FlowStepType type) => switch (type) {
     dto.FlowStepType.REGISTRATION_DATA => VisitStepKind.registrationData,

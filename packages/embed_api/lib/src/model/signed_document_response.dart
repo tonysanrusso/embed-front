@@ -51,6 +51,8 @@ class SignedDocumentResponse {
 
     required  this.sealed_,
 
+     this.validUntil,
+
      this.sealedAt,
 
      this.sha256,
@@ -254,6 +256,19 @@ class SignedDocumentResponse {
 
 
 
+      /// Solo en la lista de lo firmado, y en un consentimiento cerrado que vale para mas citas que la suya: ultimo dia en que evita volver a firmarlo para ese servicio, en la fecha local de la sede. Puede haber pasado: entonces ha caducado. Falta si el documento se firma en cada cita, si lo que se firmo era otro texto que el publicado hoy, o si lo firmo su tutor y ya es mayor de edad. 
+  @JsonKey(
+    
+    name: r'validUntil',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final String? validUntil;
+
+
+
   @JsonKey(
     
     name: r'sealedAt',
@@ -299,6 +314,7 @@ class SignedDocumentResponse {
       other.professionalLicense == professionalLicense &&
       other.professionalConfirmedAt == professionalConfirmedAt &&
       other.sealed_ == sealed_ &&
+      other.validUntil == validUntil &&
       other.sealedAt == sealedAt &&
       other.sha256 == sha256;
 
@@ -320,6 +336,7 @@ class SignedDocumentResponse {
         professionalLicense.hashCode +
         professionalConfirmedAt.hashCode +
         sealed_.hashCode +
+        validUntil.hashCode +
         sealedAt.hashCode +
         sha256.hashCode;
 

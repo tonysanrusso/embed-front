@@ -1,5 +1,24 @@
 import 'appointment_status.dart';
 
+/// El consentimiento que la clienta ya firmó otro día para ese mismo servicio y que seguía
+/// valiendo al llegar: por él, en esta cita no firma.
+class ConsentCover {
+  const ConsentCover({
+    required this.documentId,
+    required this.signedOn,
+    required this.validUntil,
+  });
+
+  /// El documento firmado.
+  final String documentId;
+
+  /// El día en que lo firmó, en la fecha de la sede.
+  final DateTime signedOn;
+
+  /// El último día en que vale.
+  final DateTime validUntil;
+}
+
 /// Un servicio de una cita, como se lee en su detalle.
 class AppointmentService {
   const AppointmentService({
@@ -14,6 +33,7 @@ class AppointmentService {
     required this.requiresConsent,
     this.variantId,
     this.roomName,
+    this.consentCover,
   });
 
   final String lineId;
@@ -39,8 +59,11 @@ class AppointmentService {
   final LineStatus status;
 
   /// No empieza sin su consentimiento firmado en esta cita, y solo lo inicia su
-  /// profesional, con su PIN.
+  /// profesional, con su PIN. No lo exige si lo cubre uno vigente ([consentCover]).
   final bool requiresConsent;
+
+  /// El consentimiento de otro día que lo cubre; `null` si no hay.
+  final ConsentCover? consentCover;
 
   /// El mismo servicio en otro estado.
   AppointmentService withStatus(LineStatus status) => AppointmentService(
@@ -55,6 +78,7 @@ class AppointmentService {
     price: price,
     status: status,
     requiresConsent: requiresConsent,
+    consentCover: consentCover,
   );
 
   /// Ya está hecho o no se va a hacer: no queda nada que avanzar en él.

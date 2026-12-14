@@ -761,6 +761,30 @@
   "clinicalNoDocuments": "Ninguno todavía.",
   "documentOpen": "Ver",
   "documentUnsealed": "Sin cerrar",
+  "documentValidUntil": "Vale hasta el {day}",
+  "@documentValidUntil": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "documentExpiredOn": "Caducó el {day}",
+  "@documentExpiredOn": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "visitConsentCovered": "No firmó en esta cita: seguía vigente el del {day}.",
+  "@visitConsentCovered": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
   "visitTitle": "Cita",
   "visitBack": "Volver a la ficha",
   "visitGoTo": "Ir a la cita",
@@ -1251,6 +1275,39 @@
   "documentsAddConsent": "Añadir un consentimiento",
   "documentsNewConsent": "Consentimiento nuevo",
   "documentsOpen": "Abrir",
+  "consentValidityCard": "CADA CUÁNTO SE FIRMA",
+  "consentEveryVisit": "En cada cita",
+  "consentEveryVisitDetail": "Se firma cada vez que viene a hacérselo.",
+  "consentLasts": "Una vez, y vale un tiempo",
+  "consentLastsDetail": "Se firma la primera vez. Mientras siga vigente no se vuelve a pedir para ese servicio.",
+  "consentLastsBefore": "Vale",
+  "consentMonths": "Meses",
+  "consentLastsAfter": "desde el día en que se firma",
+  "consentMonthsRange": "De 1 a {max} meses.",
+  "@consentMonthsRange": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "consentValidityHint": "Lo siguen todos los servicios que piden este documento, desde la siguiente llegada.",
+  "consentLastsMonths": "{months, plural, one{Vale 1 mes} other{Vale {months} meses}}",
+  "@consentLastsMonths": {
+    "placeholders": {
+      "months": {
+        "type": "int"
+      }
+    }
+  },
+  "catalogConsentValidity": "Cada cuánto se firma lo dice su documento: {rule}. Se cambia en Ajustes › Documentos.",
+  "@catalogConsentValidity": {
+    "placeholders": {
+      "rule": {
+        "type": "String"
+      }
+    }
+  },
   "documentsAdd": "Añadir",
   "documentsMissing": "No tienes. Sin él no se le pregunta.",
   "documentsInUseVersion": "En uso · versión {number}",
@@ -2242,8 +2299,39 @@
   "cameraMissing": "Esta tablet no tiene cámara.",
   "cameraFailed": "No se ha podido usar la cámara. Sal y vuelve a intentarlo.",
   "serviceConsentMissing": "Falta firma",
+  "serviceQuestionnaireFirst": "{service} no se inicia hasta que responda el cuestionario de salud. Si hoy no se le va a pedir, omítelo con su motivo.",
+  "@serviceQuestionnaireFirst": {
+    "placeholders": {
+      "service": {
+        "type": "String"
+      }
+    }
+  },
   "flowBeforeStart": "ANTES DE EMPEZAR",
   "flowLoadError": "No se han podido cargar los pasos de la cita.",
+  "consentCoverTag": "Vigente",
+  "consentCoverDetail": "Firmado el {signed} · vale hasta el {until}",
+  "@consentCoverDetail": {
+    "placeholders": {
+      "signed": {
+        "type": "String"
+      },
+      "until": {
+        "type": "String"
+      }
+    }
+  },
+  "consentAskAgain": "Pedir que firme de nuevo",
+  "consentAskAgainTitle": "¿Pedir que firme de nuevo?",
+  "consentAskAgainWarning": "El consentimiento de {service} sigue vigente, pero volverá a firmarlo en esta cita antes de empezar. No se puede deshacer.",
+  "@consentAskAgainWarning": {
+    "placeholders": {
+      "service": {
+        "type": "String"
+      }
+    }
+  },
+  "consentAskAgainConfirm": "Sí, pedir la firma",
   "stepPhotosBefore": "Fotos de antes",
   "stepSessionNotes": "Notas de la sesión",
   "stepPhotosAfter": "Fotos de después",

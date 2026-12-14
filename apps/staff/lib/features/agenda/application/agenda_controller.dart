@@ -225,6 +225,13 @@ class AgendaController extends Notifier<AgendaState> {
     ),
   );
 
+  /// Pide firmar de nuevo el consentimiento de un servicio que lo tenía vigente de otro
+  /// día. Devuelve por qué no se ha podido, o `null`.
+  Future<AgendaFailure?> requestConsentAgain(
+    String appointmentId,
+    String lineId,
+  ) => _advance(() => _gateway.requestConsentAgain(appointmentId, lineId));
+
   /// Da por completos los datos de la clienta de una cita, que acaban de rectificarse.
   /// Devuelve por qué no se ha podido, o `null`.
   Future<AgendaFailure?> completeRegistration(String appointmentId) =>

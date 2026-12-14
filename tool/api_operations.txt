@@ -56,6 +56,7 @@ listAwaitingConsent
 completeFlowRegistration
 listSkipReasons
 skipFlowStep
+requestConsentAgain
 
 # Modo clienta
 getClientMode
@@ -195,6 +196,7 @@ deleteResourceBlock
 listTemplates
 createTemplate
 updateTemplate
+setConsentValidity
 discardTemplate
 discardTemplateDraft
 saveTemplateDraft

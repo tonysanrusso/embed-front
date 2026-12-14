@@ -36,7 +36,12 @@ class VisitService {
     required this.professionalName,
     this.performed = true,
     this.notPerformedReason,
+    this.coveringConsent,
   });
+
+  /// El consentimiento firmado otro día que seguía vigente cuando llegó: por él, en esta
+  /// cita no firmó. `null` si no hubo.
+  final ({String documentId, DateTime signedOn})? coveringConsent;
 
   /// El servicio dentro de la cita: con él van su nota, su consentimiento, sus fotos y
   /// sus respuestas.

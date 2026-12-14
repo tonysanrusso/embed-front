@@ -84,8 +84,10 @@ import 'package:embed_api/src/model/clinical_rules.dart';
 import 'package:embed_api/src/model/clinical_summary_response.dart';
 import 'package:embed_api/src/model/closure_create_request.dart';
 import 'package:embed_api/src/model/closure_response.dart';
+import 'package:embed_api/src/model/consent_cover.dart';
 import 'package:embed_api/src/model/consent_form.dart';
 import 'package:embed_api/src/model/consent_signature_request.dart';
+import 'package:embed_api/src/model/consent_validity_request.dart';
 import 'package:embed_api/src/model/credit_movement_response.dart';
 import 'package:embed_api/src/model/credit_refund_request.dart';
 import 'package:embed_api/src/model/data_export_response.dart';
@@ -496,10 +498,14 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return ClosureCreateRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ClosureResponse':
           return ClosureResponse.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'ConsentCover':
+          return ConsentCover.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ConsentForm':
           return ConsentForm.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ConsentSignatureRequest':
           return ConsentSignatureRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'ConsentValidityRequest':
+          return ConsentValidityRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'CreditMovementResponse':
           return CreditMovementResponse.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'CreditOrigin':

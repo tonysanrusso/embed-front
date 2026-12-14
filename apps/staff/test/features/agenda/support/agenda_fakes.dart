@@ -72,6 +72,12 @@ class FakeAgendaGateway implements AgendaGateway {
   LineStatus anaLine = LineStatus.pending;
   bool anaConsent = false;
 
+  /// El consentimiento de otro día que cubre el servicio de Ana; con él no lo exige.
+  ConsentCover? anaCover;
+
+  /// Los servicios de los que se ha pedido firmar de nuevo.
+  final consentAskedAgain = <String>[];
+
   /// Cómo está el segundo servicio de Ana, una manicura con Marta; `null` si solo tiene
   /// el primero.
   LineStatus? anaSecondLine;
@@ -336,7 +342,8 @@ class FakeAgendaGateway implements AgendaGateway {
                 startMinute: 10 * 60,
                 price: 90,
                 status: anaLine,
-                requiresConsent: anaConsent,
+                requiresConsent: anaConsent && anaCover == null,
+                consentCover: anaCover,
               ),
               if (anaSecondLine case final second?)
                 AppointmentService(
@@ -540,12 +547,17 @@ class FakeAgendaGateway implements AgendaGateway {
     String? pin,
   }) async {
     _failIfAsked();
-    // Como en el servidor: con consentimiento, solo con el PIN de su profesional.
-    if (anaConsent) {
+    // Como en el servidor: con consentimiento, solo con el PIN de su profesional. Si lo
+    // cubre uno vigente de otro día, se inicia como uno sin consentimiento.
+    if (anaConsent && anaCover == null) {
       pins.add(pin);
       if (pin != carlaPin) {
         throw const AgendaFailure(AgendaFailureReason.wrongPin);
       }
+    }
+    // Sin el cuestionario de salud respondido u omitido, tampoco.
+    if (lineId == 'linea-ana' && _anaQuestionnaireMissing) {
+      throw const AgendaFailure(AgendaFailureReason.outdated);
     }
     // Y con alertas, sin confirmación no empieza.
     if ((anaAlerts != null || alertsAppearOnStart) && !alertsAcknowledged) {
@@ -638,12 +650,21 @@ class FakeAgendaGateway implements AgendaGateway {
     removedBlocks.add(blockId);
   }
 
+  /// El servicio de Ana pide el cuestionario de salud: como en el servidor, mientras siga
+  /// pendiente no se inicia.
+  bool get _anaQuestionnaireMissing => anaSteps.any(
+    (step) => step.kind == VisitStepKind.healthQuestionnaire && step.pending,
+  );
+
   @override
   Future<VisitFlow> flow(String appointmentId) async => VisitFlow(
     steps: appointmentId == anaId ? anaSteps : const [],
     consentSigned: {
       if (!anaConsent || anaConsentSigned) 'linea-ana',
       'linea-paso',
+    },
+    questionnaireMissing: {
+      if (appointmentId == anaId && _anaQuestionnaireMissing) 'linea-ana',
     },
   );
 
@@ -655,6 +676,25 @@ class FakeAgendaGateway implements AgendaGateway {
         description: 'La clienta no quiso fotos',
       ),
   ];
+
+  @override
+  Future<void> requestConsentAgain(String appointmentId, String lineId) async {
+    _failIfAsked();
+    consentAskedAgain.add(lineId);
+    // Como el servidor: deja de estar cubierto, lo exige y nace su paso, pendiente.
+    anaCover = null;
+    anaConsent = true;
+    anaSteps = [
+      ...anaSteps,
+      const VisitStep(
+        id: 'paso-consentimiento',
+        lineId: 'linea-ana',
+        kind: VisitStepKind.consent,
+        actor: VisitStepActor.client,
+        status: VisitStepStatus.pending,
+      ),
+    ];
+  }
 
   @override
   Future<void> skipStep(

@@ -1917,6 +1917,24 @@ abstract class AppLocalizations {
   /// **'Sin cerrar'**
   String get documentUnsealed;
 
+  /// No description provided for @documentValidUntil.
+  ///
+  /// In es, this message translates to:
+  /// **'Vale hasta el {day}'**
+  String documentValidUntil(String day);
+
+  /// No description provided for @documentExpiredOn.
+  ///
+  /// In es, this message translates to:
+  /// **'Caducó el {day}'**
+  String documentExpiredOn(String day);
+
+  /// No description provided for @visitConsentCovered.
+  ///
+  /// In es, this message translates to:
+  /// **'No firmó en esta cita: seguía vigente el del {day}.'**
+  String visitConsentCovered(String day);
+
   /// No description provided for @visitTitle.
   ///
   /// In es, this message translates to:
@@ -3692,6 +3710,78 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Abrir'**
   String get documentsOpen;
+
+  /// No description provided for @consentValidityCard.
+  ///
+  /// In es, this message translates to:
+  /// **'CADA CUÁNTO SE FIRMA'**
+  String get consentValidityCard;
+
+  /// No description provided for @consentEveryVisit.
+  ///
+  /// In es, this message translates to:
+  /// **'En cada cita'**
+  String get consentEveryVisit;
+
+  /// No description provided for @consentEveryVisitDetail.
+  ///
+  /// In es, this message translates to:
+  /// **'Se firma cada vez que viene a hacérselo.'**
+  String get consentEveryVisitDetail;
+
+  /// No description provided for @consentLasts.
+  ///
+  /// In es, this message translates to:
+  /// **'Una vez, y vale un tiempo'**
+  String get consentLasts;
+
+  /// No description provided for @consentLastsDetail.
+  ///
+  /// In es, this message translates to:
+  /// **'Se firma la primera vez. Mientras siga vigente no se vuelve a pedir para ese servicio.'**
+  String get consentLastsDetail;
+
+  /// No description provided for @consentLastsBefore.
+  ///
+  /// In es, this message translates to:
+  /// **'Vale'**
+  String get consentLastsBefore;
+
+  /// No description provided for @consentMonths.
+  ///
+  /// In es, this message translates to:
+  /// **'Meses'**
+  String get consentMonths;
+
+  /// No description provided for @consentLastsAfter.
+  ///
+  /// In es, this message translates to:
+  /// **'desde el día en que se firma'**
+  String get consentLastsAfter;
+
+  /// No description provided for @consentMonthsRange.
+  ///
+  /// In es, this message translates to:
+  /// **'De 1 a {max} meses.'**
+  String consentMonthsRange(int max);
+
+  /// No description provided for @consentValidityHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo siguen todos los servicios que piden este documento, desde la siguiente llegada.'**
+  String get consentValidityHint;
+
+  /// No description provided for @consentLastsMonths.
+  ///
+  /// In es, this message translates to:
+  /// **'{months, plural, one{Vale 1 mes} other{Vale {months} meses}}'**
+  String consentLastsMonths(int months);
+
+  /// No description provided for @catalogConsentValidity.
+  ///
+  /// In es, this message translates to:
+  /// **'Cada cuánto se firma lo dice su documento: {rule}. Se cambia en Ajustes › Documentos.'**
+  String catalogConsentValidity(String rule);
 
   /// No description provided for @documentsAdd.
   ///
@@ -6741,6 +6831,12 @@ abstract class AppLocalizations {
   /// **'Falta firma'**
   String get serviceConsentMissing;
 
+  /// No description provided for @serviceQuestionnaireFirst.
+  ///
+  /// In es, this message translates to:
+  /// **'{service} no se inicia hasta que responda el cuestionario de salud. Si hoy no se le va a pedir, omítelo con su motivo.'**
+  String serviceQuestionnaireFirst(String service);
+
   /// No description provided for @flowBeforeStart.
   ///
   /// In es, this message translates to:
@@ -6752,6 +6848,42 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'No se han podido cargar los pasos de la cita.'**
   String get flowLoadError;
+
+  /// No description provided for @consentCoverTag.
+  ///
+  /// In es, this message translates to:
+  /// **'Vigente'**
+  String get consentCoverTag;
+
+  /// No description provided for @consentCoverDetail.
+  ///
+  /// In es, this message translates to:
+  /// **'Firmado el {signed} · vale hasta el {until}'**
+  String consentCoverDetail(String signed, String until);
+
+  /// No description provided for @consentAskAgain.
+  ///
+  /// In es, this message translates to:
+  /// **'Pedir que firme de nuevo'**
+  String get consentAskAgain;
+
+  /// No description provided for @consentAskAgainTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Pedir que firme de nuevo?'**
+  String get consentAskAgainTitle;
+
+  /// No description provided for @consentAskAgainWarning.
+  ///
+  /// In es, this message translates to:
+  /// **'El consentimiento de {service} sigue vigente, pero volverá a firmarlo en esta cita antes de empezar. No se puede deshacer.'**
+  String consentAskAgainWarning(String service);
+
+  /// No description provided for @consentAskAgainConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'Sí, pedir la firma'**
+  String get consentAskAgainConfirm;
 
   /// No description provided for @stepPhotosBefore.
   ///

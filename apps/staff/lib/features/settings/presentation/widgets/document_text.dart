@@ -93,6 +93,14 @@ DocumentState templateState(
   );
 }
 
+/// Cada cuánto se firma un consentimiento, en pocas palabras: «En cada cita» o «Vale 12
+/// meses».
+String consentValidityText(AppLocalizations l10n, CenterTemplate template) =>
+    switch (template.consentValidityMonths) {
+      null => l10n.consentEveryVisit,
+      final months => l10n.consentLastsMonths(months),
+    };
+
 /// La versión en uso, con su número y su día: «Versión 2, publicada el 12 nov 2026.»
 String templateVersionLine(
   AppLocalizations l10n,

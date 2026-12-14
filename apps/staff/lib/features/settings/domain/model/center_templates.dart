@@ -28,11 +28,19 @@ class CenterTemplate {
     required this.libraryUpdate,
     this.current,
     this.draft,
+    this.consentValidityMonths,
   });
+
+  /// Más allá de cinco años ya no es un plazo: es no volver a pedirlo.
+  static const maxConsentValidityMonths = 60;
 
   final String id;
   final TemplateKind kind;
   final String name;
+
+  /// Solo en un consentimiento: los meses que vale una vez firmado para un servicio.
+  /// `null` si se firma en cada cita.
+  final int? consentValidityMonths;
 
   /// `false` si el centro ha dejado de usarlo.
   final bool active;

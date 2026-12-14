@@ -520,8 +520,16 @@ recepción solo la consulta.
 
 Con la visita ya terminada, los pasos de antes de empezar se siguen viendo, pero como lo
 que fueron: el bloque se titula «Lo de antes de empezar» y lo que quedó pendiente dice
-«No se hizo», sin a quién le tocaba (`VisitStepsList.visitOver`). El servicio se puede
-iniciar sin la política de privacidad ni el cuestionario; solo el consentimiento lo impide.
+«No se hizo», sin a quién le tocaba (`VisitStepsList.visitOver`).
+
+**Qué impide iniciar un servicio.** Dos cosas, y las dos las decide el servidor: su
+consentimiento sin firmar, que nadie puede omitir, y el cuestionario de salud sin responder
+si ese servicio lo pide (`VisitFlow.questionnaireMissing`). El cuestionario sí se puede
+omitir con su motivo, que queda apuntado: lo que no puede es quedarse sin mirar. Mientras
+falta, el panel no ofrece «Iniciar» y dice por qué («… no se inicia hasta que responda el
+cuestionario de salud. Si hoy no se le va a pedir, omítelo con su motivo.»), para que no
+parezca que falta el botón. Los servicios de la cita que no lo piden no esperan por él. La
+política de privacidad y la autorización de fotos no frenan el inicio.
 
 Si a la clienta le faltan datos que su servicio exige, «Completar sus datos» se ofrece a
 quien puede marcar su llegada: recepción, o quien la atiende. Así, sin nadie en recepción,
@@ -609,6 +617,21 @@ siguiente es **entregarle la tablet**.
   lo inicia la profesional que lo realiza, con su **PIN**, que equivale a su firma en el
   documento. A los demás el panel les dice de quién es. El PIN se pide en el centro de la
   pantalla, junto a las alertas de la clienta si las tiene.
+- **Un consentimiento que sigue vigente no se vuelve a pedir.** Cada documento de
+  consentimiento dice, en Ajustes › Documentos, si se firma «En cada cita» (como nace) o
+  «Una vez, y vale un tiempo», con sus meses (`ConsentValidityCard`,
+  `CenterTemplate.consentValidityMonths`). Con plazo, a quien ya lo firmó para ese mismo
+  servicio no se le pide mientras valga: al llegar, el servidor lo decide y la cita lo
+  trae (`AppointmentService.consentCover`). El panel lo dice entre los pasos —«Vigente»,
+  «Firmado el 3 nov 2026 · vale hasta el 3 nov 2027» (`VisitStepsList.covered`)—, para
+  que nadie se pregunte por qué la tablet no lo ha pedido; si era lo único por firmar, la
+  tablet ni se entrega, y el servicio se inicia como uno sin consentimiento: sin PIN, y
+  recepción en nombre de la profesional. Si algo ha cambiado, «Pedir que firme de nuevo»
+  (recepción o quien hace ese servicio), confirmándolo porque no tiene vuelta atrás:
+  vuelve a ser lo primero. En la ficha, cada consentimiento con plazo dice «Vale hasta
+  el…» o «Caducó el…», y la cita en la que no firmó, «No firmó en esta cita: seguía
+  vigente el del…», con «Ver» para abrir aquel documento. Al elegir el consentimiento de
+  un servicio, en el catálogo, se recuerda la regla de su documento.
 
 ### Finalizar con las notas de la sesión
 
@@ -836,7 +859,8 @@ realiza servicios tiene «Mi día». Por cuál empieza, en
   visor (`pdfx`) lo guarda en la carpeta temporal mientras lo pinta, y la app lo borra al
   cerrarlo y al arrancar (`core/files/viewed_pdfs.dart`). Un
   consentimiento cuyo servicio aún no ha empezado, o no llegó a hacerse, lleva «Sin
-  cerrar» y se lee igual: el PDF lo dice y no lleva la confirmación de la profesional. Las
+  cerrar» y se lee igual: el PDF lo dice y no lleva la confirmación de la profesional (y
+  por eso no vale para otra cita, aunque su documento tenga plazo). Las
   fotos salen por visita, con las de antes y las de después una al lado de la otra; tocar
   una la abre a pantalla completa. Se piden al verlas y no se guardan en la tablet.
 

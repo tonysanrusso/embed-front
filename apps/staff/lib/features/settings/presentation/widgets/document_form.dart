@@ -13,6 +13,7 @@ import '../../application/documents_editor.dart';
 import '../../application/settings_ports.dart';
 import '../../domain/model/center_templates.dart';
 import '../../domain/model/settings_failure.dart';
+import 'consent_validity_card.dart';
 import 'document_text.dart';
 import 'settings_card.dart';
 import 'settings_failure_text.dart';
@@ -463,6 +464,11 @@ class _DocumentFormState extends ConsumerState<DocumentForm> {
             ],
           ),
         ),
+        // Cada cuánto se firma no es parte del texto: va aparte y se guarda solo.
+        if (template != null && kind == TemplateKind.consent) ...[
+          const SizedBox(height: 14),
+          ConsentValidityCard(template: template),
+        ],
         if (template != null) ...[
           const SizedBox(height: 14),
           SettingsFrame(

@@ -318,7 +318,37 @@ class _ServiceCard extends StatelessWidget {
     final failed =
         (record != null && record.hasError && !record.hasValue) ||
         (documents != null && documents.hasError && !documents.hasValue);
+    // No firmó en esta cita porque lo cubría uno de otro día: se dice, y se abre ese.
+    final covering = service.coveringConsent;
+    final coveringDocument = covering == null
+        ? null
+        : documents?.value
+              ?.where((document) => document.id == covering.documentId)
+              .firstOrNull;
     final sections = <Widget>[
+      if (consent == null && covering != null)
+        _Section(
+          label: l10n.visitConsent,
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  l10n.visitConsentCovered(
+                    DateFormat.yMMMd(locale).format(covering.signedOn),
+                  ),
+                  style: text.bodyMedium?.copyWith(color: AppColors.inkSoft),
+                ),
+              ),
+              if (coveringDocument != null) ...[
+                const SizedBox(width: 8),
+                TextButton(
+                  onPressed: () => onOpenDocument(coveringDocument),
+                  child: Text(l10n.documentOpen),
+                ),
+              ],
+            ],
+          ),
+        ),
       if (consent != null)
         _Section(
           label: l10n.visitConsent,

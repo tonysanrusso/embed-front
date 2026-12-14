@@ -26,6 +26,10 @@ abstract interface class DocumentsGateway {
   /// Le cambia el nombre, o deja de usarlo o lo recupera.
   Future<void> update(String id, {required String name, required bool active});
 
+  /// Dice cada cuánto se firma un consentimiento: [months] meses que vale una vez firmado,
+  /// o `null` para firmarlo en cada cita.
+  Future<void> setConsentValidity(String id, int? months);
+
   /// Borra uno que nunca se ha publicado: nadie lo ha visto. Uno publicado no se borra.
   Future<void> discard(String id);
 

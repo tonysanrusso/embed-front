@@ -35,6 +35,8 @@ class TemplateResponse {
 
     required  this.baseUpdateAvailable,
 
+     this.consentValidityMonths,
+
      this.current,
 
      this.draft,
@@ -126,6 +128,19 @@ class TemplateResponse {
 
 
 
+      /// Solo en un consentimiento. Los meses que vale una vez firmado para un servicio. Falta si se firma en cada cita. 
+  @JsonKey(
+    
+    name: r'consentValidityMonths',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final int? consentValidityMonths;
+
+
+
       /// La version en uso. Falta mientras la plantilla solo tiene un borrador.
   @JsonKey(
     
@@ -163,6 +178,7 @@ class TemplateResponse {
       other.active == active &&
       other.usable == usable &&
       other.baseUpdateAvailable == baseUpdateAvailable &&
+      other.consentValidityMonths == consentValidityMonths &&
       other.current == current &&
       other.draft == draft;
 
@@ -175,6 +191,7 @@ class TemplateResponse {
         active.hashCode +
         usable.hashCode +
         baseUpdateAvailable.hashCode +
+        consentValidityMonths.hashCode +
         current.hashCode +
         draft.hashCode;
 

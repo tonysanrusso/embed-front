@@ -1,12 +1,20 @@
 import 'photo_moment.dart';
 import 'visit_step.dart';
 
-/// El flujo guiado de una cita: sus pasos, en el orden en que se recorren, y qué servicios
-/// tienen ya su consentimiento.
+/// El flujo guiado de una cita: sus pasos, en el orden en que se recorren, qué servicios
+/// tienen ya su consentimiento y a cuáles les falta el cuestionario de salud.
 class VisitFlow {
-  const VisitFlow({required this.steps, required this.consentSigned});
+  const VisitFlow({
+    required this.steps,
+    required this.consentSigned,
+    this.questionnaireMissing = const {},
+  });
 
   final List<VisitStep> steps;
+
+  /// Servicios que piden el cuestionario de salud mientras sigue sin responder ni omitir.
+  /// Hasta entonces no se pueden iniciar; los demás de la cita no esperan por él.
+  final Set<String> questionnaireMissing;
 
   /// Servicios que no requieren consentimiento o que ya lo tienen firmado en esta cita.
   /// Sin él no se pueden iniciar.

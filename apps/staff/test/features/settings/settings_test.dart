@@ -3841,10 +3841,64 @@ void main() {
           find.widgetWithText(TextField, 'Nombre del documento'),
           'Láser diodo',
         );
-        await reach(tester, find.widgetWithText(OutlinedButton, 'Guardar'));
+        // El «Guardar» del nombre: el de arriba es el de cada cuánto se firma.
+        await reach(
+          tester,
+          find.widgetWithText(OutlinedButton, 'Guardar').last,
+        );
         expect(documents.byId('t2').name, 'Láser diodo');
       },
     );
+
+    testWidgets(
+      'un consentimiento dice cada cuánto se firma: en cada cita, o una vez y vale unos meses',
+      (tester) async {
+        await openDocuments(tester);
+        // En la lista, el que está en uso dice su regla; lo que no es un consentimiento, no.
+        expect(find.textContaining('En cada cita'), findsOneWidget);
+        await reach(tester, find.widgetWithText(TextButton, 'Abrir').at(1));
+        expect(find.text('CADA CUÁNTO SE FIRMA'), findsOneWidget);
+
+        OutlinedButton save() => tester.widget<OutlinedButton>(
+          find.widgetWithText(OutlinedButton, 'Guardar').first,
+        );
+        // Como está no hay nada que guardar; y «vale un tiempo» sin decir cuánto, tampoco.
+        expect(save().onPressed, isNull);
+        await reach(tester, find.text('Una vez, y vale un tiempo'));
+        expect(save().onPressed, isNull);
+        await tester.enterText(find.widgetWithText(TextField, 'Meses'), '0');
+        await tester.pumpAndSettle();
+        expect(save().onPressed, isNull);
+
+        await tester.enterText(find.widgetWithText(TextField, 'Meses'), '12');
+        await tester.pumpAndSettle();
+        await reach(
+          tester,
+          find.widgetWithText(OutlinedButton, 'Guardar').first,
+        );
+        expect(documents.byId('t2').consentValidityMonths, 12);
+        expect(find.text('Guardado'), findsOneWidget);
+        // No es parte del texto: no deja nada por publicar.
+        expect(documents.byId('t2').draft, isNull);
+
+        // Y se vuelve a pedir en cada cita.
+        await reach(tester, find.text('En cada cita'));
+        await reach(
+          tester,
+          find.widgetWithText(OutlinedButton, 'Guardar').first,
+        );
+        expect(documents.byId('t2').consentValidityMonths, isNull);
+      },
+    );
+
+    testWidgets('solo un consentimiento dice cada cuánto se firma', (
+      tester,
+    ) async {
+      await openDocuments(tester);
+      // La política de privacidad se acepta una vez; no lleva esa regla.
+      await reach(tester, find.widgetWithText(TextButton, 'Abrir').first);
+      expect(find.text('CADA CUÁNTO SE FIRMA'), findsNothing);
+    });
 
     testWidgets(
       'los cambios guardados de un texto ya publicado se pueden descartar',

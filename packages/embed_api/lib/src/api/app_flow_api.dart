@@ -632,6 +632,86 @@ _responseData = rawData == null ? null : deserialize<AppointmentFlowResponse, Ap
     );
   }
 
+  /// Pide firmar de nuevo un consentimiento que seguia vigente
+  /// Recepcion, un administrador o la profesional de ese servicio. Para cuando algo ha cambiado (un embarazo, una medicacion) o quien atiende lo prefiere: el servicio, que no pedia firma porque lo cubria un consentimiento vigente (&#x60;consentCover&#x60;), vuelve a exigirla en esta cita, con su paso pendiente. Solo con la clienta en el centro y antes de empezar el servicio (&#x60;ERR-APT-4223&#x60;); a quien no le toca, &#x60;ERR-APT-403&#x60;. 
+  ///
+  /// Parameters:
+  /// * [id] - Identificador del recurso (UUID)
+  /// * [lineId] - Identificador del servicio (linea) dentro de la cita
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [AppointmentFlowResponse] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<AppointmentFlowResponse>> requestConsentAgain({ 
+    required String id,
+    required String lineId,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/app/appointments/{id}/lines/{lineId}/consent-renewal'.replaceAll('{' r'id' '}', id.toString()).replaceAll('{' r'lineId' '}', lineId.toString());
+    final _options = Options(
+      method: r'POST',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearerAuth',
+          },
+        ],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    AppointmentFlowResponse? _responseData;
+
+    try {
+final rawData = _response.data;
+_responseData = rawData == null ? null : deserialize<AppointmentFlowResponse, AppointmentFlowResponse>(rawData, 'AppointmentFlowResponse', growable: true);
+
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<AppointmentFlowResponse>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
   /// Omite un paso
   /// Cualquier paso que no sea el consentimiento se puede omitir, con un motivo de la lista del centro (&#x60;reasonId&#x60;) o uno escrito (&#x60;reasonText&#x60;). Queda guardado quien lo omitio y cuando, y aparece en el registro de auditoria y en el informe de cumplimiento.  El consentimiento no se puede omitir: ningun rol puede saltarse ese bloqueo (&#x60;ERR-APT-4230&#x60;). 
   ///

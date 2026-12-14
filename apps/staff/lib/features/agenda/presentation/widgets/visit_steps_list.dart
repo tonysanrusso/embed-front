@@ -5,21 +5,34 @@ import '../../../../core/ui/client_words.dart';
 import 'package:embed_shared/ui/app_colors.dart';
 import 'package:embed_shared/ui/widgets/status_tag.dart';
 
+import 'package:intl/intl.dart';
+
 import '../../../../l10n/app_localizations.dart';
+import '../../domain/model/appointment_service.dart';
 import '../../domain/model/visit_step.dart';
 import 'visit_step_label.dart';
 
 /// Lo que hay que resolver antes de que la clienta pase a cabina: cada paso, si ya está
-/// hecho y, si no, a quién le toca.
+/// hecho y, si no, a quién le toca. Y los consentimientos que no se le piden porque los
+/// firmó otro día y siguen vigentes: se dicen, para que nadie se pregunte por qué.
 class VisitStepsList extends StatelessWidget {
   const VisitStepsList({
     required this.steps,
     required this.serviceNames,
     required this.visitOver,
+    this.covered = const [],
+    this.onAskAgain,
     super.key,
   });
 
   final List<VisitStep> steps;
+
+  /// Los servicios cuyo consentimiento sigue vigente de otro día.
+  final List<AppointmentService> covered;
+
+  /// Pide firmar de nuevo el de ese servicio; devuelve `null` si quien mira no puede, o
+  /// si ya no ha lugar.
+  final VoidCallback? Function(AppointmentService service)? onAskAgain;
 
   /// La visita ya ha terminado: lo que falta ya no le toca a nadie, quedó sin hacer.
   final bool visitOver;
@@ -87,9 +100,66 @@ class VisitStepsList extends StatelessWidget {
               ],
             ),
           ),
+        for (final service in covered) ...[
+          ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 40),
+            child: Row(
+              children: [
+                const _Mark(status: VisitStepStatus.done),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.stepConsent(service.serviceName),
+                        style: text.bodyLarge?.copyWith(
+                          fontWeight: FontWeight.w500,
+                          color: AppColors.inkMuted,
+                        ),
+                      ),
+                      Text(
+                        l10n.consentCoverDetail(
+                          _day(context, service.consentCover!.signedOn),
+                          _day(context, service.consentCover!.validUntil),
+                        ),
+                        style: text.bodySmall?.copyWith(
+                          color: AppColors.inkMuted,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 12),
+                StatusTag(l10n.consentCoverTag, tone: StatusTone.positive),
+              ],
+            ),
+          ),
+          if (onAskAgain?.call(service) case final ask?)
+            Padding(
+              padding: const EdgeInsets.only(left: 34, top: 2, bottom: 6),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton(
+                  onPressed: ask,
+                  style: TextButton.styleFrom(
+                    minimumSize: const Size(0, 36),
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                  child: Text(l10n.consentAskAgain),
+                ),
+              ),
+            ),
+        ],
       ],
     );
   }
+
+  /// «3 nov 2026».
+  static String _day(BuildContext context, DateTime day) =>
+      DateFormat.yMMMd(Localizations.localeOf(context).toLanguageTag())
+          .format(day);
 }
 
 /// El círculo de un paso: lleno si está hecho, tachado si se omitió y vacío si falta.

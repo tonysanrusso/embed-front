@@ -56,6 +56,15 @@ class DocumentsEditor {
   Future<void> setActive(CenterTemplate template, {required bool active}) =>
       _update(template, name: template.name, active: active);
 
+  /// Dice cada cuánto se firma un consentimiento: en cada cita (`null`) o una vez, valiendo
+  /// esos meses. Vale desde la siguiente llegada.
+  Future<void> setConsentValidity(CenterTemplate template, int? months) async {
+    await _ref
+        .read(documentsGatewayProvider)
+        .setConsentValidity(template.id, months);
+    _ref.invalidate(centerTemplatesProvider);
+  }
+
   /// Borra uno que nunca se ha publicado. Si venía de la biblioteca, vuelve a estar ahí.
   Future<void> discard(CenterTemplate template) async {
     await _ref.read(documentsGatewayProvider).discard(template.id);

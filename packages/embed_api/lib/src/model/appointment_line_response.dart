@@ -4,6 +4,7 @@
 
 // ignore_for_file: unused_element
 import 'package:embed_api/src/model/appointment_phase.dart';
+import 'package:embed_api/src/model/consent_cover.dart';
 import 'package:embed_api/src/model/appointment_line_status.dart';
 import 'package:embed_api/src/model/price_source.dart';
 import 'package:json_annotation/json_annotation.dart';
@@ -60,6 +61,8 @@ class AppointmentLineResponse {
     required  this.phases,
 
     required  this.requiresConsent,
+
+     this.consentCover,
 
      this.unbooked,
   });
@@ -300,7 +303,7 @@ class AppointmentLineResponse {
 
 
 
-      /// El servicio no puede empezar sin su consentimiento firmado en esta cita, y solo lo inicia su profesional, con su PIN. Hasta que la clienta llega es lo que el catalogo decia al reservar; al llegar se fija con lo que el catalogo exige ese dia, igual que el resto de los pasos de la cita. 
+      /// El servicio no puede empezar sin su consentimiento firmado en esta cita, y solo lo inicia su profesional, con su PIN. Hasta que la clienta llega es lo que el catalogo decia al reservar; al llegar se fija con lo que el catalogo exige ese dia, igual que el resto de los pasos de la cita. Es false tambien cuando lo cubre un consentimiento vigente (`consentCover`). 
   @JsonKey(
     
     name: r'requiresConsent',
@@ -310,6 +313,19 @@ class AppointmentLineResponse {
 
 
   final bool requiresConsent;
+
+
+
+      /// El consentimiento que la clienta ya firmo otro dia para este mismo servicio y que seguia valiendo al llegar: por eso en esta cita no firma, y el servicio se inicia como uno sin consentimiento. Falta si no hay ninguno. 
+  @JsonKey(
+    
+    name: r'consentCover',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final ConsentCover? consentCover;
 
 
 
@@ -350,6 +366,7 @@ class AppointmentLineResponse {
       other.notPerformedReason == notPerformedReason &&
       other.phases == phases &&
       other.requiresConsent == requiresConsent &&
+      other.consentCover == consentCover &&
       other.unbooked == unbooked;
 
     @override
@@ -374,6 +391,7 @@ class AppointmentLineResponse {
         notPerformedReason.hashCode +
         phases.hashCode +
         requiresConsent.hashCode +
+        consentCover.hashCode +
         unbooked.hashCode;
 
   factory AppointmentLineResponse.fromJson(Map<String, dynamic> json) => _$AppointmentLineResponseFromJson(json);

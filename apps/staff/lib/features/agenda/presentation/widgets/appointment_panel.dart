@@ -30,7 +30,9 @@ import '../../domain/model/visit_flow.dart';
 import '../../domain/model/visit_outcome.dart';
 import '../../domain/model/visit_step.dart';
 import '../session_task.dart';
-import 'choice_card.dart';
+
+import 'package:embed_shared/ui/widgets/choice_card.dart';
+
 import 'consent_start.dart';
 import 'panel_prompt.dart';
 import 'skip_step_prompt.dart';
@@ -125,6 +127,13 @@ final class _AlertsPrompt extends _Prompt {
 /// Un servicio no se va a realizar: hace falta el motivo.
 final class _DropPrompt extends _Prompt {
   const _DropPrompt(this.service);
+
+  final AppointmentService service;
+}
+
+/// Se va a pedir firmar de nuevo un consentimiento que seguía vigente.
+final class _ConsentAgainPrompt extends _Prompt {
+  const _ConsentAgainPrompt(this.service);
 
   final AppointmentService service;
 }
@@ -312,6 +321,10 @@ class _AppointmentPanelState extends ConsumerState<AppointmentPanel> {
             (flow?.consentSigned.contains(service.lineId) ?? false))) {
       return null;
     }
+    // Con el cuestionario de salud sin responder ni omitir, tampoco: el servidor lo rechaza.
+    if (flow?.questionnaireMissing.contains(service.lineId) ?? false) {
+      return null;
+    }
     return () => _start(service);
   }
 
@@ -353,6 +366,15 @@ class _AppointmentPanelState extends ConsumerState<AppointmentPanel> {
         : null;
     final flow = flowState?.value;
     final beforeCabin = flow?.beforeCabin ?? const <VisitStep>[];
+    // Los consentimientos que no se le piden hoy porque los firmó otro día y siguen
+    // vigentes. Solo mientras el servicio no ha empezado: después ya es historia.
+    final covered = [
+      for (final service in appointment.services)
+        if (service.consentCover != null &&
+            service.status == LineStatus.pending &&
+            appointment.attending)
+          service,
+    ];
     final serviceNames = {
       for (final service in appointment.services)
         service.lineId: service.serviceName,
@@ -368,6 +390,7 @@ class _AppointmentPanelState extends ConsumerState<AppointmentPanel> {
           flow: flow,
           flowFailed: flowState != null && flowState.hasError && flow == null,
           beforeCabin: beforeCabin,
+          covered: covered,
           serviceNames: serviceNames,
           failure: failure,
           phone: phone,
@@ -398,6 +421,7 @@ class _AppointmentPanelState extends ConsumerState<AppointmentPanel> {
     required VisitFlow? flow,
     required bool flowFailed,
     required List<VisitStep> beforeCabin,
+    required List<AppointmentService> covered,
     required Map<String, String> serviceNames,
     required AgendaFailure? failure,
     required String? phone,
@@ -482,12 +506,21 @@ class _AppointmentPanelState extends ConsumerState<AppointmentPanel> {
                     child: ListView(
                       padding: EdgeInsets.zero,
                       children: [
-                        if (beforeCabin.isNotEmpty) ...[
+                        if (beforeCabin.isNotEmpty || covered.isNotEmpty) ...[
                           VisitStepsList(
                             steps: beforeCabin,
                             serviceNames: serviceNames,
                             visitOver:
                                 appointment.visit == VisitStatus.completed,
+                            covered: covered,
+                            // Recepción, o quien hace ese servicio; y sin otra pregunta
+                            // abierta en el panel.
+                            onAskAgain: (service) =>
+                                _busy ||
+                                    _prompt != null ||
+                                    !widget.viewer.mayAdvance(service)
+                                ? null
+                                : () => _ask(_ConsentAgainPrompt(service)),
                           ),
                           const SizedBox(height: 18),
                         ] else if (flowFailed) ...[
@@ -609,6 +642,28 @@ class _AppointmentPanelState extends ConsumerState<AppointmentPanel> {
                       text,
                       appointment,
                       prompt.service,
+                    ),
+                    final _ConsentAgainPrompt prompt => PanelPrompt(
+                      title: l10n.consentAskAgainTitle,
+                      confirmLabel: l10n.consentAskAgainConfirm,
+                      irreversible: false,
+                      onConfirm: _busy
+                          ? null
+                          : () => _advance(
+                              () => _controller.requestConsentAgain(
+                                widget.appointment.id,
+                                prompt.service.lineId,
+                              ),
+                            ),
+                      onBack: _busy ? null : _back,
+                      children: [
+                        Text(
+                          l10n.consentAskAgainWarning(
+                            prompt.service.serviceName,
+                          ),
+                          style: text.bodyMedium,
+                        ),
+                      ],
                     ),
                     _SkipPrompt() => SkipStepPrompt(
                       steps: flow?.skippable ?? const [],
@@ -883,6 +938,16 @@ class _AppointmentPanelState extends ConsumerState<AppointmentPanel> {
               style: big,
               child: advanceLabel,
             ),
+          const SizedBox(height: 12),
+        ] else if (startsNext &&
+            flow != null &&
+            flow.questionnaireMissing.contains(next.lineId)) ...[
+          // Que no parezca que falta el botón: se dice qué lo frena y cómo se resuelve.
+          Text(
+            l10n.serviceQuestionnaireFirst(next.serviceName),
+            style: Theme.of(context).textTheme.bodyMedium
+                ?.copyWith(color: AppColors.inkSoft),
+          ),
           const SizedBox(height: 12),
         ] else if (next != null &&
             flow != null &&

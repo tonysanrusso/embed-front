@@ -470,15 +470,39 @@ class FakeClientsGateway implements ClientsGateway {
   /// Las citas de las que se ha pedido el detalle, en orden.
   final visitsOpened = <String>[];
 
+  /// El consentimiento de otro día que cubrió el primer servicio de su última cita, si la
+  /// prueba lo pone: por él no firmó entonces.
+  ({String documentId, DateTime signedOn})? lastVisitCover;
+
   @override
   Future<ClientVisit> visit(String clientId, String appointmentId) async {
     _failIfAsked();
     visitsOpened.add(appointmentId);
-    return [
+    final found = [
       ...camilaUpcoming,
       ...camilaHistory,
       ...camilaSessions,
     ].firstWhere((visit) => visit.appointmentId == appointmentId);
+    final cover = lastVisitCover;
+    if (cover == null || appointmentId != 'cita-ultima') {
+      return found;
+    }
+    final first = found.services.first;
+    return ClientVisit(
+      appointmentId: found.appointmentId,
+      startsAt: found.startsAt,
+      state: found.state,
+      total: found.total,
+      services: [
+        VisitService(
+          lineId: first.lineId,
+          name: first.name,
+          professionalName: first.professionalName,
+          coveringConsent: cover,
+        ),
+        ...found.services.skip(1),
+      ],
+    );
   }
 
   /// Las citas de las que se ha pedido el cobro, en orden.
@@ -847,6 +871,8 @@ class FakeClientsGateway implements ClientsGateway {
         guardianName: 'Rosa Paredes',
         appointmentId: 'cita-19',
         lineId: 'linea-19',
+        // Su documento vale un año: hasta entonces no vuelve a firmarlo para ese servicio.
+        validUntil: DateTime(2027, 11, 19),
       ),
       // Firmado, pero su servicio no llegó a iniciarse: sin cerrar.
       SignedDocument(

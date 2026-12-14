@@ -1315,6 +1315,7 @@ class FakeDocumentsGateway implements DocumentsGateway {
     bool? libraryUpdate,
     TemplateVersion? Function(CenterTemplate now)? current,
     TemplateVersion? Function(CenterTemplate now)? draft,
+    int? Function(CenterTemplate now)? consentValidityMonths,
   }) => all = [
     for (final template in all)
       if (template.id == id)
@@ -1326,6 +1327,9 @@ class FakeDocumentsGateway implements DocumentsGateway {
           libraryUpdate: libraryUpdate ?? template.libraryUpdate,
           current: current == null ? template.current : current(template),
           draft: draft == null ? template.draft : draft(template),
+          consentValidityMonths: consentValidityMonths == null
+              ? template.consentValidityMonths
+              : consentValidityMonths(template),
         )
       else
         template,
@@ -1416,6 +1420,12 @@ class FakeDocumentsGateway implements DocumentsGateway {
       ),
       draft: (_) => null,
     );
+  }
+
+  @override
+  Future<void> setConsentValidity(String id, int? months) async {
+    _failIfTold();
+    _replace(id, consentValidityMonths: (_) => months);
   }
 
   @override

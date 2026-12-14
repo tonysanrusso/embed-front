@@ -411,6 +411,7 @@ Class | Method | HTTP request | Description
 [*AppFlowApi*](doc/AppFlowApi.md) | [**listAwaitingConsent**](doc/AppFlowApi.md#listawaitingconsent) | **GET** /app/agenda/awaiting-consent | Servicios del dia a los que les falta la firma
 [*AppFlowApi*](doc/AppFlowApi.md) | [**listSkipReasons**](doc/AppFlowApi.md#listskipreasons) | **GET** /app/skip-reasons | Motivos de omision del centro
 [*AppFlowApi*](doc/AppFlowApi.md) | [**recordFlowAuthorization**](doc/AppFlowApi.md#recordflowauthorization) | **POST** /app/appointments/{id}/flow/authorizations | La clienta acepta o rechaza algo en la tablet
+[*AppFlowApi*](doc/AppFlowApi.md) | [**requestConsentAgain**](doc/AppFlowApi.md#requestconsentagain) | **POST** /app/appointments/{id}/lines/{lineId}/consent-renewal | Pide firmar de nuevo un consentimiento que seguia vigente
 [*AppFlowApi*](doc/AppFlowApi.md) | [**skipFlowStep**](doc/AppFlowApi.md#skipflowstep) | **POST** /app/appointments/{id}/flow/steps/{stepId}/skip | Omite un paso
 [*AppFlowApi*](doc/AppFlowApi.md) | [**updateSkipReason**](doc/AppFlowApi.md#updateskipreason) | **PUT** /app/skip-reasons/{id} | Cambia el texto o el estado de un motivo de omision
 [*AppMessagesApi*](doc/AppMessagesApi.md) | [**getRescheduleNotice**](doc/AppMessagesApi.md#getreschedulenotice) | **GET** /app/appointments/{id}/reschedule-notice | El aviso de una cita movida, para enviarlo por WhatsApp
@@ -481,6 +482,7 @@ Class | Method | HTTP request | Description
 [*AppTemplatesApi*](doc/AppTemplatesApi.md) | [**listTemplates**](doc/AppTemplatesApi.md#listtemplates) | **GET** /app/catalog/templates | Plantillas de documentos del centro
 [*AppTemplatesApi*](doc/AppTemplatesApi.md) | [**publishTemplateDraft**](doc/AppTemplatesApi.md#publishtemplatedraft) | **POST** /app/catalog/templates/{id}/draft/publication | Publica el borrador de una plantilla
 [*AppTemplatesApi*](doc/AppTemplatesApi.md) | [**saveTemplateDraft**](doc/AppTemplatesApi.md#savetemplatedraft) | **PUT** /app/catalog/templates/{id}/draft | Guarda el borrador de una plantilla
+[*AppTemplatesApi*](doc/AppTemplatesApi.md) | [**setConsentValidity**](doc/AppTemplatesApi.md#setconsentvalidity) | **PUT** /app/catalog/templates/{id}/consent-validity | Dice cada cuanto se firma un consentimiento
 [*AppTemplatesApi*](doc/AppTemplatesApi.md) | [**updateSessionNoteTemplate**](doc/AppTemplatesApi.md#updatesessionnotetemplate) | **PUT** /app/catalog/session-note-templates/{id} | Actualiza una plantilla de notas de sesion
 [*AppTemplatesApi*](doc/AppTemplatesApi.md) | [**updateTemplate**](doc/AppTemplatesApi.md#updatetemplate) | **PUT** /app/catalog/templates/{id} | Cambia el nombre o el estado de una plantilla
 [*AppVersionApi*](doc/AppVersionApi.md) | [**getAppVersionPolicy**](doc/AppVersionApi.md#getappversionpolicy) | **GET** /app/version-policy | Version minima de la app que el servidor admite
@@ -595,8 +597,10 @@ Class | Method | HTTP request | Description
  - [ClinicalSummaryResponse](doc/ClinicalSummaryResponse.md)
  - [ClosureCreateRequest](doc/ClosureCreateRequest.md)
  - [ClosureResponse](doc/ClosureResponse.md)
+ - [ConsentCover](doc/ConsentCover.md)
  - [ConsentForm](doc/ConsentForm.md)
  - [ConsentSignatureRequest](doc/ConsentSignatureRequest.md)
+ - [ConsentValidityRequest](doc/ConsentValidityRequest.md)
  - [CreditMovementResponse](doc/CreditMovementResponse.md)
  - [CreditOrigin](doc/CreditOrigin.md)
  - [CreditRefundRequest](doc/CreditRefundRequest.md)

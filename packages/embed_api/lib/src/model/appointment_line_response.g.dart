@@ -80,6 +80,11 @@ AppointmentLineResponse _$AppointmentLineResponseFromJson(
           .toList(),
     ),
     requiresConsent: $checkedConvert('requiresConsent', (v) => v as bool),
+    consentCover: $checkedConvert(
+      'consentCover',
+      (v) =>
+          v == null ? null : ConsentCover.fromJson(v as Map<String, dynamic>),
+    ),
     unbooked: $checkedConvert('unbooked', (v) => v as bool?),
   );
   return val;
@@ -108,6 +113,7 @@ Map<String, dynamic> _$AppointmentLineResponseToJson(
   'notPerformedReason': ?instance.notPerformedReason,
   'phases': instance.phases.map((e) => e.toJson()).toList(),
   'requiresConsent': instance.requiresConsent,
+  'consentCover': ?instance.consentCover?.toJson(),
   'unbooked': ?instance.unbooked,
 };
 

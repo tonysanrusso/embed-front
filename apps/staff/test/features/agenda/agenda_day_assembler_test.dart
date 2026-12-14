@@ -343,6 +343,61 @@ void main() {
   });
 
   test(
+    'un servicio cubierto por un consentimiento de otro día lo lleva, con sus '
+    'días en la fecha de la sede',
+    () {
+      final covered = assembler.assemble(
+        professionals: [
+          dto.ProfessionalResponse.fromJson({
+            'id': carla,
+            'fullName': 'Carla Rojas',
+          }),
+        ],
+        workDays: [workDay(carla, 'WORKING', '09:00', '18:00')],
+        services: const [],
+        appointments: [
+          dto.AppointmentResponse.fromJson(
+            appointment(
+              visit: 'ARRIVED',
+              client: 'Ana Torres Vega',
+              lines: [
+                {
+                  ...line(
+                    id: 'l1',
+                    professional: carla,
+                    start: '2026-11-18T15:00:00Z',
+                    end: '2026-11-18T16:00:00Z',
+                  ),
+                  'consentCover': {
+                    'documentId': 'doc-1',
+                    // Las 04:30 UTC del día 4 son las 23:30 del día 3 en Lima.
+                    'signedAt': '2026-11-04T04:30:00Z',
+                    'validUntil': '2027-11-03',
+                  },
+                },
+              ],
+            ),
+          ),
+        ],
+        blocks: const [],
+        branchDay: dto.BranchDayResponse.fromJson({
+          'date': '2026-11-18',
+          'status': 'OPEN',
+          'ownHours': false,
+          'slots': [
+            {'opensAt': '09:00', 'closesAt': '20:00'},
+          ],
+        }),
+        awaitingConsent: const {},
+      );
+      final cover = covered.appointments.single.services.single.consentCover!;
+      expect(cover.documentId, 'doc-1');
+      expect(cover.signedOn.day, 3);
+      expect(cover.validUntil, DateTime(2027, 11, 3));
+    },
+  );
+
+  test(
     'una clienta de paso no lleva nombre y su servicio en marcha lo dice',
     () {
       final entry = schedule.columns.last.entries.single;

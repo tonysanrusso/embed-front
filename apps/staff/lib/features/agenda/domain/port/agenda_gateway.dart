@@ -78,6 +78,9 @@ abstract interface class AgendaGateway {
     String? reasonText,
   });
 
+  /// Pide firmar de nuevo el consentimiento de un servicio que lo tenía vigente de otro día.
+  Future<void> requestConsentAgain(String appointmentId, String lineId);
+
   Future<void> finishService(String appointmentId, String lineId);
 
   /// El servicio no se realiza: sale del importe de la cita y deja libre su hueco. Si era

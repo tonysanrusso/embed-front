@@ -78,9 +78,18 @@ class SignedDocument {
     this.sealed = true,
     this.appointmentId,
     this.lineId,
+    this.validUntil,
+    this.expired = false,
   });
 
   final String id;
+
+  /// Solo en un consentimiento que vale para más citas que la suya: el último día en que
+  /// evita volver a firmarlo para ese servicio. `null` si solo valía para su cita.
+  final DateTime? validUntil;
+
+  /// Ese día ya pasó.
+  final bool expired;
 
   /// La cita en la que se firmó, y el servicio si es un consentimiento.
   final String? appointmentId;

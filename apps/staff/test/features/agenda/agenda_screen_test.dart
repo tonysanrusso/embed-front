@@ -1012,6 +1012,108 @@ void main() {
         findsOneWidget,
       );
     });
+
+    // Lo firmó el 3 de noviembre para este mismo servicio, y su documento vale un año.
+    final cover = ConsentCover(
+      documentId: 'doc-laser',
+      signedOn: DateTime(2026, 11, 3),
+      validUntil: DateTime(2027, 11, 3),
+    );
+
+    testWidgets(
+      'con su consentimiento vigente de otro día no firma, y recepción lo inicia sin PIN',
+      (tester) async {
+        await pumpAgenda(
+          tester,
+          anaVisit: VisitStatus.arrived,
+          setup: (gateway) => gateway
+            ..anaConsent = true
+            ..anaCover = cover,
+        );
+        await openAna(tester);
+
+        // Se dice que está vigente: nadie se pregunta por qué la tablet no lo pide.
+        expect(find.text('Consentimiento · Limpieza facial'), findsOneWidget);
+        expect(find.text('Vigente'), findsOneWidget);
+        expect(
+          find.text('Firmado el 3 nov 2026 · vale hasta el 3 nov 2027'),
+          findsOneWidget,
+        );
+        expect(find.textContaining('Entregar la tablet'), findsNothing);
+
+        // Como un servicio sin consentimiento: lo inicia recepción en su nombre, sin PIN.
+        await tester.tap(find.text(start));
+        await tester.pumpAndSettle();
+        expect(find.textContaining('tu PIN'), findsNothing);
+        expect(gateway.pins, isEmpty);
+        expect(gateway.serviceActions.single.kind, 'start');
+      },
+    );
+
+    testWidgets(
+      'si algo ha cambiado se le pide firmar de nuevo, y vuelve a ser lo primero',
+      (tester) async {
+        await pumpAgenda(
+          tester,
+          anaVisit: VisitStatus.arrived,
+          setup: (gateway) => gateway
+            ..anaConsent = true
+            ..anaCover = cover,
+        );
+        await openAna(tester);
+
+        await tester.tap(find.text('Pedir que firme de nuevo'));
+        await tester.pumpAndSettle();
+        // No tiene vuelta atrás: se confirma, y se puede dejar como estaba.
+        expect(find.text('¿Pedir que firme de nuevo?'), findsOneWidget);
+        await tester.tap(find.text('Volver'));
+        await tester.pumpAndSettle();
+        expect(gateway.consentAskedAgain, isEmpty);
+        expect(find.text('Vigente'), findsOneWidget);
+
+        await tester.tap(find.text('Pedir que firme de nuevo'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Sí, pedir la firma'));
+        await tester.pumpAndSettle();
+        expect(gateway.consentAskedAgain, ['linea-ana']);
+        expect(find.text('Vigente'), findsNothing);
+        expect(find.text('Pedir que firme de nuevo'), findsNothing);
+        // Vuelve a faltar su firma: lo siguiente es darle la tablet.
+        expect(find.textContaining('Entregar la tablet'), findsOneWidget);
+      },
+    );
+
+    testWidgets('quien hace el servicio también puede pedirla; otra, no', (
+      tester,
+    ) async {
+      await pumpAgenda(
+        tester,
+        viewer: carla,
+        anaVisit: VisitStatus.arrived,
+        setup: (gateway) => gateway
+          ..anaConsent = true
+          ..anaCover = cover,
+      );
+      await openAna(tester);
+      expect(find.text('Vigente'), findsOneWidget);
+      expect(find.text('Pedir que firme de nuevo'), findsOneWidget);
+    });
+
+    testWidgets('a otra profesional se le dice que está vigente, sin más', (
+      tester,
+    ) async {
+      await pumpAgenda(
+        tester,
+        viewer: marta,
+        anaVisit: VisitStatus.arrived,
+        setup: (gateway) => gateway
+          ..anaConsent = true
+          ..anaCover = cover,
+      );
+      await openAna(tester);
+      expect(find.text('Vigente'), findsOneWidget);
+      expect(find.text('Pedir que firme de nuevo'), findsNothing);
+    });
   });
 
   group('antes de pasar a cabina', () {
@@ -1110,6 +1212,47 @@ void main() {
       expect(find.text('Omitido'), findsOneWidget);
       expect(find.text('¿Qué paso se omite?'), findsNothing);
     });
+
+    testWidgets(
+      'sin el cuestionario de salud el servicio no se inicia, hasta que responda o se omita',
+      (tester) async {
+        const questionnaire = VisitStep(
+          id: 'paso-cuestionario',
+          kind: VisitStepKind.healthQuestionnaire,
+          actor: VisitStepActor.client,
+          status: VisitStepStatus.pending,
+        );
+        await pumpAgenda(
+          tester,
+          anaVisit: VisitStatus.arrived,
+          setup: (gateway) => gateway.anaSteps = [questionnaire],
+        );
+        await openAna(tester);
+
+        // Lo primero es darle la tablet. Iniciar no se ofrece, y se dice por qué: que no
+        // parezca que falta el botón.
+        expect(find.textContaining('Entregar la tablet'), findsOneWidget);
+        expect(find.text('Iniciar · Limpieza facial'), findsNothing);
+        expect(
+          find.textContaining(
+            'no se inicia hasta que responda el cuestionario de salud',
+          ),
+          findsOneWidget,
+        );
+
+        // Omitido con su motivo, que queda apuntado, ya se puede iniciar.
+        await tester.tap(find.text('Omitir un paso'));
+        await tester.pumpAndSettle();
+        await tester.enterText(find.byType(TextField), 'Hoy no se le pide');
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Omitir el paso'));
+        await tester.pumpAndSettle();
+        expect(gateway.skipped.single.stepId, 'paso-cuestionario');
+        expect(gateway.skipped.single.reasonText, 'Hoy no se le pide');
+        expect(find.text('Iniciar · Limpieza facial'), findsOneWidget);
+        expect(find.textContaining('no se inicia hasta'), findsNothing);
+      },
+    );
 
     testWidgets('un paso también se omite con un motivo escrito', (
       tester,

@@ -97,6 +97,18 @@ class _Documents extends StatelessWidget {
                         ].join(' · '),
                         style: muted,
                       ),
+                      // Un consentimiento que vale para más citas dice hasta cuándo.
+                      if (document.validUntil case final until?)
+                        Text(
+                          document.expired
+                              ? l10n.documentExpiredOn(
+                                  DateFormat.yMMMd(locale).format(until),
+                                )
+                              : l10n.documentValidUntil(
+                                  DateFormat.yMMMd(locale).format(until),
+                                ),
+                          style: muted,
+                        ),
                     ],
                   ),
                 ),

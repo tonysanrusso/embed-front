@@ -47,6 +47,7 @@ SignedDocumentResponse _$SignedDocumentResponseFromJson(
       (v) => v == null ? null : DateTime.parse(v as String),
     ),
     sealed_: $checkedConvert('sealed', (v) => v as bool),
+    validUntil: $checkedConvert('validUntil', (v) => v as String?),
     sealedAt: $checkedConvert(
       'sealedAt',
       (v) => v == null ? null : DateTime.parse(v as String),
@@ -76,6 +77,7 @@ Map<String, dynamic> _$SignedDocumentResponseToJson(
   'professionalConfirmedAt': ?instance.professionalConfirmedAt
       ?.toIso8601String(),
   'sealed': instance.sealed_,
+  'validUntil': ?instance.validUntil,
   'sealedAt': ?instance.sealedAt?.toIso8601String(),
   'sha256': ?instance.sha256,
 };

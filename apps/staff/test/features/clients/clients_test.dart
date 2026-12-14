@@ -576,6 +576,9 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('Cuestionario de salud'), findsOneWidget);
+      // El consentimiento que vale para más citas dice hasta cuándo; los demás, nada.
+      expect(find.text('Vale hasta el 19 nov 2027'), findsOneWidget);
+      expect(find.textContaining('Caducó'), findsNothing);
       // Hasta que se abre uno no se descarga ninguno: cada descarga queda registrada.
       expect(gateway.documentsRead, isEmpty);
 
@@ -1205,6 +1208,35 @@ void main() {
           );
           // En su único servicio no se repite.
           expect(inVisit(find.text('«Contraindicación»')), findsNothing);
+        },
+      );
+
+      testWidgets(
+        'la cita en la que no firmó dice que su consentimiento seguía vigente, y lo abre',
+        (tester) async {
+          await pumpClients(
+            tester,
+            setup: (gateway) => gateway.lastVisitCover = (
+              documentId: 'doc-consentimiento',
+              signedOn: DateTime(2025, 10, 3),
+            ),
+          );
+          await tester.tap(find.text('Camila Paredes Ríos'));
+          await tester.pumpAndSettle();
+          await reach(tester, find.byKey(const ValueKey('cita-ultima')));
+
+          expect(inVisit(find.text('CONSENTIMIENTO')), findsOneWidget);
+          expect(
+            inVisit(
+              find.text(
+                'No firmó en esta cita: seguía vigente el del 3 oct 2025.',
+              ),
+            ),
+            findsOneWidget,
+          );
+          // Se abre el documento de entonces, no uno de esta cita.
+          await reach(tester, inVisit(find.text('Ver')));
+          expect(gateway.documentsRead, ['doc-consentimiento']);
         },
       );
 

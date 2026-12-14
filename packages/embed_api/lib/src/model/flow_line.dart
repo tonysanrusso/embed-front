@@ -22,6 +22,8 @@ class FlowLine {
 
     required  this.consentSigned,
 
+    required  this.questionnaireMissing,
+
     required  this.readyToStart,
   });
 
@@ -50,6 +52,19 @@ class FlowLine {
 
 
 
+      /// El servicio pide el cuestionario de salud y sigue pendiente: mientras tanto no se puede iniciar (`ERR-APT-4237`). Se resuelve cuando la clienta lo responde o cuando alguien lo omite con su motivo. Los servicios de la cita que no lo piden no esperan. 
+  @JsonKey(
+    
+    name: r'questionnaireMissing',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final bool questionnaireMissing;
+
+
+
       /// Lista para pasar - la clienta ya ha hecho todo lo que le toca antes de este servicio
   @JsonKey(
     
@@ -69,12 +84,14 @@ class FlowLine {
     bool operator ==(Object other) => identical(this, other) || other is FlowLine &&
       other.lineId == lineId &&
       other.consentSigned == consentSigned &&
+      other.questionnaireMissing == questionnaireMissing &&
       other.readyToStart == readyToStart;
 
     @override
     int get hashCode =>
         lineId.hashCode +
         consentSigned.hashCode +
+        questionnaireMissing.hashCode +
         readyToStart.hashCode;
 
   factory FlowLine.fromJson(Map<String, dynamic> json) => _$FlowLineFromJson(json);

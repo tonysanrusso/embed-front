@@ -1124,6 +1124,21 @@ class AppLocalizationsEs extends AppLocalizations {
   String get documentUnsealed => 'Sin cerrar';
 
   @override
+  String documentValidUntil(String day) {
+    return 'Vale hasta el $day';
+  }
+
+  @override
+  String documentExpiredOn(String day) {
+    return 'Caducó el $day';
+  }
+
+  @override
+  String visitConsentCovered(String day) {
+    return 'No firmó en esta cita: seguía vigente el del $day.';
+  }
+
+  @override
   String get visitTitle => 'Cita';
 
   @override
@@ -2139,6 +2154,57 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get documentsOpen => 'Abrir';
+
+  @override
+  String get consentValidityCard => 'CADA CUÁNTO SE FIRMA';
+
+  @override
+  String get consentEveryVisit => 'En cada cita';
+
+  @override
+  String get consentEveryVisitDetail =>
+      'Se firma cada vez que viene a hacérselo.';
+
+  @override
+  String get consentLasts => 'Una vez, y vale un tiempo';
+
+  @override
+  String get consentLastsDetail =>
+      'Se firma la primera vez. Mientras siga vigente no se vuelve a pedir para ese servicio.';
+
+  @override
+  String get consentLastsBefore => 'Vale';
+
+  @override
+  String get consentMonths => 'Meses';
+
+  @override
+  String get consentLastsAfter => 'desde el día en que se firma';
+
+  @override
+  String consentMonthsRange(int max) {
+    return 'De 1 a $max meses.';
+  }
+
+  @override
+  String get consentValidityHint =>
+      'Lo siguen todos los servicios que piden este documento, desde la siguiente llegada.';
+
+  @override
+  String consentLastsMonths(int months) {
+    String _temp0 = intl.Intl.pluralLogic(
+      months,
+      locale: localeName,
+      other: 'Vale $months meses',
+      one: 'Vale 1 mes',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String catalogConsentValidity(String rule) {
+    return 'Cada cuánto se firma lo dice su documento: $rule. Se cambia en Ajustes › Documentos.';
+  }
 
   @override
   String get documentsAdd => 'Añadir';
@@ -3953,10 +4019,37 @@ class AppLocalizationsEs extends AppLocalizations {
   String get serviceConsentMissing => 'Falta firma';
 
   @override
+  String serviceQuestionnaireFirst(String service) {
+    return '$service no se inicia hasta que responda el cuestionario de salud. Si hoy no se le va a pedir, omítelo con su motivo.';
+  }
+
+  @override
   String get flowBeforeStart => 'ANTES DE EMPEZAR';
 
   @override
   String get flowLoadError => 'No se han podido cargar los pasos de la cita.';
+
+  @override
+  String get consentCoverTag => 'Vigente';
+
+  @override
+  String consentCoverDetail(String signed, String until) {
+    return 'Firmado el $signed · vale hasta el $until';
+  }
+
+  @override
+  String get consentAskAgain => 'Pedir que firme de nuevo';
+
+  @override
+  String get consentAskAgainTitle => '¿Pedir que firme de nuevo?';
+
+  @override
+  String consentAskAgainWarning(String service) {
+    return 'El consentimiento de $service sigue vigente, pero volverá a firmarlo en esta cita antes de empezar. No se puede deshacer.';
+  }
+
+  @override
+  String get consentAskAgainConfirm => 'Sí, pedir la firma';
 
   @override
   String get stepPhotosBefore => 'Fotos de antes';

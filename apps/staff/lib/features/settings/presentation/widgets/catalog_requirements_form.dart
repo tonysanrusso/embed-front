@@ -6,6 +6,7 @@ import 'package:embed_shared/ui/widgets/notice_banner.dart';
 import 'package:embed_shared/ui/widgets/option_button.dart';
 
 import '../../../../l10n/app_localizations.dart';
+import 'document_text.dart';
 import '../../application/catalog_editor.dart';
 import '../../application/settings_ports.dart';
 import '../../domain/model/catalog.dart';
@@ -203,6 +204,19 @@ class _CatalogRequirementsFormState
               ? l10n.catalogRequiresNoConsents
               : null,
         ),
+        // Cada cuánto se firma lo dice el documento elegido: aquí solo se recuerda.
+        if (switch (typed.consentId) {
+              null => null,
+              final id => templates?.byId(id),
+            }
+            case final chosen?)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Text(
+              l10n.catalogConsentValidity(consentValidityText(l10n, chosen)),
+              style: muted,
+            ),
+          ),
         if (widget.clinicalRecord) ...[
           block(
             l10n.templateHealthQuestionnaire,

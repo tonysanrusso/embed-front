@@ -147,7 +147,13 @@ class _DocumentsPaneState extends ConsumerState<DocumentsPane> {
       return _DocumentRow(
         name: name,
         tag: StatusTag(state.label, tone: state.tone),
-        detail: state.detail,
+        // De un consentimiento en uso se dice también cada cuánto se firma.
+        detail:
+            template.kind == TemplateKind.consent &&
+                template.active &&
+                template.current != null
+            ? [?state.detail, consentValidityText(l10n, template)].join(' · ')
+            : state.detail,
         // Un texto nuevo de la plataforma solo avisa; los cambios sin publicar piden algo.
         flag: template.libraryUpdate
             ? StatusTag(l10n.documentsFlagLibrary, tone: StatusTone.info)

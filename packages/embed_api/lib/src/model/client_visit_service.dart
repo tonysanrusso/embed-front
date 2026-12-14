@@ -3,6 +3,7 @@
 //
 
 // ignore_for_file: unused_element
+import 'package:embed_api/src/model/consent_cover.dart';
 import 'package:json_annotation/json_annotation.dart';
 
 part 'client_visit_service.g.dart';
@@ -27,6 +28,8 @@ class ClientVisitService {
     required  this.performed,
 
      this.notPerformedReason,
+
+     this.consentCover,
   });
 
       /// El servicio dentro de la cita. Con el van su nota de sesion, su consentimiento, sus fotos y sus respuestas 
@@ -93,6 +96,19 @@ class ClientVisitService {
 
 
 
+      /// El consentimiento firmado otro dia que seguia valiendo cuando llego: por eso en esta cita no firmo. Falta si no hubo ninguno. 
+  @JsonKey(
+    
+    name: r'consentCover',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final ConsentCover? consentCover;
+
+
+
 
 
     @override
@@ -101,7 +117,8 @@ class ClientVisitService {
       other.name == name &&
       other.professionalName == professionalName &&
       other.performed == performed &&
-      other.notPerformedReason == notPerformedReason;
+      other.notPerformedReason == notPerformedReason &&
+      other.consentCover == consentCover;
 
     @override
     int get hashCode =>
@@ -109,7 +126,8 @@ class ClientVisitService {
         name.hashCode +
         professionalName.hashCode +
         performed.hashCode +
-        notPerformedReason.hashCode;
+        notPerformedReason.hashCode +
+        consentCover.hashCode;
 
   factory ClientVisitService.fromJson(Map<String, dynamic> json) => _$ClientVisitServiceFromJson(json);
 

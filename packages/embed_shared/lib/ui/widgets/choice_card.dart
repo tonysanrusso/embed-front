@@ -1,9 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'package:embed_shared/ui/app_colors.dart';
+import '../app_colors.dart';
 
 /// Una respuesta que se elige tocándola, de las que piden una frase que explique lo que
-/// implica: qué ha pasado con una cita que no se va a hacer.
+/// implica: qué ha pasado con una cita que no se va a hacer, o cada cuánto se firma un
+/// consentimiento.
 class ChoiceCard extends StatelessWidget {
   const ChoiceCard({
     required this.title,

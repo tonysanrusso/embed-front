@@ -114,6 +114,7 @@ class DocumentsApiGateway implements DocumentsGateway {
             libraryUpdate: template.baseUpdateAvailable,
             current: version(template.current),
             draft: version(template.draft),
+            consentValidityMonths: template.consentValidityMonths,
           ),
       ],
       library: [
@@ -176,6 +177,17 @@ class DocumentsApiGateway implements DocumentsGateway {
         templatePublicationRequest: dto.TemplatePublicationRequest(
           validated: true,
         ),
+      ),
+    ),
+    reasons: _reasons,
+  );
+
+  @override
+  Future<void> setConsentValidity(String id, int? months) => guardSettings(
+    () => _client.send(
+      (api) => api.getAppTemplatesApi().setConsentValidity(
+        id: id,
+        consentValidityRequest: dto.ConsentValidityRequest(months: months),
       ),
     ),
     reasons: _reasons,

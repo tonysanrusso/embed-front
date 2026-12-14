@@ -128,6 +128,14 @@ class AgendaDayAssembler {
                 price: line.price.toDouble(),
                 status: _line(line.status),
                 requiresConsent: line.requiresConsent,
+                consentCover: switch (line.consentCover) {
+                  null => null,
+                  final cover => ConsentCover(
+                    documentId: cover.documentId,
+                    signedOn: _wallClock(cover.signedAt),
+                    validUntil: DateTime.parse(cover.validUntil),
+                  ),
+                },
               ),
           ],
         ),
