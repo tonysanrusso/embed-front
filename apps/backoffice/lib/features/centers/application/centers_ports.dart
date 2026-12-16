@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../domain/model/center_administrator.dart';
+import '../domain/model/center_deletion_preview.dart';
 import '../domain/model/center_detail.dart';
 import '../domain/model/center_usage.dart';
 import '../domain/model/new_center.dart';
@@ -41,6 +42,13 @@ final centerAdministratorsProvider = FutureProvider.autoDispose
     .family<List<CenterAdministrator>, String>(
       (ref, centerId) =>
           ref.watch(centerGatewayProvider).administrators(centerId),
+    );
+
+/// Lo que se borraría al eliminarlo.
+final centerDeletionPreviewProvider = FutureProvider.autoDispose
+    .family<CenterDeletionPreview, String>(
+      (ref, centerId) =>
+          ref.watch(centerGatewayProvider).deletionPreview(centerId),
     );
 
 /// Cómo se llama cada tipo de centro, por su código.

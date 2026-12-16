@@ -1,6 +1,7 @@
 import 'package:embed_backoffice/core/today.dart';
 import 'package:embed_backoffice/features/centers/application/centers_ports.dart';
 import 'package:embed_backoffice/features/centers/domain/model/center_administrator.dart';
+import 'package:embed_backoffice/features/centers/domain/model/center_deletion_preview.dart';
 import 'package:embed_backoffice/features/centers/domain/model/center_detail.dart';
 import 'package:embed_backoffice/features/centers/domain/model/center_row.dart';
 import 'package:embed_backoffice/features/centers/domain/model/center_status.dart';
@@ -9,6 +10,7 @@ import 'package:embed_backoffice/features/centers/domain/model/centers_failure.d
 import 'package:embed_backoffice/features/centers/presentation/centers_screen.dart';
 import 'package:embed_shared/ui/app_colors.dart';
 import 'package:embed_shared/ui/pickers/date_picker.dart';
+import 'package:embed_shared/ui/widgets/side_panel.dart';
 import 'package:embed_shared/ui/widgets/status_tag.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -63,6 +65,30 @@ final _marco = CenterAdministrator(
   invitationPending: false,
   lastLoginAt: DateTime(2026, 11, 20, 18, 42),
 );
+CenterDeletionPreview _deletion({DateTime? lastFullExportAt}) =>
+    CenterDeletionPreview(
+      tradeName: 'Estética Lumière',
+      clients: 212,
+      appointments: 1480,
+      sales: 963,
+      signedDocuments: 57,
+      photos: 34,
+      devices: 1,
+      lastFullExportAt: lastFullExportAt,
+      accounts: const [
+        DeletionAccount(
+          email: 'carla@lumiere.test',
+          fullName: 'Carla Núñez',
+          kept: false,
+        ),
+        DeletionAccount(
+          email: 'marco@embed.test',
+          fullName: 'Marco Díaz',
+          kept: true,
+        ),
+      ],
+    );
+
 const _former = CenterAdministrator(
   employeeId: 'rosa',
   fullName: 'Rosa Lema',
@@ -84,6 +110,7 @@ void main() {
     List<CenterAdministrator>? people,
     bool superadmin = true,
     Set<String> takenEmails = const {},
+    CenterDeletionPreview? deletion,
     bool enter = true,
   }) async {
     useDesktopScreen(tester);
@@ -114,6 +141,7 @@ void main() {
       people: people ?? [_carla, _marco],
       list: list,
       takenEmails: takenEmails,
+      deletion: deletion ?? _deletion(),
       usageNow: CenterUsage(
         staff: 6,
         devices: 1,
@@ -734,5 +762,202 @@ void main() {
         expect(field('Correo nuevo'), findsOneWidget);
       },
     );
+  });
+
+  group('eliminar el centro', () {
+    const confirm = 'Eliminar definitivamente';
+    final name = field('Escribe el nombre del centro');
+
+    /// La cifra que lleva ese rótulo debajo, en el panel de eliminar.
+    Finder figure(String count, String label) => find.descendant(
+      of: find
+          .ancestor(
+            of: find.descendant(
+              of: find.byType(SidePanel),
+              matching: find.text(label),
+            ),
+            matching: find.byType(Column),
+          )
+          .first,
+      matching: find.text(count),
+    );
+
+    bool canDelete(WidgetTester tester) =>
+        tester
+            .widget<FilledButton>(find.widgetWithText(FilledButton, confirm))
+            .onPressed !=
+        null;
+
+    testWidgets(
+      'antes de eliminar se ve lo que tiene y qué pasa con cada cuenta',
+      (tester) async {
+        await open(tester);
+
+        await tap(tester, find.text('Eliminar centro'));
+
+        expect(find.text('Eliminar Estética Lumière'), findsOneWidget);
+        for (final (count, label) in [
+          ('212', 'clientes'),
+          ('1480', 'citas'),
+          ('963', 'ventas cobradas'),
+          ('57', 'documentos firmados'),
+          ('34', 'fotos'),
+          ('1', 'dispositivo vinculado'),
+        ]) {
+          expect(figure(count, label), findsOneWidget, reason: label);
+        }
+        // La cuenta de la dueña se elimina; la de quien también entra al panel, no.
+        expect(colorOf(tester, 'Se elimina'), AppColors.danger);
+        expect(
+          find.text('Se conserva: con ella se entra también al panel'),
+          findsOneWidget,
+        );
+        expect(find.text('marco@embed.test'), findsOneWidget);
+        // No se ha llevado nunca sus datos: se avisa.
+        expect(
+          find.textContaining('nunca se ha llevado la copia de sus datos'),
+          findsOneWidget,
+        );
+        expect(canDelete(tester), isFalse);
+        expect(gateway.deleted, isFalse);
+      },
+    );
+
+    testWidgets('solo se elimina escribiendo su nombre, y vuelve a la lista', (
+      tester,
+    ) async {
+      await open(tester);
+      await tap(tester, find.text('Eliminar centro'));
+
+      await tester.enterText(name, 'Estética');
+      await tester.pump();
+      expect(canDelete(tester), isFalse);
+
+      // Ni las mayúsculas ni los espacios de los lados cuentan.
+      await tester.enterText(name, ' estética lumière ');
+      await tester.pump();
+      expect(canDelete(tester), isTrue);
+      await tap(tester, find.widgetWithText(FilledButton, confirm));
+
+      expect(gateway.deleted, isTrue);
+      // En la lista ya no está, y se dice cuál se ha eliminado.
+      expect(find.text('Barbería El Patio'), findsOneWidget);
+      expect(find.text('Estética Lumière'), findsNothing);
+      expect(
+        find.text('Estética Lumière se ha eliminado, con todo lo suyo.'),
+        findsOneWidget,
+      );
+      expect(find.text(confirm), findsNothing);
+    });
+
+    testWidgets('se puede dejar sin eliminar nada', (tester) async {
+      await open(tester);
+      await tap(tester, find.text('Eliminar centro'));
+
+      await tap(tester, find.text('Cancelar'));
+
+      expect(find.text(confirm), findsNothing);
+      expect(gateway.deleted, isFalse);
+      expect(find.text('Eliminar centro'), findsOneWidget);
+    });
+
+    testWidgets('si se llevó sus datos, se dice cuándo y no se avisa', (
+      tester,
+    ) async {
+      await open(
+        tester,
+        deletion: _deletion(lastFullExportAt: DateTime(2026, 11, 18, 10)),
+      );
+      await tap(tester, find.text('Eliminar centro'));
+
+      expect(
+        find.text(
+          'Se llevó la copia de sus datos por última vez el 18 nov 2026.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.textContaining('nunca se ha llevado'), findsNothing);
+    });
+
+    testWidgets(
+      'si falla a medias se dice, queda bloqueado y se puede repetir',
+      (tester) async {
+        await open(tester);
+        await tap(tester, find.text('Eliminar centro'));
+        await tester.enterText(name, 'Estética Lumière');
+        await tester.pump();
+        gateway.deleteFailure = const CentersFailure(
+          CentersFailureReason.unexpected,
+        );
+
+        await tap(tester, find.widgetWithText(FilledButton, confirm));
+
+        expect(
+          find.text(
+            'No se ha podido eliminar. Si se ha quedado a medias, el centro está '
+            'bloqueado y conserva sus datos: vuelve a intentarlo.',
+          ),
+          findsOneWidget,
+        );
+        expect(toneOf(tester, 'Bloqueado'), StatusTone.critical);
+        expect(gateway.deleted, isFalse);
+
+        // Sigue abierto y con el nombre puesto: se repite sin más.
+        gateway.deleteFailure = null;
+        await tap(tester, find.widgetWithText(FilledButton, confirm));
+        expect(gateway.deleted, isTrue);
+        expect(
+          find.text('Estética Lumière se ha eliminado, con todo lo suyo.'),
+          findsOneWidget,
+        );
+      },
+    );
+
+    testWidgets('si ya no estaba, está eliminado', (tester) async {
+      await open(tester);
+      await tap(tester, find.text('Eliminar centro'));
+      await tester.enterText(name, 'Estética Lumière');
+      await tester.pump();
+      // Un intento anterior tardó en responder, pero el servidor lo terminó.
+      list.rows.removeWhere((row) => row.id == 'lumiere');
+      gateway.deleteFailure = const CentersFailure(
+        CentersFailureReason.centerGone,
+      );
+
+      await tap(tester, find.widgetWithText(FilledButton, confirm));
+
+      expect(
+        find.text('Estética Lumière se ha eliminado, con todo lo suyo.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('si no se sabe lo que tiene, no se puede eliminar', (
+      tester,
+    ) async {
+      await open(tester);
+      gateway.previewFailure = const CentersFailure(
+        CentersFailureReason.unreachable,
+      );
+
+      await tap(tester, find.text('Eliminar centro'));
+
+      expect(
+        find.text('No se ha podido cargar lo que tiene el centro.'),
+        findsOneWidget,
+      );
+      expect(find.text(confirm), findsNothing);
+
+      gateway.previewFailure = null;
+      await tap(tester, find.text('Reintentar'));
+      expect(figure('212', 'clientes'), findsOneWidget);
+      expect(find.text(confirm), findsOneWidget);
+    });
+
+    testWidgets('soporte no puede eliminar un centro', (tester) async {
+      await open(tester, superadmin: false);
+
+      expect(find.text('Eliminar centro'), findsNothing);
+    });
   });
 }

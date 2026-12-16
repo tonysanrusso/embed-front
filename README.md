@@ -1853,9 +1853,17 @@ escritorio, con su propio acceso y su propia API; de la app del personal solo co
     correo (`invitationPending`); a cualquiera se le cambia el correo (el mal escrito en el
     alta, o perdido), y entonces vuelve a quedar pendiente. Si era también el de contacto
     del centro, se ofrece cambiarlo a la vez.
+  - *Eliminar centro.* Al final de la columna izquierda, sin llamar la atención, porque no
+    se deshace. Se abre a un lado (`DeleteCenterPanel`) y enseña antes lo que tiene el
+    centro y qué pasa con cada cuenta de acceso (`getCenterDeletion`): se elimina, o se
+    conserva si con ella se entra también al panel. Si el centro nunca se ha llevado la
+    copia de sus datos, se avisa. «Eliminar definitivamente» no se enciende hasta escribir
+    el nombre del centro (`deleteCenter`). Al terminar vuelve a la lista y dice cuál se ha
+    eliminado. Si falla a medias se dice que el centro ha quedado bloqueado y con sus
+    datos, y se repite desde ahí mismo; si al repetir ya no existe, está hecho.
 
-  Soporte ve lo mismo y cambia fechas y datos; el estado, los módulos y el acceso son cosa
-  de superadmin, y a soporte no se le ofrecen.
+  Soporte ve lo mismo y cambia fechas y datos; el estado, los módulos, el acceso y eliminar
+  el centro son cosa de superadmin, y a soporte no se le ofrecen.
 - **Tipos de centro y vocabulario** (`features/offering`): lo que la plataforma ofrece a
   los centros para que elijan. Las dos pantallas son la misma lista
   (`OfferedListScreen`): en el orden en que se ofrece, con flechas para cambiarlo, y lo

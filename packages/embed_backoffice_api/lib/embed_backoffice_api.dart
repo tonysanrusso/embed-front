@@ -35,6 +35,9 @@ export 'package:embed_backoffice_api/src/model/base_template_version_request.dar
 export 'package:embed_backoffice_api/src/model/billing_mode.dart';
 export 'package:embed_backoffice_api/src/model/center_administrator_response.dart';
 export 'package:embed_backoffice_api/src/model/center_create_request.dart';
+export 'package:embed_backoffice_api/src/model/center_deletion_account.dart';
+export 'package:embed_backoffice_api/src/model/center_deletion_request.dart';
+export 'package:embed_backoffice_api/src/model/center_deletion_response.dart';
 export 'package:embed_backoffice_api/src/model/center_module.dart';
 export 'package:embed_backoffice_api/src/model/center_module_code.dart';
 export 'package:embed_backoffice_api/src/model/center_modules_update_request.dart';

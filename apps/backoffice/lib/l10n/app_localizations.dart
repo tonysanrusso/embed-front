@@ -1006,6 +1006,138 @@ abstract class AppLocalizations {
   /// **'No se ha podido cargar quién lo administra.'**
   String get centerAccessLoadError;
 
+  /// No description provided for @centerDelete.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar centro'**
+  String get centerDelete;
+
+  /// No description provided for @centerDeleteAsk.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar {name}'**
+  String centerDeleteAsk(String name);
+
+  /// No description provided for @centerDeleteAbout.
+  ///
+  /// In es, this message translates to:
+  /// **'Se borra todo lo suyo y no se puede deshacer: la agenda, los clientes con sus fichas, firmas y fotos, las ventas, el equipo y los archivos. Sus dispositivos vuelven a la pantalla de vincular.'**
+  String get centerDeleteAbout;
+
+  /// No description provided for @centerDeleteHas.
+  ///
+  /// In es, this message translates to:
+  /// **'LO QUE TIENE'**
+  String get centerDeleteHas;
+
+  /// No description provided for @centerDeleteClients.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, one{cliente} other{clientes}}'**
+  String centerDeleteClients(int count);
+
+  /// No description provided for @centerDeleteSales.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, one{venta cobrada} other{ventas cobradas}}'**
+  String centerDeleteSales(int count);
+
+  /// No description provided for @centerDeleteSignedDocuments.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, one{documento firmado} other{documentos firmados}}'**
+  String centerDeleteSignedDocuments(int count);
+
+  /// No description provided for @centerDeletePhotos.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, one{foto} other{fotos}}'**
+  String centerDeletePhotos(int count);
+
+  /// No description provided for @centerDeleteAccounts.
+  ///
+  /// In es, this message translates to:
+  /// **'CUENTAS CON LAS QUE ENTRAN'**
+  String get centerDeleteAccounts;
+
+  /// No description provided for @centerDeleteNoAccounts.
+  ///
+  /// In es, this message translates to:
+  /// **'Nadie entra con correo a este centro.'**
+  String get centerDeleteNoAccounts;
+
+  /// No description provided for @centerDeleteAccountRemoved.
+  ///
+  /// In es, this message translates to:
+  /// **'Se elimina'**
+  String get centerDeleteAccountRemoved;
+
+  /// No description provided for @centerDeleteAccountKept.
+  ///
+  /// In es, this message translates to:
+  /// **'Se conserva: con ella se entra también al panel'**
+  String get centerDeleteAccountKept;
+
+  /// No description provided for @centerDeleteNeverExported.
+  ///
+  /// In es, this message translates to:
+  /// **'Este centro nunca se ha llevado la copia de sus datos. Si la quiere, tiene que pedirla en su app, en Ajustes › Copia de los datos, antes de eliminarlo.'**
+  String get centerDeleteNeverExported;
+
+  /// No description provided for @centerDeleteExported.
+  ///
+  /// In es, this message translates to:
+  /// **'Se llevó la copia de sus datos por última vez el {day}.'**
+  String centerDeleteExported(String day);
+
+  /// No description provided for @centerDeleteConfirmLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe el nombre del centro'**
+  String get centerDeleteConfirmLabel;
+
+  /// No description provided for @centerDeleteConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar definitivamente'**
+  String get centerDeleteConfirm;
+
+  /// No description provided for @centerDeleting.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminando… puede tardar unos segundos.'**
+  String get centerDeleting;
+
+  /// No description provided for @centerDeleteError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se ha podido eliminar. Si se ha quedado a medias, el centro está bloqueado y conserva sus datos: vuelve a intentarlo.'**
+  String get centerDeleteError;
+
+  /// No description provided for @centerDeletePreviewError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se ha podido cargar lo que tiene el centro.'**
+  String get centerDeletePreviewError;
+
+  /// No description provided for @centerDeleteNameMismatch.
+  ///
+  /// In es, this message translates to:
+  /// **'Ese no es el nombre del centro.'**
+  String get centerDeleteNameMismatch;
+
+  /// No description provided for @centerDeleted.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} se ha eliminado, con todo lo suyo.'**
+  String centerDeleted(String name);
+
+  /// No description provided for @centerGone.
+  ///
+  /// In es, this message translates to:
+  /// **'Ese centro ya no existe.'**
+  String get centerGone;
+
   /// No description provided for @centerAccessSuperadminOnly.
   ///
   /// In es, this message translates to:

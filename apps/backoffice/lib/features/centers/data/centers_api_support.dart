@@ -12,6 +12,8 @@ const _reasons = {
   'ERR-STF-404': CentersFailureReason.administratorGone,
   'ERR-STF-4092': CentersFailureReason.invitationAccepted,
   'ERR-CTR-422': CentersFailureReason.countryUnknown,
+  'ERR-CTR-404': CentersFailureReason.centerGone,
+  'ERR-CTR-4231': CentersFailureReason.nameMismatch,
   'ERR-CORE-400': CentersFailureReason.invalid,
   'ERR-CORE-403': CentersFailureReason.forbidden,
 };

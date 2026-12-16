@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../domain/model/center_data.dart';
 import '../domain/model/center_detail.dart';
 import '../domain/model/center_status.dart';
+import '../domain/model/centers_failure.dart';
 import 'centers_list_controller.dart';
 import 'centers_ports.dart';
 
@@ -50,6 +51,21 @@ class CenterEditor {
         .read(centerGatewayProvider)
         .changeLoginEmail(centerId, employeeId, email);
     _ref.invalidate(centerAdministratorsProvider(centerId));
+  }
+
+  /// Lo elimina con todo lo suyo. Si ya no estaba —se eliminó en un intento anterior que
+  /// tardó en responder—, está hecho. Si falla a medias, el centro queda bloqueado y con
+  /// sus datos: se vuelve a pedir, para que se vea.
+  Future<void> delete(String centerId, String tradeName) async {
+    try {
+      await _ref.read(centerGatewayProvider).delete(centerId, tradeName);
+    } on CentersFailure catch (failure) {
+      if (failure.reason != CentersFailureReason.centerGone) {
+        _centerChanged(centerId);
+        rethrow;
+      }
+    }
+    await _ref.read(centersListControllerProvider.notifier).reload();
   }
 
   /// Ha cambiado algo que también sale en la lista.

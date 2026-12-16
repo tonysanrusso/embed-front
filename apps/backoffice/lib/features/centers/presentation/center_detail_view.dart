@@ -1,4 +1,5 @@
 import 'package:embed_shared/ui/app_colors.dart';
+import 'package:embed_shared/ui/option_tone.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
@@ -12,6 +13,7 @@ import 'widgets/center_state_card.dart';
 import '../../../core/ui/widgets/load_error_row.dart';
 import 'widgets/center_status_tag.dart';
 import 'widgets/center_usage_card.dart';
+import 'widgets/delete_center_panel.dart';
 import 'widgets/edit_center_panel.dart';
 
 /// Un centro por dentro. A la izquierda lo que se cambia —su estado, sus fechas y sus
@@ -22,6 +24,7 @@ class CenterDetailView extends ConsumerStatefulWidget {
     required this.centerId,
     required this.superadmin,
     required this.onBack,
+    required this.onDeleted,
     super.key,
   });
 
@@ -33,12 +36,16 @@ class CenterDetailView extends ConsumerStatefulWidget {
   /// Vuelve a la lista.
   final VoidCallback onBack;
 
+  /// El centro se ha eliminado: se vuelve a la lista, diciendo cuál era.
+  final ValueChanged<String> onDeleted;
+
   @override
   ConsumerState<CenterDetailView> createState() => _CenterDetailViewState();
 }
 
 class _CenterDetailViewState extends ConsumerState<CenterDetailView> {
   bool _editing = false;
+  bool _deleting = false;
 
   @override
   Widget build(BuildContext context) {
@@ -138,6 +145,19 @@ class _CenterDetailViewState extends ConsumerState<CenterDetailView> {
                                 ),
                                 gap,
                                 CenterBusinessCard(center: center),
+                                // Lo que no se deshace, al final y sin llamar la atención.
+                                if (widget.superadmin) ...[
+                                  const SizedBox(height: 22),
+                                  Align(
+                                    alignment: AlignmentDirectional.centerStart,
+                                    child: TextButton(
+                                      style: OptionTone.danger,
+                                      onPressed: () =>
+                                          setState(() => _deleting = true),
+                                      child: Text(l10n.centerDelete),
+                                    ),
+                                  ),
+                                ],
                               ],
                             ),
                           ),
@@ -172,6 +192,14 @@ class _CenterDetailViewState extends ConsumerState<CenterDetailView> {
             child: EditCenterPanel(
               center: center,
               onClose: () => setState(() => _editing = false),
+            ),
+          )
+        else if (_deleting && center != null)
+          Positioned.fill(
+            child: DeleteCenterPanel(
+              center: center,
+              onClose: () => setState(() => _deleting = false),
+              onDeleted: () => widget.onDeleted(center.tradeName),
             ),
           ),
       ],

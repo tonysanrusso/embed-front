@@ -13,6 +13,9 @@ import 'package:embed_backoffice_api/src/model/base_template_update_request.dart
 import 'package:embed_backoffice_api/src/model/base_template_version_request.dart';
 import 'package:embed_backoffice_api/src/model/center_administrator_response.dart';
 import 'package:embed_backoffice_api/src/model/center_create_request.dart';
+import 'package:embed_backoffice_api/src/model/center_deletion_account.dart';
+import 'package:embed_backoffice_api/src/model/center_deletion_request.dart';
+import 'package:embed_backoffice_api/src/model/center_deletion_response.dart';
 import 'package:embed_backoffice_api/src/model/center_module.dart';
 import 'package:embed_backoffice_api/src/model/center_modules_update_request.dart';
 import 'package:embed_backoffice_api/src/model/center_page_response.dart';
@@ -92,6 +95,12 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return CenterAdministratorResponse.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'CenterCreateRequest':
           return CenterCreateRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'CenterDeletionAccount':
+          return CenterDeletionAccount.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'CenterDeletionRequest':
+          return CenterDeletionRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'CenterDeletionResponse':
+          return CenterDeletionResponse.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'CenterModule':
           return CenterModule.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'CenterModuleCode':

@@ -23,6 +23,12 @@ enum CentersFailureReason {
   /// ya tiene.
   invitationAccepted,
 
+  /// El centro ya no existe: lo ha eliminado otra persona, o esta misma hace un momento.
+  centerGone,
+
+  /// Lo escrito para confirmar la eliminación no es el nombre del centro.
+  nameMismatch,
+
   unexpected,
 }
 

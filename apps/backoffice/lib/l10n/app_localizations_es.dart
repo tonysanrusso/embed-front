@@ -582,6 +582,115 @@ class AppLocalizationsEs extends AppLocalizations {
       'No se ha podido cargar quién lo administra.';
 
   @override
+  String get centerDelete => 'Eliminar centro';
+
+  @override
+  String centerDeleteAsk(String name) {
+    return 'Eliminar $name';
+  }
+
+  @override
+  String get centerDeleteAbout =>
+      'Se borra todo lo suyo y no se puede deshacer: la agenda, los clientes con sus fichas, firmas y fotos, las ventas, el equipo y los archivos. Sus dispositivos vuelven a la pantalla de vincular.';
+
+  @override
+  String get centerDeleteHas => 'LO QUE TIENE';
+
+  @override
+  String centerDeleteClients(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'clientes',
+      one: 'cliente',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String centerDeleteSales(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ventas cobradas',
+      one: 'venta cobrada',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String centerDeleteSignedDocuments(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'documentos firmados',
+      one: 'documento firmado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String centerDeletePhotos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'fotos',
+      one: 'foto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get centerDeleteAccounts => 'CUENTAS CON LAS QUE ENTRAN';
+
+  @override
+  String get centerDeleteNoAccounts => 'Nadie entra con correo a este centro.';
+
+  @override
+  String get centerDeleteAccountRemoved => 'Se elimina';
+
+  @override
+  String get centerDeleteAccountKept =>
+      'Se conserva: con ella se entra también al panel';
+
+  @override
+  String get centerDeleteNeverExported =>
+      'Este centro nunca se ha llevado la copia de sus datos. Si la quiere, tiene que pedirla en su app, en Ajustes › Copia de los datos, antes de eliminarlo.';
+
+  @override
+  String centerDeleteExported(String day) {
+    return 'Se llevó la copia de sus datos por última vez el $day.';
+  }
+
+  @override
+  String get centerDeleteConfirmLabel => 'Escribe el nombre del centro';
+
+  @override
+  String get centerDeleteConfirm => 'Eliminar definitivamente';
+
+  @override
+  String get centerDeleting => 'Eliminando… puede tardar unos segundos.';
+
+  @override
+  String get centerDeleteError =>
+      'No se ha podido eliminar. Si se ha quedado a medias, el centro está bloqueado y conserva sus datos: vuelve a intentarlo.';
+
+  @override
+  String get centerDeletePreviewError =>
+      'No se ha podido cargar lo que tiene el centro.';
+
+  @override
+  String get centerDeleteNameMismatch => 'Ese no es el nombre del centro.';
+
+  @override
+  String centerDeleted(String name) {
+    return '$name se ha eliminado, con todo lo suyo.';
+  }
+
+  @override
+  String get centerGone => 'Ese centro ya no existe.';
+
+  @override
   String get centerAccessSuperadminOnly =>
       'Reenviar la invitación o cambiar el correo es cosa de superadmin.';
 

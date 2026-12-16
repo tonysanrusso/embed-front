@@ -3,6 +3,7 @@ import 'package:embed_backoffice_api/embed_backoffice_api.dart' as dto;
 import '../../../core/api/panel_client.dart';
 import '../domain/model/center_administrator.dart';
 import '../domain/model/center_data.dart';
+import '../domain/model/center_deletion_preview.dart';
 import '../domain/model/center_detail.dart';
 import '../domain/model/center_status.dart';
 import '../domain/model/center_usage.dart';
@@ -187,6 +188,45 @@ class CenterApiGateway implements CenterGateway {
               email: email.trim(),
             ),
           ),
+    ),
+  );
+
+  @override
+  Future<CenterDeletionPreview> deletionPreview(String centerId) =>
+      guardCenters(() async {
+        final preview = await _client.send(
+          (api) =>
+              api.getBackofficeCentersApi().getCenterDeletion(id: centerId),
+        );
+        return CenterDeletionPreview(
+          tradeName: preview.tradeName,
+          clients: preview.clients,
+          appointments: preview.appointments,
+          sales: preview.sales,
+          signedDocuments: preview.signedDocuments,
+          photos: preview.photos,
+          devices: preview.devices,
+          lastFullExportAt: preview.lastFullExportAt?.toLocal(),
+          accounts: [
+            for (final account in preview.accounts)
+              DeletionAccount(
+                email: account.email,
+                fullName: account.fullName,
+                kept: account.kept,
+              ),
+          ],
+        );
+      });
+
+  @override
+  Future<void> delete(String centerId, String tradeName) => guardCenters(
+    () => _client.send(
+      (api) => api.getBackofficeCentersApi().deleteCenter(
+        id: centerId,
+        centerDeletionRequest: dto.CenterDeletionRequest(
+          tradeName: tradeName.trim(),
+        ),
+      ),
     ),
   );
 }

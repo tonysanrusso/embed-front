@@ -21,6 +21,8 @@ listCenterTypes
 listCenterAdministrators
 reissueAdministratorInvitation
 changeAdministratorLoginEmail
+getCenterDeletion
+deleteCenter
 
 # Lo que se ofrece a los centros: tipos de centro, vocabulario, catálogo base y textos base
 saveCenterType

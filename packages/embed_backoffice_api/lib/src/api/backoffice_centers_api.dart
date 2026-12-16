@@ -10,6 +10,8 @@ import 'package:embed_backoffice_api/src/deserialize.dart';
 import 'package:dio/dio.dart';
 
 import 'package:embed_backoffice_api/src/model/center_create_request.dart';
+import 'package:embed_backoffice_api/src/model/center_deletion_request.dart';
+import 'package:embed_backoffice_api/src/model/center_deletion_response.dart';
 import 'package:embed_backoffice_api/src/model/center_modules_update_request.dart';
 import 'package:embed_backoffice_api/src/model/center_page_response.dart';
 import 'package:embed_backoffice_api/src/model/center_response.dart';
@@ -221,6 +223,80 @@ _responseData = rawData == null ? null : deserialize<CenterResponse, CenterRespo
     );
   }
 
+  /// Elimina un centro con todo lo suyo
+  /// Solo SUPERADMIN. No se puede deshacer. Vale en cualquier estado del centro: lo primero que hace es bloquearlo. Despues elimina sus archivos, las cuentas de acceso de sus administradores (salvo la de quien tambien entra al panel) y todos sus datos, incluidos los que ninguna otra operacion borra: cobros, documentos firmados, fotos, historial y auditoria. Queda una sola constancia, en la auditoria de la plataforma: que centro se elimino, cuando y quien lo hizo, sin datos de personas.  Si falla a medias (el almacenamiento o el gestor de identidades no responden), el centro queda bloqueado y con sus datos: la operacion se repite hasta que termina. 
+  ///
+  /// Parameters:
+  /// * [id] - Identificador del recurso (UUID)
+  /// * [centerDeletionRequest] 
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future]
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<void>> deleteCenter({ 
+    required String id,
+    required CenterDeletionRequest centerDeletionRequest,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/backoffice/centers/{id}/deletion'.replaceAll('{' r'id' '}', id.toString());
+    final _options = Options(
+      method: r'POST',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearerAuth',
+          },
+        ],
+        ...?extra,
+      },
+      contentType: 'application/json',
+      validateStatus: validateStatus,
+    );
+
+    dynamic _bodyData;
+
+    try {
+      _bodyData = jsonEncode(centerDeletionRequest);
+
+    } catch(error, stackTrace) {
+      throw DioException(
+         requestOptions: _options.compose(
+          _dio.options,
+          _path,
+        ),
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    final _response = await _dio.request<Object>(
+      _path,
+      data: _bodyData,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    return _response;
+  }
+
   /// Detalle de un centro
   /// 
   ///
@@ -288,6 +364,84 @@ _responseData = rawData == null ? null : deserialize<CenterResponse, CenterRespo
     }
 
     return Response<CenterResponse>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
+  /// Lo que se eliminaria con un centro
+  /// Solo SUPERADMIN. No cambia nada: dice cuanto tiene el centro y que pasaria con cada cuenta de acceso, para que quien va a eliminarlo lo vea antes de confirmar. 
+  ///
+  /// Parameters:
+  /// * [id] - Identificador del recurso (UUID)
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [CenterDeletionResponse] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<CenterDeletionResponse>> getCenterDeletion({ 
+    required String id,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/backoffice/centers/{id}/deletion'.replaceAll('{' r'id' '}', id.toString());
+    final _options = Options(
+      method: r'GET',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearerAuth',
+          },
+        ],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    CenterDeletionResponse? _responseData;
+
+    try {
+final rawData = _response.data;
+_responseData = rawData == null ? null : deserialize<CenterDeletionResponse, CenterDeletionResponse>(rawData, 'CenterDeletionResponse', growable: true);
+
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<CenterDeletionResponse>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,

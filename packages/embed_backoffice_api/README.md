@@ -49,13 +49,14 @@ expresar, y hay que mantenerla a mano.**
 | `ERR-PLT-409` | 409 | invitePlatformUser | Ya hay un usuario del panel con ese email, tenga acceso o no |
 | `ERR-PLT-4091` | 409 | reissuePlatformUserInvitation | No tiene acceso al panel, o ya ha entrado alguna vez |
 | `ERR-PLT-4222` | 422 | changePlatformUserStatus | Alguien intenta quitarse el acceso a si mismo |
-| `ERR-CTR-404` | 404 | getCenter, updateCenter, changeCenterStatus, updateCenterModules, getCenterUsage | No existe el centro |
+| `ERR-CTR-404` | 404 | getCenter, updateCenter, changeCenterStatus, updateCenterModules, getCenterUsage, getCenterDeletion, deleteCenter | No existe el centro |
 | `ERR-CAT-4045` | 404 | publishBaseTemplateVersion, updateBaseTemplate | No existe la plantilla base |
 | `ERR-CAT-409` | 409 | createBaseTemplate, updateBaseTemplate | Ya hay una plantilla base de ese tipo con ese nombre en ese pais |
 | `ERR-CAT-4224` | 422 | createBaseTemplate, publishBaseTemplateVersion | El contenido no vale para el tipo de plantilla: un cuestionario lleva preguntas, y los demas, texto |
 | `ERR-CAT-4225` | 422 | saveBaseCatalog, createBaseTemplate, updateBaseTemplate | El pais no existe, falta un nombre, o un servicio del catalogo base esta repetido o no tiene duracion |
 | `ERR-CTR-422` | 422 | createCenter | El pais indicado no esta dado de alta en la plataforma |
 | `ERR-CTR-4221` | 422 | updateCenter, changeCenterStatus | Un centro en prueba necesita fecha de fin de prueba |
+| `ERR-CTR-4231` | 422 | deleteCenter | El nombre escrito para confirmar no es el del centro: no se elimina nada |
 | `ERR-STF-409` | 409 | createCenter, changeAdministratorLoginEmail | El email ya es el email de acceso de otro administrador. El centro no se crea, o el email no se cambia |
 | `ERR-STF-404` | 404 | reissueAdministratorInvitation, changeAdministratorLoginEmail | No hay un administrador activo con ese email, o con ese identificador, en ese centro |
 | `ERR-STF-4092` | 409 | reissueAdministratorInvitation | Ya ha entrado con ese email: la invitacion ya esta aceptada |
@@ -143,7 +144,9 @@ Class | Method | HTTP request | Description
 [*BackofficeCenterUsageApi*](doc/BackofficeCenterUsageApi.md) | [**getCenterUsage**](doc/BackofficeCenterUsageApi.md#getcenterusage) | **GET** /backoffice/centers/{id}/usage | Uso de la plataforma por un centro
 [*BackofficeCentersApi*](doc/BackofficeCentersApi.md) | [**changeCenterStatus**](doc/BackofficeCentersApi.md#changecenterstatus) | **PUT** /backoffice/centers/{id}/status | Cambia el estado de un centro
 [*BackofficeCentersApi*](doc/BackofficeCentersApi.md) | [**createCenter**](doc/BackofficeCentersApi.md#createcenter) | **POST** /backoffice/centers | Da de alta un centro
+[*BackofficeCentersApi*](doc/BackofficeCentersApi.md) | [**deleteCenter**](doc/BackofficeCentersApi.md#deletecenter) | **POST** /backoffice/centers/{id}/deletion | Elimina un centro con todo lo suyo
 [*BackofficeCentersApi*](doc/BackofficeCentersApi.md) | [**getCenter**](doc/BackofficeCentersApi.md#getcenter) | **GET** /backoffice/centers/{id} | Detalle de un centro
+[*BackofficeCentersApi*](doc/BackofficeCentersApi.md) | [**getCenterDeletion**](doc/BackofficeCentersApi.md#getcenterdeletion) | **GET** /backoffice/centers/{id}/deletion | Lo que se eliminaria con un centro
 [*BackofficeCentersApi*](doc/BackofficeCentersApi.md) | [**listCenters**](doc/BackofficeCentersApi.md#listcenters) | **GET** /backoffice/centers | Lista paginada de centros
 [*BackofficeCentersApi*](doc/BackofficeCentersApi.md) | [**listCountries**](doc/BackofficeCentersApi.md#listcountries) | **GET** /backoffice/countries | Paises en los que opera la plataforma
 [*BackofficeCentersApi*](doc/BackofficeCentersApi.md) | [**updateCenter**](doc/BackofficeCentersApi.md#updatecenter) | **PUT** /backoffice/centers/{id} | Actualiza los datos comerciales de un centro
@@ -184,6 +187,9 @@ Class | Method | HTTP request | Description
  - [BillingMode](doc/BillingMode.md)
  - [CenterAdministratorResponse](doc/CenterAdministratorResponse.md)
  - [CenterCreateRequest](doc/CenterCreateRequest.md)
+ - [CenterDeletionAccount](doc/CenterDeletionAccount.md)
+ - [CenterDeletionRequest](doc/CenterDeletionRequest.md)
+ - [CenterDeletionResponse](doc/CenterDeletionResponse.md)
  - [CenterModule](doc/CenterModule.md)
  - [CenterModuleCode](doc/CenterModuleCode.md)
  - [CenterModulesUpdateRequest](doc/CenterModulesUpdateRequest.md)

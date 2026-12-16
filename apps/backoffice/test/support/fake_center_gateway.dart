@@ -1,5 +1,6 @@
 import 'package:embed_backoffice/features/centers/domain/model/center_administrator.dart';
 import 'package:embed_backoffice/features/centers/domain/model/center_data.dart';
+import 'package:embed_backoffice/features/centers/domain/model/center_deletion_preview.dart';
 import 'package:embed_backoffice/features/centers/domain/model/center_detail.dart';
 import 'package:embed_backoffice/features/centers/domain/model/center_row.dart';
 import 'package:embed_backoffice/features/centers/domain/model/center_status.dart';
@@ -22,6 +23,16 @@ class FakeCenterGateway implements CenterGateway {
       'MEDICAL_AESTHETIC': 'Medicina estética',
     },
     this.takenEmails = const {},
+    this.deletion = const CenterDeletionPreview(
+      tradeName: 'Estética Lumière',
+      clients: 212,
+      appointments: 1480,
+      sales: 963,
+      signedDocuments: 57,
+      photos: 34,
+      devices: 1,
+      accounts: [],
+    ),
   });
 
   CenterDetail center;
@@ -39,6 +50,14 @@ class FakeCenterGateway implements CenterGateway {
 
   /// A qué correos se ha reenviado la invitación.
   final reissued = <String>[];
+
+  /// Lo que se borraría al eliminarlo, y lo que falla al pedirlo y al eliminar.
+  final CenterDeletionPreview deletion;
+  CentersFailure? previewFailure;
+  CentersFailure? deleteFailure;
+
+  /// El centro se ha eliminado.
+  bool deleted = false;
 
   void _failIfAsked() {
     final failure = changeFailure;
@@ -170,5 +189,31 @@ class FakeCenterGateway implements CenterGateway {
               )
             : person,
     ];
+  }
+
+  @override
+  Future<CenterDeletionPreview> deletionPreview(String centerId) async {
+    final failure = previewFailure;
+    if (failure != null) {
+      throw failure;
+    }
+    return deletion;
+  }
+
+  @override
+  Future<void> delete(String centerId, String tradeName) async {
+    final failure = deleteFailure;
+    if (failure != null) {
+      // Como el servidor: lo primero que hace es bloquearlo, y así se queda si falla.
+      if (failure.reason == CentersFailureReason.unexpected) {
+        _replace(status: CenterStatus.blocked);
+      }
+      throw failure;
+    }
+    if (!deletion.confirmedBy(tradeName)) {
+      throw const CentersFailure(CentersFailureReason.nameMismatch);
+    }
+    deleted = true;
+    list?.rows.removeWhere((row) => row.id == centerId);
   }
 }

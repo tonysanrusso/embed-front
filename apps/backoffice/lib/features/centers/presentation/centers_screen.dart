@@ -44,6 +44,9 @@ class _CentersScreenState extends ConsumerState<CentersScreen> {
   /// El correo al que ha ido la invitación del centro que se acaba de dar de alta.
   String? _invited;
 
+  /// Cómo se llamaba el centro que se acaba de eliminar.
+  String? _deleted;
+
   @override
   void dispose() {
     _pending?.cancel();
@@ -69,6 +72,7 @@ class _CentersScreenState extends ConsumerState<CentersScreen> {
     final today = ref.watch(todayProvider);
     final failure = state.failure;
     final invited = _invited;
+    final deleted = _deleted;
     final openId = _openId;
     final dates = DateFormat.yMMMd(locale);
 
@@ -104,6 +108,7 @@ class _CentersScreenState extends ConsumerState<CentersScreen> {
                       onPressed: () => setState(() {
                         _creating = true;
                         _invited = null;
+                        _deleted = null;
                       }),
                       child: Text(l10n.centerNew),
                     ),
@@ -113,6 +118,13 @@ class _CentersScreenState extends ConsumerState<CentersScreen> {
                 if (invited != null) ...[
                   NoticeBanner(
                     text: l10n.centerCreated(invited),
+                    blocking: false,
+                  ),
+                  const SizedBox(height: 14),
+                ],
+                if (deleted != null) ...[
+                  NoticeBanner(
+                    text: l10n.centerDeleted(deleted),
                     blocking: false,
                   ),
                   const SizedBox(height: 14),
@@ -182,6 +194,7 @@ class _CentersScreenState extends ConsumerState<CentersScreen> {
                               onTap: () => setState(() {
                                 _openId = row.id;
                                 _invited = null;
+                                _deleted = null;
                               }),
                               child: Padding(
                                 padding: const EdgeInsets.symmetric(
@@ -306,6 +319,10 @@ class _CentersScreenState extends ConsumerState<CentersScreen> {
               centerId: openId,
               superadmin: widget.superadmin,
               onBack: () => setState(() => _openId = null),
+              onDeleted: (name) => setState(() {
+                _openId = null;
+                _deleted = name;
+              }),
             ),
           )
         else if (_creating)
@@ -315,6 +332,7 @@ class _CentersScreenState extends ConsumerState<CentersScreen> {
               onCreated: (email) => setState(() {
                 _creating = false;
                 _invited = email;
+                _deleted = null;
               }),
             ),
           ),

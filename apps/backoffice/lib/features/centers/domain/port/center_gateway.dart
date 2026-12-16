@@ -1,5 +1,6 @@
 import '../model/center_administrator.dart';
 import '../model/center_data.dart';
+import '../model/center_deletion_preview.dart';
 import '../model/center_detail.dart';
 import '../model/center_status.dart';
 import '../model/center_usage.dart';
@@ -38,4 +39,11 @@ abstract interface class CenterGateway {
     String employeeId,
     String email,
   );
+
+  /// Solo superadmin. Lo que se borraría al eliminarlo.
+  Future<CenterDeletionPreview> deletionPreview(String centerId);
+
+  /// Solo superadmin. Lo elimina con todo lo suyo; [tradeName] es su nombre, escrito por
+  /// quien lo elimina. No se puede deshacer.
+  Future<void> delete(String centerId, String tradeName);
 }

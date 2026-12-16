@@ -15,5 +15,7 @@ String centersFailureText(
   CentersFailureReason.forbidden => l10n.centerForbidden,
   CentersFailureReason.administratorGone => l10n.centerAccessGone,
   CentersFailureReason.invitationAccepted => l10n.centerAccessAlreadyIn,
+  CentersFailureReason.centerGone => l10n.centerGone,
+  CentersFailureReason.nameMismatch => l10n.centerDeleteNameMismatch,
   CentersFailureReason.unexpected => fallback,
 };
