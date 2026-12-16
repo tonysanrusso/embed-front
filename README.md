@@ -169,8 +169,42 @@ Para otro entorno, las direcciones se fijan al compilar:
 
 En producción, la versión web de las dos aplicaciones la compila el `Dockerfile` de aquí
 (`APP=staff` o `APP=backoffice`, con estas direcciones como argumentos) y la sirve con
-Caddy. Lo construye y lo despliega el repositorio `infra`, que dice también cómo compilar la
-APK de la tablet con las direcciones de producción.
+Caddy. Lo construye y lo despliega el repositorio `infra`.
+
+### La app de la tablet
+
+Una sola APK, con las direcciones de producción, vale para todas las tablets:
+
+```bash
+cd apps/staff
+flutter build apk --release \
+  --dart-define=EMBED_API_URL=https://api.nuxvai.com \
+  --dart-define=EMBED_IDENTITY_ISSUER=https://auth.nuxvai.com/realms/embed
+```
+
+Queda en `build/app/outputs/flutter-apk/app-release.apk`.
+
+**La firma.** La versión definitiva va firmada con una clave propia, que no está en git. Se
+crea una sola vez (pide la contraseña dos veces):
+
+```bash
+keytool -genkeypair -keystore embed-app.jks -alias embed -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=Embed"
+```
+
+Y se indica en `apps/staff/android/key.properties`, que git ignora:
+
+```properties
+storeFile=C:/ruta/a/embed-app.jks
+storePassword=la contraseña
+keyAlias=embed
+```
+
+Sin ese fichero, la versión definitiva no se compila; la de depuración, sí. **La clave y su
+contraseña no pueden perderse**: con otra clave, Android no actualiza la app y hay que
+desinstalarla y volver a vincular cada tablet.
+
+**Una versión nueva.** Se sube `version` en `apps/staff/pubspec.yaml` (el número de detrás
+del `+`, siempre mayor que el anterior), se compila y se instala encima de la que haya.
 
 ## Perfiles y permisos
 
